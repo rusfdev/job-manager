@@ -1,10 +1,10 @@
-import { CustomError, type CustomErrorOptions, ErrorKind } from "@repo/common/errors";
+import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@repo/common";
 
-export class VacancyNotFoundError extends CustomError {
-  readonly kind = ErrorKind.NOT_FOUND;
+export class VacancyNotFoundError extends DomainError {
+  readonly kind = DomainErrorKind.NOT_FOUND;
   readonly code = "VACANCY_NOT_FOUND";
 
-  constructor(options?: CustomErrorOptions) {
+  constructor(options?: DomainErrorOptions) {
     super("Vacancy not found", options);
   }
 }

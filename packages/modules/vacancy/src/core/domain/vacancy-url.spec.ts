@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unwrapResult } from "@repo/common/result";
+import { unwrap } from "@repo/common";
 import { VacancyUrl } from "./vacancy-url.js";
 
 interface EquivalenceGroup {
@@ -91,20 +91,20 @@ const CANONICAL_VALUES = EQUIVALENCE_GROUPS.map(({ canonical }) => canonical);
 
 describe("VacancyUrl", () => {
   it.each(EQUIVALENT_VARIANTS)("$variant is $canonical", ({ canonical, variant }) => {
-    const url = unwrapResult(VacancyUrl.create(variant));
-    const expected = unwrapResult(VacancyUrl.create(canonical));
+    const url = unwrap(VacancyUrl.create(variant));
+    const expected = unwrap(VacancyUrl.create(canonical));
     expect(url.value).toBe(canonical);
     expect(url.equals(expected)).toBe(true);
   });
 
   it.each(DISTINCT_PAIRS)("keeps urls with a different $name apart", ({ left, right }) => {
-    const url = unwrapResult(VacancyUrl.create(left));
-    const other = unwrapResult(VacancyUrl.create(right));
+    const url = unwrap(VacancyUrl.create(left));
+    const other = unwrap(VacancyUrl.create(right));
     expect(url.equals(other)).toBe(false);
   });
 
   it.each(CANONICAL_VALUES)("keeps the stored value %s unchanged", (canonical) => {
-    const url = unwrapResult(VacancyUrl.create(canonical));
+    const url = unwrap(VacancyUrl.create(canonical));
     expect(url.value).toBe(canonical);
   });
 

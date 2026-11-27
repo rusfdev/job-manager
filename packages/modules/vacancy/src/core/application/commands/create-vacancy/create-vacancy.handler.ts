@@ -1,8 +1,5 @@
-import { randomUUIDv7 } from "node:crypto";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
-import { UniqueConstraintError } from "@repo/common/errors";
-import { err, ok } from "@repo/common/result";
-import { VacancyId } from "@repo/contracts/vacancy";
+import { err, ok, UniqueConstraintError } from "@repo/common";
 import { VacancyAlreadyExistsError } from "../../../domain/errors/vacancy-already-exists.error.js";
 import { VacancyUrl } from "../../../domain/vacancy-url.js";
 import { Vacancy } from "../../../domain/vacancy.aggregate.js";
@@ -18,7 +15,6 @@ export class CreateVacancyHandler implements ICommandHandler<CreateVacancyComman
     if (!url.isOk) return err(url.error);
 
     const vacancy = Vacancy.create({
-      id: VacancyId.parse(randomUUIDv7()),
       ownerId: cmd.ownerId,
       url: url.value,
       position: cmd.position,

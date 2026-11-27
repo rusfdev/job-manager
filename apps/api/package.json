@@ -27,7 +27,6 @@
     "@repo/common": "workspace:*",
     "@repo/contracts": "workspace:*",
     "@repo/database": "workspace:*",
-    "@repo/logger": "workspace:*",
     "@repo/vacancy": "workspace:*",
     "drizzle-orm": "catalog:",
     "reflect-metadata": "catalog:",

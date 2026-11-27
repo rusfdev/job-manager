@@ -4,29 +4,40 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./assert": {
-      "types": "./src/assert/index.ts",
-      "default": "./dist/assert/index.js"
-    },
-    "./errors": {
-      "types": "./src/errors/index.ts",
-      "default": "./dist/errors/index.js"
-    },
-    "./result": {
-      "types": "./src/result/index.ts",
-      "default": "./dist/result/index.js"
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix ."
   },
+  "dependencies": {
+    "lodash": "catalog:",
+    "type-fest": "catalog:"
+  },
   "devDependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/cqrs": "catalog:",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@types/lodash": "catalog:",
+    "@types/node": "catalog:",
     "oxlint": "catalog:",
-    "typescript": "catalog:"
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/cqrs": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
   }
 }

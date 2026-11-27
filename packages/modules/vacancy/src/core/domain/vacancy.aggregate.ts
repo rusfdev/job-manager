@@ -1,5 +1,4 @@
-import { AggregateRoot } from "@nestjs/cqrs";
-import { err, ok, type Result } from "@repo/common/result";
+import { type Result, AggregateRoot, type AggregateRootProps, err, ok } from "@repo/common";
 import type { UserId } from "@repo/contracts/auth";
 import { VacancyStatus, type VacancyId, type VacancyTransition } from "@repo/contracts/vacancy";
 import { InvalidVacancyTransitionError } from "./errors/invalid-vacancy-transition.error.js";
@@ -9,8 +8,7 @@ import {
 } from "./vacancy-transition-rules.js";
 import type { VacancyUrl } from "./vacancy-url.js";
 
-export interface VacancyProps {
-  id: VacancyId;
+export interface VacancyProps extends AggregateRootProps<VacancyId> {
   ownerId: UserId;
   url: VacancyUrl;
   position: string;
@@ -18,10 +16,9 @@ export interface VacancyProps {
   status: VacancyStatus;
 }
 
-export type CreateVacancyProps = Omit<VacancyProps, "status">;
+export type CreateVacancyProps = Omit<VacancyProps, "status" | "version">;
 
-export class Vacancy extends AggregateRoot {
-  readonly #id: VacancyId;
+export class Vacancy extends AggregateRoot<VacancyId> {
   readonly #ownerId: UserId;
   readonly #url: VacancyUrl;
   readonly #position: string;
@@ -29,8 +26,7 @@ export class Vacancy extends AggregateRoot {
   #status: VacancyStatus;
 
   private constructor(props: VacancyProps) {
-    super();
-    this.#id = props.id;
+    super(props);
     this.#ownerId = props.ownerId;
     this.#url = props.url;
     this.#position = props.position;
@@ -47,10 +43,6 @@ export class Vacancy extends AggregateRoot {
 
   static restore(props: VacancyProps): Vacancy {
     return new Vacancy(props);
-  }
-
-  get id(): VacancyId {
-    return this.#id;
   }
 
   get ownerId(): UserId {
@@ -79,12 +71,11 @@ export class Vacancy extends AggregateRoot {
 
   transition(transition: VacancyTransition): Result<void, InvalidVacancyTransitionError> {
     const { from, to }: VacancyTransitionRule = VACANCY_TRANSITION_RULES[transition];
-
     if (!from.includes(this.#status)) {
       return err(new InvalidVacancyTransitionError(transition, this.#status));
     }
-
     this.#status = to;
+    this.touch();
     return ok();
   }
 }

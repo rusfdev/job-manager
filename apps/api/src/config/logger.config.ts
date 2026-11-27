@@ -1,7 +1,7 @@
 import { LOG_LEVELS } from "@nestjs/common";
 import { registerAs } from "@nestjs/config";
 import { z } from "zod";
-import type { LoggerModuleOptions } from "@repo/logger";
+import type { LoggerModuleOptions } from "@repo/common";
 
 const loggerEnvSchema = z.object({
   LOG_LEVELS: z
@@ -16,6 +16,6 @@ export const loggerConfig = registerAs<LoggerModuleOptions>("logger", () => {
 
   return {
     prefix: "API",
-    logLevels: env.LOG_LEVELS,
+    ...(env.LOG_LEVELS ? { logLevels: env.LOG_LEVELS } : {}),
   };
 });

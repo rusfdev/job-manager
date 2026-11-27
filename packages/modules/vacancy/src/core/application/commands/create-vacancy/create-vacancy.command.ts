@@ -1,5 +1,5 @@
 import { Command } from "@nestjs/cqrs";
-import type { Result } from "@repo/common/result";
+import type { Result } from "@repo/common";
 import type { UserId } from "@repo/contracts/auth";
 import type { VacancyId } from "@repo/contracts/vacancy";
 import type { InvalidVacancyUrlError } from "../../../domain/errors/invalid-vacancy-url.error.js";

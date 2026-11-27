@@ -1,4 +1,4 @@
-import { unwrapResult } from "@repo/common/result";
+import { unwrap } from "@repo/common";
 import type { InsertVacancy, SelectVacancy } from "@repo/database";
 import { VacancyUrl } from "../domain/vacancy-url.js";
 import { Vacancy } from "../domain/vacancy.aggregate.js";
@@ -8,7 +8,7 @@ export class VacancyMapper {
     return Vacancy.restore({
       id: record.id,
       ownerId: record.ownerId,
-      url: unwrapResult(VacancyUrl.create(record.url)),
+      url: unwrap(VacancyUrl.create(record.url)),
       position: record.position,
       description: record.description,
       status: record.status,

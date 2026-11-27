@@ -1,10 +1,10 @@
-import { CustomError, type CustomErrorOptions, ErrorKind } from "@repo/common/errors";
+import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@repo/common";
 
-export class EmailAlreadyExistsError extends CustomError {
-  readonly kind = ErrorKind.CONFLICT;
+export class EmailAlreadyExistsError extends DomainError {
+  readonly kind = DomainErrorKind.CONFLICT;
   readonly code = "EMAIL_ALREADY_EXISTS";
 
-  constructor(options?: CustomErrorOptions) {
+  constructor(options?: DomainErrorOptions) {
     super("Email already exists", options);
   }
 }
