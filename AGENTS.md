@@ -28,11 +28,10 @@ Documentation and code are written in English.
 - [docs/product.md](docs/product.md) — product description
 - [docs/adr/](docs/adr/) — architecture decisions
 - apps/api — NestJS API; apps/api/bruno — Bruno collection
-- [packages/common](packages/common/README.md) — isomorphic base layer
-  imported by every other package
+- [packages/common](packages/common/README.md) — shared server-side code:
+  result, errors, aggregate root, logger
 - [packages/database](packages/database/README.md) — database
   schema and migrations
-- packages/shared/platform/logger — NestJS logger module
 - [packages/contracts](packages/contracts/README.md) — everything that
   crosses a module boundary
 - packages/modules/auth — auth NestJS module: domain, commands, persistence,

@@ -1,9 +1,6 @@
 {
-  "extends": "@repo/typescript-config/base.json",
+  "extends": "@repo/typescript-config/nestjs.json",
   "compilerOptions": {
-    "target": "es2022",
-    "lib": ["es2022"],
-    "module": "nodenext",
     "declaration": true,
     "rootDir": "./src",
     "outDir": "./dist"

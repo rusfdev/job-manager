@@ -1,5 +1,5 @@
 import { Command } from "@nestjs/cqrs";
-import type { Result } from "@repo/common/result";
+import type { Result } from "@repo/common";
 import type { UserId } from "@repo/contracts/auth";
 import type { VacancyId, VacancyTransition } from "@repo/contracts/vacancy";
 import type { InvalidVacancyTransitionError } from "../../../domain/errors/invalid-vacancy-transition.error.js";

@@ -9,7 +9,7 @@ import {
 import { Public, SignInService } from "@nestjs/authentication";
 import { CommandBus } from "@nestjs/cqrs";
 import { minutes, Throttle } from "@nestjs/throttler";
-import { unwrapResult } from "@repo/common/result";
+import { unwrap } from "@repo/common";
 import { SignInDto, SignUpDto } from "@repo/contracts/auth";
 import { CreateUserCommand } from "../application/commands/create-user/create-user.command.js";
 import { VerifyCredentialsCommand } from "../application/commands/verify-credentials/verify-credentials.command.js";
@@ -26,7 +26,7 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async signUp(@Body({ schema: SignUpDto }) { email, password }: SignUpDto): Promise<void> {
     const result = await this.commandBus.execute(new CreateUserCommand(email, password));
-    const userId = unwrapResult(result);
+    const userId = unwrap(result);
     await this.signInService.signIn(userId, { method: "password" });
   }
 
@@ -35,7 +35,7 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: minutes(15) } })
   async signIn(@Body({ schema: SignInDto }) { email, password }: SignInDto): Promise<void> {
     const result = await this.commandBus.execute(new VerifyCredentialsCommand(email, password));
-    const userId = unwrapResult(result);
+    const userId = unwrap(result);
     await this.signInService.signIn(userId, { method: "password" });
   }
 

@@ -1,5 +1,5 @@
 import { Command } from "@nestjs/cqrs";
-import type { Result } from "@repo/common/result";
+import type { Result } from "@repo/common";
 import type { Email } from "@repo/contracts";
 import type { UserId } from "@repo/contracts/auth";
 import type { InvalidCredentialsError } from "../../../domain/errors/invalid-credentials.error.js";

@@ -18,8 +18,7 @@
   "dependencies": {
     "@repo/common": "workspace:*",
     "@repo/contracts": "workspace:*",
-    "@repo/database": "workspace:*",
-    "@repo/logger": "workspace:*"
+    "@repo/database": "workspace:*"
   },
   "devDependencies": {
     "@nestjs/authentication": "catalog:",

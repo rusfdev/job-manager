@@ -9,11 +9,13 @@ export class Logger extends ConsoleLogger {
     @Inject(INQUIRER) parentClass: object | undefined,
     @Inject(MODULE_OPTIONS_TOKEN) options: LoggerModuleOptions,
   ) {
+    const context =
+      parentClass && !(parentClass instanceof Logger) ? parentClass.constructor.name : undefined;
+
     super({
-      context:
-        parentClass && !(parentClass instanceof Logger) ? parentClass.constructor.name : undefined,
-      logLevels: options.logLevels,
-      prefix: options.prefix,
+      ...(context ? { context } : {}),
+      ...(options.logLevels ? { logLevels: options.logLevels } : {}),
+      ...(options.prefix ? { prefix: options.prefix } : {}),
       redact: ["password", "token", "authorization", "cookie"],
     });
   }

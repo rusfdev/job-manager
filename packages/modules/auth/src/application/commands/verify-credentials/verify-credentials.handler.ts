@@ -1,6 +1,6 @@
 import { PasswordHasher } from "@nestjs/authentication";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
-import { err, ok } from "@repo/common/result";
+import { err, ok } from "@repo/common";
 import { InvalidCredentialsError } from "../../../domain/errors/invalid-credentials.error.js";
 import { UserRepository } from "../../../domain/user.repository.js";
 import { VerifyCredentialsCommand } from "./verify-credentials.command.js";

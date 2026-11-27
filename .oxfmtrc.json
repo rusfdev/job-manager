@@ -27,14 +27,10 @@
         "groupName": "repo-contracts",
         "elementNamePattern": ["@repo/contracts", "@repo/contracts/**"]
       },
-      // @repo platform packages: database, logger
+      // @repo/database
       {
         "groupName": "repo-database",
         "elementNamePattern": ["@repo/database"]
-      },
-      {
-        "groupName": "repo-logger",
-        "elementNamePattern": ["@repo/logger"]
       },
       // @repo auth module
       {
@@ -60,9 +56,8 @@
       "repo-common",
       // @repo/contracts
       "repo-contracts",
-      // @repo platform packages: database, logger
+      // @repo/database
       "repo-database",
-      "repo-logger",
       // @repo auth module
       "repo-auth",
       // @repo vacancy module

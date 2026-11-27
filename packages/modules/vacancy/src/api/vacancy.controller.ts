@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
-import { unwrapResult } from "@repo/common/result";
+import { unwrap } from "@repo/common";
 import type { Principal } from "@repo/contracts/auth";
 import {
   CreateVacancyDto,
@@ -32,7 +32,7 @@ export class VacancyController {
     const result = await this.commandBus.execute(
       new CreateVacancyCommand(principal.id, url, position, description),
     );
-    return { id: unwrapResult(result) };
+    return { id: unwrap(result) };
   }
 
   @Post(":id/transitions")
@@ -45,6 +45,6 @@ export class VacancyController {
     const result = await this.commandBus.execute(
       new TransitionVacancyCommand(principal.id, id, transition),
     );
-    unwrapResult(result);
+    unwrap(result);
   }
 }

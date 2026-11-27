@@ -6,16 +6,15 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
-import { CustomError, ErrorKind } from "@repo/common/errors";
+import { DomainError, DomainErrorKind, Logger } from "@repo/common";
 import type { ApiErrorDto } from "@repo/contracts";
-import { Logger } from "@repo/logger";
 
-const HTTP_STATUS_BY_KIND: Record<ErrorKind, HttpStatus> = {
-  [ErrorKind.VALIDATION]: HttpStatus.BAD_REQUEST,
-  [ErrorKind.UNAUTHENTICATED]: HttpStatus.UNAUTHORIZED,
-  [ErrorKind.FORBIDDEN]: HttpStatus.FORBIDDEN,
-  [ErrorKind.NOT_FOUND]: HttpStatus.NOT_FOUND,
-  [ErrorKind.CONFLICT]: HttpStatus.CONFLICT,
+const HTTP_STATUS_BY_DOMAIN_ERROR_KIND: Record<DomainErrorKind, HttpStatus> = {
+  [DomainErrorKind.VALIDATION]: HttpStatus.BAD_REQUEST,
+  [DomainErrorKind.UNAUTHENTICATED]: HttpStatus.UNAUTHORIZED,
+  [DomainErrorKind.FORBIDDEN]: HttpStatus.FORBIDDEN,
+  [DomainErrorKind.NOT_FOUND]: HttpStatus.NOT_FOUND,
+  [DomainErrorKind.CONFLICT]: HttpStatus.CONFLICT,
 };
 
 @Catch()
@@ -34,7 +33,7 @@ export class CatchAllFilter implements ExceptionFilter {
   }
 
   private toApiError(exception: unknown): ApiErrorDto {
-    if (exception instanceof CustomError) return this.fromCustomError(exception);
+    if (exception instanceof DomainError) return this.fromDomainError(exception);
     if (exception instanceof HttpException) return this.fromHttpException(exception);
 
     this.logger.error(exception);
@@ -45,11 +44,11 @@ export class CatchAllFilter implements ExceptionFilter {
     };
   }
 
-  private fromCustomError(exception: CustomError): ApiErrorDto {
+  private fromDomainError(error: DomainError): ApiErrorDto {
     return {
-      statusCode: HTTP_STATUS_BY_KIND[exception.kind],
-      errorCode: exception.code,
-      message: exception.message,
+      statusCode: HTTP_STATUS_BY_DOMAIN_ERROR_KIND[error.kind],
+      errorCode: error.code,
+      message: error.message,
     };
   }
 

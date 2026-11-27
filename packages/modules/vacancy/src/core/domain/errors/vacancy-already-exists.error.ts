@@ -1,10 +1,10 @@
-import { CustomError, type CustomErrorOptions, ErrorKind } from "@repo/common/errors";
+import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@repo/common";
 
-export class VacancyAlreadyExistsError extends CustomError {
-  readonly kind = ErrorKind.CONFLICT;
+export class VacancyAlreadyExistsError extends DomainError {
+  readonly kind = DomainErrorKind.CONFLICT;
   readonly code = "VACANCY_ALREADY_EXISTS";
 
-  constructor(options?: CustomErrorOptions) {
+  constructor(options?: DomainErrorOptions) {
     super("Vacancy already exists", options);
   }
 }

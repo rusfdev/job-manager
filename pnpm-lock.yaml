@@ -194,6 +194,9 @@ catalogs:
     '@nestjs/throttler':
       specifier: ^6.8.0
       version: 6.8.0
+    '@types/lodash':
+      specifier: ^4.17.27
+      version: 4.17.27
     '@types/node':
       specifier: ^24.0.0
       version: 24.19.1
@@ -203,6 +206,9 @@ catalogs:
     drizzle-orm:
       specifier: 1.0.0-rc.5
       version: 1.0.0-rc.5
+    lodash:
+      specifier: ^4.18.1
+      version: 4.18.1
     oxlint:
       specifier: ^1.86.0
       version: 1.86.0
@@ -213,8 +219,8 @@ catalogs:
       specifier: ^7.8.1
       version: 7.8.2
     type-fest:
-      specifier: ^5.10.0
-      version: 5.10.0
+      specifier: ^6.0.3
+      version: 6.0.3
     typescript:
       specifier: ^6.0.3
       version: 6.0.3
@@ -280,9 +286,6 @@ importers:
       '@repo/database':
         specifier: workspace:*
         version: link:../../packages/database
-      '@repo/logger':
-        specifier: workspace:*
-        version: link:../../packages/shared/platform/logger
       '@repo/vacancy':
         specifier: workspace:*
         version: link:../../packages/modules/vacancy
@@ -334,22 +337,53 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
+        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1))
 
   packages/common:
+    dependencies:
+      lodash:
+        specifier: 'catalog:'
+        version: 4.18.1
+      type-fest:
+        specifier: 'catalog:'
+        version: 6.0.3
     devDependencies:
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: 'catalog:'
+        version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/cqrs':
+        specifier: 'catalog:'
+        version: 12.1.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@repo/oxlint-config':
         specifier: workspace:*
         version: link:../shared/oxlint-config
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../shared/typescript-config
+      '@types/lodash':
+        specifier: 'catalog:'
+        version: 4.17.27
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
       oxlint:
         specifier: 'catalog:'
         version: 1.86.0
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1))
 
   packages/contracts:
     devDependencies:
@@ -414,9 +448,6 @@ importers:
       '@repo/database':
         specifier: workspace:*
         version: link:../../database
-      '@repo/logger':
-        specifier: workspace:*
-        version: link:../../shared/platform/logger
     devDependencies:
       '@nestjs/authentication':
         specifier: 'catalog:'
@@ -511,13 +542,13 @@ importers:
         version: 7.8.2
       type-fest:
         specifier: 'catalog:'
-        version: 5.10.0
+        version: 6.0.3
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
+        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1))
       zod:
         specifier: 'catalog:'
         version: 4.6.5
@@ -527,36 +558,6 @@ importers:
       oxlint:
         specifier: 'catalog:'
         version: 1.86.0
-
-  packages/shared/platform/logger:
-    devDependencies:
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core':
-        specifier: 'catalog:'
-        version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@repo/oxlint-config':
-        specifier: workspace:*
-        version: link:../../oxlint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../../typescript-config
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.1
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.86.0
-      reflect-metadata:
-        specifier: 'catalog:'
-        version: 0.2.2
-      rxjs:
-        specifier: 'catalog:'
-        version: 7.8.2
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
 
   packages/shared/typescript-config: {}
 
@@ -1345,6 +1346,9 @@ packages:
   '@types/http-errors@2.0.5':
     resolution: {integrity: sha512-r8Tayk8HJnX0FztbZN7oVqGccWgw98T/0neJphO91KkmOzug1KkofZURD4UaD5uH8AqcFLfdPErnBod0u71/qg==}
 
+  '@types/lodash@4.17.27':
+    resolution: {integrity: sha512-VenMRv/eKNrspX9v3H4dbmjsrnCOYdYBG3kxXKk3dG6X+urBGcj2Prww3xw1U5K4FV/mE4h5GbWd0szEKf+9ew==}
+
   '@types/methods@1.1.4':
     resolution: {integrity: sha512-ymXWVrDiCxTBE3+RIrrP533E70eA+9qu7zdWoHuOmGujkYtzf4HQF96b8nwHLqhuf4ykX61IGRIB38CC6/sImQ==}
 
@@ -2034,6 +2038,9 @@ packages:
     resolution: {integrity: sha512-v5xlu8eHD1+6r8EHTg6hfmO97LN8ugKtiXcy5e6oN72iD2r6u0RPfLl6fxM+7Wnh2ZRq15o0russMst44WauPA==}
     engines: {node: '>=13.2.0'}
 
+  lodash@4.18.1:
+    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
+
   log-symbols@7.0.1:
     resolution: {integrity: sha512-ja1E3yCr9i/0hmBVaM0bfwDjnGy8I/s6PP4DFp+yP+a+mrHO4Rm7DtmnqROTUkHIkqffC84YY7AeqX6oFk0WFg==}
     engines: {node: '>=18'}
@@ -2571,9 +2578,9 @@ packages:
     resolution: {integrity: sha512-3GJYwig8ygEI89oaOZdduJX8/aw6O9eRPYHoIt6T3FZl9hkKjiyIspufJoVgqXihPoJu8M5CSV0DlZvzfohBCw==}
     hasBin: true
 
-  type-fest@5.10.0:
-    resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
-    engines: {node: '>=20'}
+  type-fest@6.0.3:
+    resolution: {integrity: sha512-MOJXegkac3h+sWdVb6VY/ACclsa71z3BprNpedGV8ljIzYCo+LRWgyIkWhidKNoiNJOb6kUds1pNCyzQ2p6hJQ==}
+    engines: {node: '>=22'}
 
   type-is@1.6.18:
     resolution: {integrity: sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g==}
@@ -3268,6 +3275,8 @@ snapshots:
 
   '@types/http-errors@2.0.5': {}
 
+  '@types/lodash@4.17.27': {}
+
   '@types/methods@1.1.4': {}
 
   '@types/node@24.19.1':
@@ -3314,7 +3323,7 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.11(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))':
+  '@vitest/mocker@4.1.11(vite@8.3.2(@types/node@24.19.1))':
     dependencies:
       '@vitest/spy': 4.1.11
       estree-walker: 3.0.3
@@ -3772,6 +3781,8 @@ snapshots:
 
   load-esm@1.0.3: {}
 
+  lodash@4.18.1: {}
+
   log-symbols@7.0.1:
     dependencies:
       is-unicode-supported: 2.1.0
@@ -4217,7 +4228,7 @@ snapshots:
       '@turbo/windows-64': 2.11.10
       '@turbo/windows-arm64': 2.11.10
 
-  type-fest@5.10.0:
+  type-fest@6.0.3:
     dependencies:
       tagged-tag: 1.0.0
 
@@ -4260,10 +4271,10 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
 
-  vitest@4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0)):
+  vitest@4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)):
     dependencies:
       '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
+      '@vitest/mocker': 4.1.11(vite@8.3.2(@types/node@24.19.1))
       '@vitest/pretty-format': 4.1.11
       '@vitest/runner': 4.1.11
       '@vitest/snapshot': 4.1.11

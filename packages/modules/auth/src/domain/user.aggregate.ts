@@ -1,21 +1,18 @@
-import { AggregateRoot } from "@nestjs/cqrs";
+import { AggregateRoot, type AggregateRootProps } from "@repo/common";
 import type { Email } from "@repo/contracts";
 import { type UserId } from "@repo/contracts/auth";
 
-export interface UserProps {
-  id: UserId;
+export interface UserProps extends AggregateRootProps<UserId> {
   email: Email;
   passwordHash: string;
 }
 
-export class User extends AggregateRoot {
-  readonly #id: UserId;
+export class User extends AggregateRoot<UserId> {
   readonly #email: Email;
   #passwordHash: string;
 
   private constructor(props: UserProps) {
-    super();
-    this.#id = props.id;
+    super(props);
     this.#email = props.email;
     this.#passwordHash = props.passwordHash;
   }
@@ -26,10 +23,6 @@ export class User extends AggregateRoot {
 
   static restore(props: UserProps): User {
     return new User(props);
-  }
-
-  get id(): UserId {
-    return this.#id;
   }
 
   get email(): Email {

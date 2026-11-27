@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { eq } from "drizzle-orm";
-import { UniqueConstraintError } from "@repo/common/errors";
+import { UniqueConstraintError } from "@repo/common";
 import type { Email } from "@repo/contracts";
 import { type Database, isUniqueViolationError, users } from "@repo/database";
 import { User } from "../domain/user.aggregate.js";

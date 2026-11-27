@@ -1,13 +1,7 @@
-import { err, ok, type Result } from "@repo/common/result";
+import { err, ok, type Result, ValueObject } from "@repo/common";
 import { InvalidVacancyUrlError } from "./errors/invalid-vacancy-url.error.js";
 
-export class VacancyUrl {
-  readonly #value: string;
-
-  private constructor(value: string) {
-    this.#value = value;
-  }
-
+export class VacancyUrl extends ValueObject<{ value: string }> {
   static create(value: string): Result<VacancyUrl, InvalidVacancyUrlError> {
     const url = URL.parse(value);
 
@@ -20,16 +14,12 @@ export class VacancyUrl {
     url.hash = "";
     url.search = "";
 
-    const vacancyUrl = new VacancyUrl(url.toString());
+    const vacancyUrl = new VacancyUrl({ value: url.toString() });
 
     return ok(vacancyUrl);
   }
 
   get value(): string {
-    return this.#value;
-  }
-
-  equals(other: VacancyUrl): boolean {
-    return this.#value === other.#value;
+    return this.props.value;
   }
 }
