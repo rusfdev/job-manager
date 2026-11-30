@@ -102,6 +102,7 @@ Load `reference/writing-guide.md` for the fuller checklist. The essentials:
   figure the decision rests on gets a source and an absolute date.
 - **Verified.** Every claim comes from the user, the repository or a cited
   document. An unverifiable claim is removed.
+- **Links** point only to files in `docs/` or to external resources.
 - Give the record a status: `proposed | accepted | rejected | deprecated |
 superseded by <link>`.
 - **Self-check loop (mandatory).** After writing or changing an ADR, run
@@ -128,7 +129,7 @@ Run the checks in order and report the first failed one before the rest:
    proposed ADR. Signs of a bundle: the title does not cover a rule, a rule
    has no reason in Context, no alternative addresses a rule. If it fails,
    propose the split and stop; other findings wait until it is fixed.
-2. Timeless and verified (step 5).
+2. Timeless, verified, links (step 5).
 3. Every rule in Decision has a reason in Context and a rejected
    alternative. Rules that implement the main decision share its reason and
    alternatives. Alternatives cover only this ADR's decision.
