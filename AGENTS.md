@@ -60,18 +60,11 @@ Documentation and code are written in English.
 
 ## Commits
 
-- Conventional Commits: type(scope): subject; subject up to 72 characters,
-  imperative mood.
-- Body:
-  Because: — up to 3 bullets, motivation only.
-  This commit: — up to 5 bullets, what changed.
-  If it does not fit in 5 bullets, say the commit is too big and propose a split.
-- An architecture change references its ADR in the commit body.
-- One meaningful commit per task.
-- Never add AI as a co-author: no Co-Authored-By or other agent trailers.
-- Never push to main. Work happens in separate branches.
-- No commit, push or rebase without an explicit request. A drafted message is
-  not permission to commit.
+- One line in Conventional Commits, up to 72 characters, imperative mood.
+- One commit per task.
+- No AI co-authors or agent trailers.
+- Never push to main; work in branches.
+- No commit, push or rebase without an explicit request.
 
 ## Boundaries
 
