@@ -16,7 +16,7 @@ catalog:
   "@nestjs/cqrs": "^12.1.2"
   "@nestjs/throttler": "^6.8.0"
   "@types/node": "^24.0.0"
-  "oxlint": "^1.86.0"
+  "oxlint": "^1.95.0"
   "reflect-metadata": "^0.2.2"
   "rxjs": "^7.8.1"
   "type-fest": "^6.0.3"
