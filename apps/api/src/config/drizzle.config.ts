@@ -1,7 +1,7 @@
 import { registerAs } from "@nestjs/config";
 import type { DrizzleModuleOptions } from "@nestjs/drizzle";
 import { z } from "zod";
-import { createDatabase } from "@repo/database";
+import { createDatabase } from "@job-manager/database";
 
 const drizzleEnvSchema = z.object({
   DATABASE_URL: z.url(),

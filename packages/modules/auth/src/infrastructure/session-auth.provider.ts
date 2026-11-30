@@ -4,7 +4,7 @@ import {
   SessionCookieProvider,
   type SessionRecord,
 } from "@nestjs/authentication";
-import type { Principal } from "@repo/contracts/auth";
+import type { Principal } from "@job-manager/contracts/auth";
 
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<Principal> {

@@ -1,5 +1,5 @@
 import { NestFactory } from "@nestjs/core";
-import { Logger } from "@repo/common";
+import { Logger } from "@job-manager/common";
 import { AppModule } from "./app.module.js";
 import { appConfig, type AppConfig } from "./config/app.config.js";
 import { setupSwagger } from "./swagger/setup-swagger.js";

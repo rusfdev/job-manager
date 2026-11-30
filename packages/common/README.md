@@ -1,4 +1,4 @@
-# @repo/common
+# @job-manager/common
 
 Shared server-side code. Every server package can import it.
 
@@ -7,8 +7,8 @@ Shared server-side code. Every server package can import it.
 - Imports no other workspace package, so there are no dependency cycles.
 - Knows nothing about the domain.
 - Built for the server: NestJS packages are peer dependencies. Code for the
-  browser goes to `@repo/contracts`, not here.
-- Import from a subpath, e.g. `@repo/common/result`. The root exports
+  browser goes to `@job-manager/contracts`, not here.
+- Import from a subpath, e.g. `@job-manager/common/result`. The root exports
   nothing.
 
 ## Structure

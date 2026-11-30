@@ -1,4 +1,4 @@
-import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@repo/common";
+import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@job-manager/common";
 
 export class EmailAlreadyExistsError extends DomainError {
   readonly kind = DomainErrorKind.CONFLICT;

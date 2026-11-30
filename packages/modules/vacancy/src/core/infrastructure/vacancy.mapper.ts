@@ -1,5 +1,5 @@
-import { unwrap } from "@repo/common";
-import type { InsertVacancy, SelectVacancy } from "@repo/database";
+import { unwrap } from "@job-manager/common";
+import type { InsertVacancy, SelectVacancy } from "@job-manager/database";
 import { VacancyUrl } from "../domain/vacancy-url.js";
 import { Vacancy } from "../domain/vacancy.aggregate.js";
 

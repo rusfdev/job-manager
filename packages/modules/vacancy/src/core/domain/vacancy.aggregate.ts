@@ -1,6 +1,10 @@
-import { type Result, AggregateRoot, type AggregateRootProps, err, ok } from "@repo/common";
-import type { UserId } from "@repo/contracts/auth";
-import { VacancyStatus, type VacancyId, type VacancyTransition } from "@repo/contracts/vacancy";
+import { type Result, AggregateRoot, type AggregateRootProps, err, ok } from "@job-manager/common";
+import type { UserId } from "@job-manager/contracts/auth";
+import {
+  VacancyStatus,
+  type VacancyId,
+  type VacancyTransition,
+} from "@job-manager/contracts/vacancy";
 import { InvalidVacancyTransitionError } from "./errors/invalid-vacancy-transition.error.js";
 import {
   VACANCY_TRANSITION_RULES,

@@ -9,8 +9,8 @@ import {
 import { Public, SignInService } from "@nestjs/authentication";
 import { CommandBus } from "@nestjs/cqrs";
 import { minutes, Throttle } from "@nestjs/throttler";
-import { unwrap } from "@repo/common";
-import { SignInDto, SignUpDto } from "@repo/contracts/auth";
+import { unwrap } from "@job-manager/common";
+import { SignInDto, SignUpDto } from "@job-manager/contracts/auth";
 import { CreateUserCommand } from "../application/commands/create-user/create-user.command.js";
 import { VerifyCredentialsCommand } from "../application/commands/verify-credentials/verify-credentials.command.js";
 

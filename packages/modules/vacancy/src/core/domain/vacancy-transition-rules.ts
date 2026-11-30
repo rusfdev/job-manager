@@ -1,4 +1,4 @@
-import { VacancyStatus, VacancyTransition } from "@repo/contracts/vacancy";
+import { VacancyStatus, VacancyTransition } from "@job-manager/contracts/vacancy";
 
 const STATUS = VacancyStatus.enum;
 const TRANSITION = VacancyTransition.enum;

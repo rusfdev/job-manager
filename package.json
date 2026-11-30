@@ -11,7 +11,7 @@
     "db:reset": "docker compose down -v && pnpm db:up && pnpm db:migrate",
     "db:generate": "turbo run db:generate",
     "db:migrate": "turbo run db:migrate",
-    "db:studio": "pnpm --filter @repo/database db:studio",
+    "db:studio": "pnpm --filter @job-manager/database db:studio",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "format": "oxfmt --check",

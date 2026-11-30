@@ -247,6 +247,21 @@ importers:
 
   apps/api:
     dependencies:
+      '@job-manager/auth':
+        specifier: workspace:*
+        version: link:../../packages/modules/auth
+      '@job-manager/common':
+        specifier: workspace:*
+        version: link:../../packages/common
+      '@job-manager/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@job-manager/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      '@job-manager/vacancy':
+        specifier: workspace:*
+        version: link:../../packages/modules/vacancy
       '@nestjs/authentication':
         specifier: 'catalog:'
         version: 0.1.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -274,21 +289,6 @@ importers:
       '@nestjs/throttler':
         specifier: 'catalog:'
         version: 6.8.0(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)
-      '@repo/auth':
-        specifier: workspace:*
-        version: link:../../packages/modules/auth
-      '@repo/common':
-        specifier: workspace:*
-        version: link:../../packages/common
-      '@repo/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@repo/database':
-        specifier: workspace:*
-        version: link:../../packages/database
-      '@repo/vacancy':
-        specifier: workspace:*
-        version: link:../../packages/modules/vacancy
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.5)
@@ -302,6 +302,12 @@ importers:
         specifier: 'catalog:'
         version: 4.6.5
     devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../../packages/oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
       '@nestjs/cli':
         specifier: 'catalog:'
         version: 12.0.8(@types/node@24.19.1)
@@ -311,12 +317,6 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(@nestjs/platform-express@12.1.3)
-      '@repo/oxlint-config':
-        specifier: workspace:*
-        version: link:../../packages/oxlint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../../packages/typescript-config
       '@types/express':
         specifier: ^5.0.6
         version: 5.0.6
@@ -348,6 +348,12 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
     devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -357,12 +363,6 @@ importers:
       '@nestjs/cqrs':
         specifier: 'catalog:'
         version: 12.1.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@repo/oxlint-config':
-        specifier: workspace:*
-        version: link:../oxlint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
       '@types/lodash':
         specifier: 'catalog:'
         version: 4.17.27
@@ -387,10 +387,10 @@ importers:
 
   packages/contracts:
     devDependencies:
-      '@repo/oxlint-config':
+      '@job-manager/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config
-      '@repo/typescript-config':
+      '@job-manager/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       oxlint:
@@ -405,17 +405,17 @@ importers:
 
   packages/database:
     dependencies:
-      '@repo/contracts':
+      '@job-manager/contracts':
         specifier: workspace:*
         version: link:../contracts
       pg:
         specifier: ^8.23.1
         version: 8.23.1
     devDependencies:
-      '@repo/oxlint-config':
+      '@job-manager/oxlint-config':
         specifier: workspace:*
         version: link:../oxlint-config
-      '@repo/typescript-config':
+      '@job-manager/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@types/node':
@@ -439,16 +439,22 @@ importers:
 
   packages/modules/auth:
     dependencies:
-      '@repo/common':
+      '@job-manager/common':
         specifier: workspace:*
         version: link:../../common
-      '@repo/contracts':
+      '@job-manager/contracts':
         specifier: workspace:*
         version: link:../../contracts
-      '@repo/database':
+      '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
     devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../../typescript-config
       '@nestjs/authentication':
         specifier: 'catalog:'
         version: 0.1.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -467,12 +473,6 @@ importers:
       '@nestjs/throttler':
         specifier: 'catalog:'
         version: 6.8.0(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)
-      '@repo/oxlint-config':
-        specifier: workspace:*
-        version: link:../../oxlint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../../typescript-config
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1
@@ -494,16 +494,22 @@ importers:
 
   packages/modules/vacancy:
     dependencies:
-      '@repo/common':
+      '@job-manager/common':
         specifier: workspace:*
         version: link:../../common
-      '@repo/contracts':
+      '@job-manager/contracts':
         specifier: workspace:*
         version: link:../../contracts
-      '@repo/database':
+      '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
     devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../../typescript-config
       '@nestjs/authentication':
         specifier: 'catalog:'
         version: 0.1.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -519,12 +525,6 @@ importers:
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(drizzle-orm@1.0.0-rc.5(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.5))(reflect-metadata@0.2.2)
-      '@repo/oxlint-config':
-        specifier: workspace:*
-        version: link:../../oxlint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../../typescript-config
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1

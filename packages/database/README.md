@@ -1,4 +1,4 @@
-# @repo/database
+# @job-manager/database
 
 Database schema, relations and SQL migrations for PostgreSQL with Drizzle.
 
@@ -14,7 +14,7 @@ Database schema, relations and SQL migrations for PostgreSQL with Drizzle.
   level.
 - Tables are exported from `src/schema/index.ts`; relations are built from
   them in `src/relations.ts`.
-- The package has a single entry point `@repo/database`: `src/index.ts`
+- The package has a single entry point `@job-manager/database`: `src/index.ts`
   re-exports the client factory, the schema from `src/schema/index.ts` and
   driver-level helpers such as `isUniqueViolationError` from
   `src/utils/index.ts`.

@@ -6,8 +6,8 @@ import {
 } from "@nestjs/authentication";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, lt } from "drizzle-orm";
-import type { UserId } from "@repo/contracts/auth";
-import { type Database, sessions } from "@repo/database";
+import type { UserId } from "@job-manager/contracts/auth";
+import { type Database, sessions } from "@job-manager/database";
 
 @Injectable()
 export class DrizzleSessionStore implements SessionStore {

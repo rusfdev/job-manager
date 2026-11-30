@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { eq } from "drizzle-orm";
-import { UniqueConstraintError } from "@repo/common";
-import type { VacancyId } from "@repo/contracts/vacancy";
-import { type Database, isUniqueViolationError, vacancies } from "@repo/database";
+import { UniqueConstraintError } from "@job-manager/common";
+import type { VacancyId } from "@job-manager/contracts/vacancy";
+import { type Database, isUniqueViolationError, vacancies } from "@job-manager/database";
 import type { Vacancy } from "../domain/vacancy.aggregate.js";
 import { VacancyRepository } from "../domain/vacancy.repository.js";
 import { VacancyMapper } from "./vacancy.mapper.js";

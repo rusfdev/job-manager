@@ -1,4 +1,4 @@
-import nestjsConfig from "@repo/oxlint-config/nestjs";
+import nestjsConfig from "@job-manager/oxlint-config/nestjs";
 import type { DependenciesPolicy, ElementDescriptor } from "eslint-plugin-boundaries";
 import { defineConfig } from "oxlint";
 
@@ -12,7 +12,7 @@ const LAYERS = {
   domain: {
     pattern: "src/domain",
     dependsOn: [],
-    packages: ["lodash", "type-fest", "@repo/common", "@repo/contracts", "node:*"],
+    packages: ["lodash", "type-fest", "@job-manager/common", "@job-manager/contracts", "node:*"],
   },
   application: {
     pattern: "src/application",
@@ -22,7 +22,7 @@ const LAYERS = {
   infrastructure: {
     pattern: "src/infrastructure",
     dependsOn: ["domain", "application"],
-    packages: ["@repo/database", "drizzle-orm", "@nestjs/drizzle", "@nestjs/authentication"],
+    packages: ["@job-manager/database", "drizzle-orm", "@nestjs/drizzle", "@nestjs/authentication"],
   },
 } as const satisfies Record<string, Layer>;
 
@@ -57,7 +57,7 @@ export default defineConfig({
   settings: {
     "boundaries/elements": layerElements(),
     "boundaries/ignore": ["**/*.spec.ts"],
-    "boundaries/flag-as-external": { customSourcePatterns: ["@repo/**"] },
+    "boundaries/flag-as-external": { customSourcePatterns: ["@job-manager/**"] },
     "import/resolver": { [resolvePackage("eslint-import-resolver-typescript")]: {} },
   },
   rules: {
@@ -69,7 +69,7 @@ export default defineConfig({
         checkUnknownLocals: true,
         message:
           'Layer "{{from.element.types.[0]}}" must not import "{{dependency.source}}". ' +
-          "Allowed imports are defined in LAYERS in @repo/oxlint-config/nestjs-module.",
+          "Allowed imports are defined in LAYERS in @job-manager/oxlint-config/nestjs-module.",
         policies: layerPolicies(),
       },
     ],

@@ -17,30 +17,30 @@
         "groupName": "nestjs",
         "elementNamePattern": ["@nestjs/*", "@nestjs/*/**"]
       },
-      // @repo/common
+      // @job-manager/common
       {
-        "groupName": "repo-common",
-        "elementNamePattern": ["@repo/common", "@repo/common/**"]
+        "groupName": "job-manager-common",
+        "elementNamePattern": ["@job-manager/common", "@job-manager/common/**"]
       },
-      // @repo/contracts
+      // @job-manager/contracts
       {
-        "groupName": "repo-contracts",
-        "elementNamePattern": ["@repo/contracts", "@repo/contracts/**"]
+        "groupName": "job-manager-contracts",
+        "elementNamePattern": ["@job-manager/contracts", "@job-manager/contracts/**"]
       },
-      // @repo/database
+      // @job-manager/database
       {
-        "groupName": "repo-database",
-        "elementNamePattern": ["@repo/database"]
+        "groupName": "job-manager-database",
+        "elementNamePattern": ["@job-manager/database"]
       },
-      // @repo auth module
+      // @job-manager auth module
       {
-        "groupName": "repo-auth",
-        "elementNamePattern": ["@repo/auth", "@repo/auth/**"]
+        "groupName": "job-manager-auth",
+        "elementNamePattern": ["@job-manager/auth", "@job-manager/auth/**"]
       },
-      // @repo vacancy module
+      // @job-manager vacancy module
       {
-        "groupName": "repo-vacancy",
-        "elementNamePattern": ["@repo/vacancy", "@repo/vacancy/**"]
+        "groupName": "job-manager-vacancy",
+        "elementNamePattern": ["@job-manager/vacancy", "@job-manager/vacancy/**"]
       }
     ],
     "groups": [
@@ -52,16 +52,16 @@
       "nestjs",
       // Other third-party packages
       "external",
-      // @repo/common
-      "repo-common",
-      // @repo/contracts
-      "repo-contracts",
-      // @repo/database
-      "repo-database",
-      // @repo auth module
-      "repo-auth",
-      // @repo vacancy module
-      "repo-vacancy",
+      // @job-manager/common
+      "job-manager-common",
+      // @job-manager/contracts
+      "job-manager-contracts",
+      // @job-manager/database
+      "job-manager-database",
+      // @job-manager auth module
+      "job-manager-auth",
+      // @job-manager vacancy module
+      "job-manager-vacancy",
       // Relative imports: ../, ./
       ["parent", "sibling", "index"],
       // Style imports: .css, .scss, ...

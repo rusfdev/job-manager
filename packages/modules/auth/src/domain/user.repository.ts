@@ -1,4 +1,4 @@
-import type { Email } from "@repo/contracts";
+import type { Email } from "@job-manager/contracts";
 import { type User } from "./user.aggregate.js";
 
 export abstract class UserRepository {

@@ -1,5 +1,5 @@
 {
-  "name": "@repo/auth",
+  "name": "@job-manager/auth",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -16,19 +16,19 @@
     "lint:fix": "oxlint --fix ."
   },
   "dependencies": {
-    "@repo/common": "workspace:*",
-    "@repo/contracts": "workspace:*",
-    "@repo/database": "workspace:*"
+    "@job-manager/common": "workspace:*",
+    "@job-manager/contracts": "workspace:*",
+    "@job-manager/database": "workspace:*"
   },
   "devDependencies": {
+    "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/typescript-config": "workspace:*",
     "@nestjs/authentication": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/cqrs": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "@nestjs/throttler": "catalog:",
-    "@repo/oxlint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "drizzle-orm": "catalog:",
     "oxlint": "catalog:",

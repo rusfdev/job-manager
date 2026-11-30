@@ -6,8 +6,8 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
-import { DomainError, DomainErrorKind, Logger } from "@repo/common";
-import type { ApiErrorDto } from "@repo/contracts";
+import { DomainError, DomainErrorKind, Logger } from "@job-manager/common";
+import type { ApiErrorDto } from "@job-manager/contracts";
 
 const HTTP_STATUS_BY_DOMAIN_ERROR_KIND: Record<DomainErrorKind, HttpStatus> = {
   [DomainErrorKind.VALIDATION]: HttpStatus.BAD_REQUEST,
