@@ -1,5 +1,5 @@
 {
-  "name": "@repo/contracts",
+  "name": "@job-manager/contracts",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -24,8 +24,8 @@
     "lint:fix": "oxlint --fix ."
   },
   "devDependencies": {
-    "@repo/oxlint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
+    "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/typescript-config": "workspace:*",
     "oxlint": "catalog:",
     "typescript": "catalog:",
     "zod": "catalog:"

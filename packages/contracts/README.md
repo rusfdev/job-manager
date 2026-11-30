@@ -1,4 +1,4 @@
-# @repo/contracts
+# @job-manager/contracts
 
 Everything that crosses a module boundary: DTOs, primitives, events and
 errors. Runs in Node, the browser and the worker.
@@ -7,9 +7,9 @@ See [ADR 0004](../../docs/adr/0004-keep-contracts-in-one-package.md).
 ## Usage
 
 ```ts
-import { ApiErrorDto } from "@repo/contracts";
-import { SignInDto } from "@repo/contracts/auth";
-import { VacancyDto } from "@repo/contracts/vacancy";
+import { ApiErrorDto } from "@job-manager/contracts";
+import { SignInDto } from "@job-manager/contracts/auth";
+import { VacancyDto } from "@job-manager/contracts/vacancy";
 ```
 
 ## Rules
@@ -21,8 +21,8 @@ import { VacancyDto } from "@repo/contracts/vacancy";
 
 ## Structure
 
-- `src/common` — shared by all modules, exported from `@repo/contracts`.
-- `src/<module>` — one module, exported from `@repo/contracts/<module>`.
+- `src/common` — shared by all modules, exported from `@job-manager/contracts`.
+- `src/<module>` — one module, exported from `@job-manager/contracts/<module>`.
 
 Example of a module folder. Add other folders when needed:
 

@@ -1,6 +1,6 @@
-import { AggregateRoot, type AggregateRootProps } from "@repo/common";
-import type { Email } from "@repo/contracts";
-import { type UserId } from "@repo/contracts/auth";
+import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
+import type { Email } from "@job-manager/contracts";
+import { type UserId } from "@job-manager/contracts/auth";
 
 export interface UserProps extends AggregateRootProps<UserId> {
   email: Email;

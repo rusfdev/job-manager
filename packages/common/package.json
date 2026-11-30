@@ -1,5 +1,5 @@
 {
-  "name": "@repo/common",
+  "name": "@job-manager/common",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -20,11 +20,11 @@
     "type-fest": "catalog:"
   },
   "devDependencies": {
+    "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/typescript-config": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/cqrs": "catalog:",
-    "@repo/oxlint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
     "@types/lodash": "catalog:",
     "@types/node": "catalog:",
     "oxlint": "catalog:",

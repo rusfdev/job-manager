@@ -1,5 +1,5 @@
 {
-  "name": "@repo/oxlint-config",
+  "name": "@job-manager/oxlint-config",
   "private": true,
   "type": "module",
   "exports": {

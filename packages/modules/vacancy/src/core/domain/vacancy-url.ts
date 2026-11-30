@@ -1,4 +1,4 @@
-import { err, ok, type Result, ValueObject } from "@repo/common";
+import { err, ok, type Result, ValueObject } from "@job-manager/common";
 import { InvalidVacancyUrlError } from "./errors/invalid-vacancy-url.error.js";
 
 export class VacancyUrl extends ValueObject<{ value: string }> {

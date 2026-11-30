@@ -1,5 +1,5 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
-import { err, ok, UniqueConstraintError } from "@repo/common";
+import { err, ok, UniqueConstraintError } from "@job-manager/common";
 import { VacancyAlreadyExistsError } from "../../../domain/errors/vacancy-already-exists.error.js";
 import { VacancyUrl } from "../../../domain/vacancy-url.js";
 import { Vacancy } from "../../../domain/vacancy.aggregate.js";

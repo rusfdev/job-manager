@@ -1,5 +1,5 @@
 {
-  "name": "@repo/database",
+  "name": "@job-manager/database",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -19,12 +19,12 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@repo/contracts": "workspace:*",
+    "@job-manager/contracts": "workspace:*",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@repo/oxlint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*",
+    "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "catalog:",
