@@ -1,6 +1,11 @@
 {
   "name": "@repo/oxlint-config",
   "private": true,
+  "type": "module",
+  "exports": {
+    "./base": "./base.ts",
+    "./nestjs": "./nestjs.ts"
+  },
   "devDependencies": {
     "oxlint": "catalog:"
   }

@@ -1,0 +1,24 @@
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
+  categories: {
+    correctness: "error",
+    suspicious: "error",
+    perf: "error",
+    nursery: "error",
+    pedantic: "error",
+  },
+  rules: {
+    "no-var": "error",
+    eqeqeq: "error",
+    "prefer-const": "error",
+    "import/no-cycle": ["error", { maxDepth: 5 }],
+    "import/no-duplicates": "error",
+    "import/max-dependencies": ["error", { max: 20 }],
+    "typescript/consistent-type-imports": "error",
+    "no-undef": "off",
+    "import/export": "off",
+    "no-redeclare": "off",
+  },
+});
