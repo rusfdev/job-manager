@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-record-skill
-description: Use when a user wants to create, write, name, place, or organize an Architecture Decision Record (ADR) in a software project — e.g. "write an ADR for choosing a database", "document this architecture decision", "set up an adr/ or decisions/ directory", "which ADR template should I use", "supersede an old ADR". Covers picking a template, naming the file, filling in context/decision/consequences, and deciding whether a decision even needs an ADR.
+description: Use when a user wants to create, write, name, place, or organize an Architecture Decision Record (ADR) in a software project — e.g. "write an ADR for choosing a database", "document this architecture decision", "set up an adr/ or decisions/ directory", "which ADR template should I use", "supersede an old ADR", "review / validate an ADR". Covers picking a template, naming the file, filling in context/decision/consequences, deciding whether a decision even needs an ADR, and validating an existing ADR.
 ---
 
 # Architecture decision record (ADR) skill
@@ -85,8 +85,13 @@ and easiest for a team to adopt without tooling.
 
 Load `reference/writing-guide.md` for the fuller checklist. The essentials:
 
-- **One decision per ADR.** Don't bundle multiple architecturally
-  distinct decisions into one file.
+- **One decision per ADR.** Apply the independence test before drafting:
+  list every rule the Decision will contain and ask, for each, whether it
+  could be accepted, rejected or superseded while the others stay. If yes,
+  it is a separate decision and gets its own ADR. Rules that only implement
+  the main decision (its mechanism, scope, exceptions) stay. A principle that
+  reaches beyond the decision's scope is its own ADR. When the user's input
+  holds several decisions, show the split and agree on it before drafting.
 - **Context** should explain the organization's situation, constraints, and
   the forces in tension — not just "we needed a database."
 - **Decision** should state the chosen direction plainly, not hedge.
@@ -108,7 +113,26 @@ team wants). When a new decision replaces an old one:
 3. Link back from the new ADR's Status/Links section:
    `Supersedes [old-adr](path)`.
 
-## 7. Optional: wire it into pull requests
+## 7. Validate an existing ADR
+
+Run the checks in order and report the first failed one before the rest:
+
+1. **One decision (blocker).** Apply the independence test from step 5 to
+   every rule in Decision and show a table: rule, independent or not,
+   proposed ADR. Signs of a bundle: the title does not cover a rule, a rule
+   has no reason in Context, no alternative addresses a rule. If it fails,
+   propose the split and stop; other findings wait until it is fixed.
+2. Every rule in Decision has a reason in Context and at least one rejected
+   alternative.
+3. Decision does not hedge: no "wherever possible", "should", "try to".
+4. Consequences cover what gets easier, what gets harder, anything pending
+   and follow-on decisions.
+5. File name, status, date and sections match the project's convention.
+
+Start the report with the verdict, then give each finding with a concrete
+fix.
+
+## 8. Optional: wire it into pull requests
 
 If the user wants ADR presence enforced or automatically surfaced on PRs,
 mention (don't set these up unprompted):
