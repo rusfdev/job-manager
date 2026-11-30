@@ -4,7 +4,12 @@
   "type": "module",
   "exports": {
     "./base": "./base.ts",
-    "./nestjs": "./nestjs.ts"
+    "./nestjs": "./nestjs.ts",
+    "./nestjs-module": "./nestjs-module.ts"
+  },
+  "dependencies": {
+    "eslint-import-resolver-typescript": "4.4.5",
+    "eslint-plugin-boundaries": "7.4.5"
   },
   "devDependencies": {
     "oxlint": "catalog:"
