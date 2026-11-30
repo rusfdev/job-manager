@@ -69,7 +69,7 @@ export default defineConfig({
         checkUnknownLocals: true,
         message:
           'Layer "{{from.element.types.[0]}}" must not import "{{dependency.source}}". ' +
-          "Allowed imports are defined in LAYERS in packages/shared/oxlint-config/nestjs-module.ts.",
+          "Allowed imports are defined in LAYERS in @repo/oxlint-config/nestjs-module.",
         policies: layerPolicies(),
       },
     ],

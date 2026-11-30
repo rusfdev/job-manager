@@ -38,7 +38,7 @@ Documentation and code are written in English.
   session authentication and HTTP controller
 - packages/modules/vacancy — vacancy module, one package with subpaths:
   `/core` (domain, commands, queries, persistence), `/api` (HTTP controller)
-- packages/shared/oxlint-config, packages/shared/typescript-config — shared lint
+- packages/oxlint-config, packages/typescript-config — shared lint
   and TypeScript configs
 
 ## Decisions
