@@ -92,15 +92,21 @@ Load `reference/writing-guide.md` for the fuller checklist. The essentials:
   the main decision (its mechanism, scope, exceptions) stay. A principle that
   reaches beyond the decision's scope is its own ADR. When the user's input
   holds several decisions, show the split and agree on it before drafting.
-- **Context** should explain the organization's situation, constraints, and
-  the forces in tension — not just "we needed a database."
+- **Context** names the forces the decision rests on, not the current state.
 - **Decision** should state the chosen direction plainly, not hedge.
-- **Consequences** should cover both what gets easier and what gets harder,
-  plus any follow-on ADRs this decision now requires.
-- **Timestamp it.** Costs, vendor pricing, and scaling numbers change —
-  date anything that might go stale.
+- **Consequences** cover what gets easier, what gets harder and follow-on
+  ADRs. Nothing the decision does not imply.
+- **Timeless.** The `Date` line is the only time marker. No "today",
+  "currently", "yet"; no lists of what exists ("several apps use the
+  module", not "the API and the worker use it"); no predictions. A changing
+  figure the decision rests on gets a source and an absolute date.
+- **Verified.** Every claim comes from the user, the repository or a cited
+  document. An unverifiable claim is removed.
 - Give the record a status: `proposed | accepted | rejected | deprecated |
 superseded by <link>`.
+- **Self-check loop (mandatory).** After writing or changing an ADR, run
+  step 7 and fix every finding until a pass is clean. Only then show the
+  ADR. If a fix needs the user, ask.
 
 ## 6. Handle supersession, not silent edits
 
@@ -122,15 +128,17 @@ Run the checks in order and report the first failed one before the rest:
    proposed ADR. Signs of a bundle: the title does not cover a rule, a rule
    has no reason in Context, no alternative addresses a rule. If it fails,
    propose the split and stop; other findings wait until it is fixed.
-2. Every rule in Decision has a reason in Context and at least one rejected
-   alternative.
-3. Decision does not hedge: no "wherever possible", "should", "try to".
-4. Consequences cover what gets easier, what gets harder, anything pending
-   and follow-on decisions.
-5. File name, status, date and sections match the project's convention.
+2. Timeless and verified (step 5).
+3. Every rule in Decision has a reason in Context and a rejected
+   alternative. Rules that implement the main decision share its reason and
+   alternatives. Alternatives cover only this ADR's decision.
+4. Decision does not hedge: no "wherever possible", "should", "try to".
+5. Consequences cover what gets easier, what gets harder, required work
+   ("a lint rule has to enforce X", not "X is not set up yet") and
+   follow-on decisions.
+6. File name, status, date and sections match the project's convention.
 
-Start the report with the verdict, then give each finding with a concrete
-fix.
+Report: the verdict, then one line per finding: problem and fix.
 
 ## 8. Optional: wire it into pull requests
 
