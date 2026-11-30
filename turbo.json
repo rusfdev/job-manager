@@ -24,7 +24,7 @@
       "cache": false
     },
     "lint": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/shared/oxlint-config/*.ts"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/oxlint-config/*.ts"]
     },
     "lint:fix": {
       "cache": false
