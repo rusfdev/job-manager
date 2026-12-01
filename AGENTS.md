@@ -34,8 +34,9 @@ Documentation and code are written in English.
   schema and migrations
 - [packages/contracts](packages/contracts/README.md) — everything that
   crosses a module boundary
-- packages/modules/auth — auth NestJS module: domain, commands, persistence,
-  session authentication and HTTP controller
+- packages/modules/user — user module: domain, commands, persistence;
+  password hashing through a port
+- apps/api/src/auth — session authentication and the auth HTTP controller
 - packages/modules/vacancy — vacancy module, one package with subpaths:
   `/core` (domain, commands, queries, persistence), `/api` (HTTP controller)
 - packages/oxlint-config, packages/typescript-config — shared lint

@@ -6,7 +6,7 @@ import {
 } from "@nestjs/authentication";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, lt } from "drizzle-orm";
-import type { UserId } from "@job-manager/contracts/auth";
+import { UserId } from "@job-manager/contracts/auth";
 import { type Database, sessions } from "@job-manager/database";
 
 @Injectable()
@@ -26,7 +26,7 @@ export class DrizzleSessionStore implements SessionStore {
   }
 
   async createSession(record: SessionRecord): Promise<void> {
-    await this.db.insert(sessions).values({ ...record, userId: record.userId as UserId });
+    await this.db.insert(sessions).values({ ...record, userId: UserId.parse(record.userId) });
     await this.db.delete(sessions).where(lt(sessions.expiresAt, record.createdAt));
   }
 

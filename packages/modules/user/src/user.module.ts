@@ -1,23 +1,17 @@
 import { Module } from "@nestjs/common";
-import { AuthController } from "./api/auth.controller.js";
 import { CreateUserHandler } from "./application/commands/create-user/create-user.handler.js";
 import { VerifyCredentialsHandler } from "./application/commands/verify-credentials/verify-credentials.handler.js";
+import { PasswordHasher } from "./application/ports/password-hasher.js";
 import { UserRepository } from "./domain/user.repository.js";
-import { DrizzleSessionStore } from "./infrastructure/drizzle-session.store.js";
 import { DrizzleUserRepository } from "./infrastructure/drizzle-user.repository.js";
-import { SessionAuth } from "./infrastructure/session-auth.provider.js";
+import { PasswordHasherAdapter } from "./infrastructure/password-hasher.adapter.js";
 
 @Module({
-  controllers: [AuthController],
   providers: [
     CreateUserHandler,
     VerifyCredentialsHandler,
-    {
-      provide: UserRepository,
-      useClass: DrizzleUserRepository,
-    },
-    DrizzleSessionStore,
-    SessionAuth,
+    { provide: UserRepository, useClass: DrizzleUserRepository },
+    { provide: PasswordHasher, useClass: PasswordHasherAdapter },
   ],
 })
-export class AuthModule {}
+export class UserModule {}
