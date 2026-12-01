@@ -3,15 +3,26 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./base": "./base.ts",
-    "./nestjs": "./nestjs.ts",
-    "./nestjs-module": "./nestjs-module.ts"
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "eslint-import-resolver-typescript": "4.4.5",
     "eslint-plugin-boundaries": "7.4.5"
   },
   "devDependencies": {
+    "@job-manager/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
     "oxlint": "catalog:"
   }
 }

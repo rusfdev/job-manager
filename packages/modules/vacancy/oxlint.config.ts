@@ -1,6 +1,8 @@
-import nestjsConfig from "@job-manager/oxlint-config/nestjs";
+import { base, nest } from "@job-manager/oxlint-config";
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
-  extends: [nestjsConfig],
+  extends: [base, nest],
+  settings: nest.settings,
+  env: nest.env,
 });

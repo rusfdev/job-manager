@@ -1,6 +1,6 @@
 import { defineConfig } from "oxlint";
 
-export default defineConfig({
+export const base = defineConfig({
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
   categories: {
     correctness: "error",
