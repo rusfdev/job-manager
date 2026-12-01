@@ -1,8 +1,8 @@
-import { PasswordHasher } from "@nestjs/authentication";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { err, ok } from "@job-manager/common";
 import { InvalidCredentialsError } from "../../../domain/errors/invalid-credentials.error.js";
 import { UserRepository } from "../../../domain/user.repository.js";
+import { PasswordHasher } from "../../ports/password-hasher.js";
 import { VerifyCredentialsCommand } from "./verify-credentials.command.js";
 
 @CommandHandler(VerifyCredentialsCommand)

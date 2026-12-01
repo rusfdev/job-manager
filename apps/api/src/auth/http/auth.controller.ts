@@ -11,8 +11,7 @@ import { CommandBus } from "@nestjs/cqrs";
 import { minutes, Throttle } from "@nestjs/throttler";
 import { unwrap } from "@job-manager/common";
 import { SignInDto, SignUpDto } from "@job-manager/contracts/auth";
-import { CreateUserCommand } from "../application/commands/create-user/create-user.command.js";
-import { VerifyCredentialsCommand } from "../application/commands/verify-credentials/verify-credentials.command.js";
+import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/user";
 
 @Public()
 @Controller("auth")

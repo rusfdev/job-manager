@@ -1,5 +1,5 @@
 {
-  "name": "@job-manager/auth",
+  "name": "@job-manager/user",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -28,7 +28,6 @@
     "@nestjs/core": "catalog:",
     "@nestjs/cqrs": "catalog:",
     "@nestjs/drizzle": "catalog:",
-    "@nestjs/throttler": "catalog:",
     "@types/node": "catalog:",
     "drizzle-orm": "catalog:",
     "oxlint": "catalog:",
@@ -42,7 +41,6 @@
     "@nestjs/core": "catalog:",
     "@nestjs/cqrs": "catalog:",
     "@nestjs/drizzle": "catalog:",
-    "@nestjs/throttler": "catalog:",
     "drizzle-orm": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
