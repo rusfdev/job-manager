@@ -11,7 +11,7 @@ export const base = defineConfig({
   },
   rules: {
     "no-var": "error",
-    eqeqeq: "error",
+    "eqeqeq": "error",
     "prefer-const": "error",
     "import/no-cycle": ["error", { maxDepth: 5 }],
     "import/no-duplicates": "error",
