@@ -72,7 +72,7 @@ Documentation and code are written in English.
 - Always: declare versions of dependencies shared by several workspaces in
   catalog: in pnpm-workspace.yaml, not in a package's package.json.
 - Always: when adding, renaming or removing a package, update its import
-  groups in sortImports in .oxfmtrc.json.
+  groups in sortImports in oxfmt.config.ts.
 - Ask first: anything from the list in "Decisions" unless an accepted ADR
   explicitly covers it.
 - Never: write code comments; propose them after the task instead.

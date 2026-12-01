@@ -14,6 +14,9 @@
     "check-types": {
       "dependsOn": ["^build"]
     },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
     "test": {
       "dependsOn": ["^build"]
     },
@@ -22,9 +25,6 @@
     },
     "db:migrate": {
       "cache": false
-    },
-    "lint": {
-      "dependsOn": ["^build"]
     },
     "lint:fix": {
       "cache": false
