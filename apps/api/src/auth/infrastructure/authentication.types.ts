@@ -1,4 +1,4 @@
-import type { Principal } from "@job-manager/contracts/auth";
+import type { Principal } from "@job-manager/contracts";
 
 declare module "@nestjs/authentication" {
   interface AuthenticationTypes {

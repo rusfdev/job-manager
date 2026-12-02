@@ -10,7 +10,7 @@ import { Public, SignInService } from "@nestjs/authentication";
 import { CommandBus } from "@nestjs/cqrs";
 import { minutes, Throttle } from "@nestjs/throttler";
 import { unwrap } from "@job-manager/common";
-import { SignInDto, SignUpDto } from "@job-manager/contracts/auth";
+import { SignInDto, SignUpDto } from "@job-manager/contracts";
 import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/user";
 
 @Public()

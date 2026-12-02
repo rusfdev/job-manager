@@ -1,7 +1,7 @@
 import { randomUUIDv7 } from "node:crypto";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { err, ok, UniqueConstraintError } from "@job-manager/common";
-import { UserId } from "@job-manager/contracts/auth";
+import { UserId } from "@job-manager/contracts";
 import { EmailAlreadyExistsError } from "../../../domain/errors/email-already-exists.error.js";
 import { User } from "../../../domain/user.aggregate.js";
 import { UserRepository } from "../../../domain/user.repository.js";

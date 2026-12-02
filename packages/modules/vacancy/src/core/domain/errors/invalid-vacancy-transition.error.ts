@@ -1,5 +1,5 @@
 import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@job-manager/common";
-import type { VacancyStatus, VacancyTransition } from "@job-manager/contracts/vacancy";
+import type { VacancyStatus, VacancyTransition } from "@job-manager/contracts";
 
 export class InvalidVacancyTransitionError extends DomainError {
   readonly kind = DomainErrorKind.CONFLICT;
