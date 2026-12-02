@@ -1,7 +1,6 @@
 import { Command } from "@nestjs/cqrs";
 import type { Result } from "@job-manager/common";
-import type { UserId } from "@job-manager/contracts/auth";
-import type { VacancyId, VacancyTransition } from "@job-manager/contracts/vacancy";
+import type { UserId, VacancyId, VacancyTransition } from "@job-manager/contracts";
 import type { InvalidVacancyTransitionError } from "../../../domain/errors/invalid-vacancy-transition.error.js";
 import type { VacancyNotFoundError } from "../../../domain/errors/vacancy-not-found.error.js";
 

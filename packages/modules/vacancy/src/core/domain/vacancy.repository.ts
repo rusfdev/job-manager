@@ -1,4 +1,4 @@
-import type { VacancyId } from "@job-manager/contracts/vacancy";
+import type { VacancyId } from "@job-manager/contracts";
 import type { Vacancy } from "./vacancy.aggregate.js";
 
 export abstract class VacancyRepository {

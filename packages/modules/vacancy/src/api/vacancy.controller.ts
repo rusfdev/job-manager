@@ -2,14 +2,14 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestj
 import { CurrentUser } from "@nestjs/authentication";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { unwrap } from "@job-manager/common";
-import type { Principal } from "@job-manager/contracts/auth";
 import {
+  type Principal,
   CreateVacancyDto,
   TransitionVacancyDto,
   type VacancyCreatedDto,
   type VacancyDto,
   VacancyId,
-} from "@job-manager/contracts/vacancy";
+} from "@job-manager/contracts";
 import { CreateVacancyCommand, ListVacancyQuery, TransitionVacancyCommand } from "../core/index.js";
 
 @Controller("vacancies")

@@ -7,9 +7,7 @@ See [ADR 0004](../../docs/adr/0004-keep-contracts-in-one-package.md).
 ## Usage
 
 ```ts
-import { ApiErrorDto } from "@job-manager/contracts";
-import { SignInDto } from "@job-manager/contracts/auth";
-import { VacancyDto } from "@job-manager/contracts/vacancy";
+import { ApiErrorDto, SignInDto, VacancyDto } from "@job-manager/contracts";
 ```
 
 ## Rules
@@ -21,8 +19,9 @@ import { VacancyDto } from "@job-manager/contracts/vacancy";
 
 ## Structure
 
-- `src/common` — shared by all modules, exported from `@job-manager/contracts`.
-- `src/<module>` — one module, exported from `@job-manager/contracts/<module>`.
+- `src/index.ts` — the only entry point of the package.
+- `src/common` — shared by all modules.
+- `src/<module>` — one module.
 
 Example of a module folder. Add other folders when needed:
 
@@ -32,4 +31,5 @@ Example of a module folder. Add other folders when needed:
 - `errors/` — error classes, error codes, etc.
 
 Each module has one barrel: `src/<module>/index.ts`.
-A new module also needs an entry in `exports`.
+A new module also needs a re-export in `src/index.ts`.
+Names are shared across all modules, so keep them unique.

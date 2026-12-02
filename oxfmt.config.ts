@@ -24,7 +24,7 @@ export default defineConfig({
       },
       {
         groupName: "job-manager-contracts",
-        elementNamePattern: ["@job-manager/contracts", "@job-manager/contracts/**"],
+        elementNamePattern: ["@job-manager/contracts"],
       },
       {
         groupName: "job-manager-database",

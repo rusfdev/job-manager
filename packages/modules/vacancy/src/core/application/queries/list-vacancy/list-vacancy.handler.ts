@@ -1,7 +1,7 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { desc, eq } from "drizzle-orm";
-import type { VacancyDto } from "@job-manager/contracts/vacancy";
+import type { VacancyDto } from "@job-manager/contracts";
 import { type Database, vacancies } from "@job-manager/database";
 import { ListVacancyQuery } from "./list-vacancy.query.js";
 
