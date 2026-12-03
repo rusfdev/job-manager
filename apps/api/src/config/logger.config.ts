@@ -1,7 +1,7 @@
 import { LOG_LEVELS } from "@nestjs/common";
 import { registerAs } from "@nestjs/config";
 import { z } from "zod";
-import type { LoggerModuleOptions } from "@job-manager/common";
+import type { LoggerModuleOptions } from "@job-manager/platform";
 
 const loggerEnvSchema = z.object({
   LOG_LEVELS: z

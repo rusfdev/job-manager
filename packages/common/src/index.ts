@@ -1,4 +1,4 @@
 export * from "./utils/index.js";
-export * from "./domain/index.js";
+export * from "./ddd/index.js";
 export * from "./errors/index.js";
-export * from "./logger/index.js";
+export * from "./result/index.js";

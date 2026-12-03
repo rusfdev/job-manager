@@ -28,12 +28,14 @@ Documentation and code are written in English.
 - [docs/product.md](docs/product.md) — product description
 - [docs/adr/](docs/adr/) — architecture decisions
 - apps/api — NestJS API; apps/api/bruno — Bruno collection
-- [packages/common](packages/common/README.md) — shared server-side code:
-  result, errors, aggregate root, logger
+- [packages/common](packages/common/README.md) — base code for the Node.js
+  backend, no NestJS
 - [packages/database](packages/database/README.md) — database
   schema and migrations
 - [packages/contracts](packages/contracts/README.md) — everything that
   crosses a module boundary
+- [packages/platform](packages/platform/README.md) — shared NestJS
+  infrastructure for apps
 - packages/modules/user — user module: domain, commands, persistence;
   password hashing through a port
 - apps/api/src/auth — session authentication and the auth HTTP controller

@@ -17,6 +17,7 @@
     "@job-manager/common": "workspace:*",
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
+    "@job-manager/platform": "workspace:*",
     "@job-manager/user": "workspace:*",
     "@job-manager/vacancy": "workspace:*",
     "@nestjs/authentication": "catalog:",

@@ -256,6 +256,9 @@ importers:
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@job-manager/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@job-manager/user':
         specifier: workspace:*
         version: link:../../packages/modules/user
@@ -354,15 +357,6 @@ importers:
       '@job-manager/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/core':
-        specifier: 'catalog:'
-        version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/cqrs':
-        specifier: 'catalog:'
-        version: 12.1.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@types/lodash':
         specifier: 'catalog:'
         version: 4.17.27
@@ -372,18 +366,9 @@ importers:
       oxlint:
         specifier: 'catalog:'
         version: 1.95.0
-      reflect-metadata:
-        specifier: 'catalog:'
-        version: 0.2.2
-      rxjs:
-        specifier: 'catalog:'
-        version: 7.8.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1))
 
   packages/contracts:
     devDependencies:
@@ -568,6 +553,36 @@ importers:
       oxlint:
         specifier: 'catalog:'
         version: 1.95.0
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  packages/platform:
+    devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/core':
+        specifier: 'catalog:'
+        version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.95.0
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -2695,6 +2710,28 @@ packages:
           targets:
             - cpu: x64
               os: win32
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-4umCxWm/NmMsTqFYhRJoNHmCDoXluxWRjuGBfyafUOU=
+            type: binary
+            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64-musl.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-tmbo8h45GyXmuIYks6kKpzqrmVqeBF9Rx8BlZLErrBg=
+            type: binary
+            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+              libc: musl
     version: 24.23.0
     hasBin: true
 

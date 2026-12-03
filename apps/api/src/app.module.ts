@@ -7,7 +7,7 @@ import { ConfigModule } from "@nestjs/config";
 import { CqrsModule } from "@nestjs/cqrs";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
-import { LoggerModule } from "@job-manager/common";
+import { LoggerModule } from "@job-manager/platform";
 import { VacancyApiModule } from "@job-manager/vacancy/api";
 import { AuthModule } from "./auth/auth.module.js";
 import { appConfig } from "./config/app.config.js";

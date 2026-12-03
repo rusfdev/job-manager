@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc",
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix ."
@@ -22,22 +22,9 @@
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
-    "@nestjs/common": "catalog:",
-    "@nestjs/core": "catalog:",
-    "@nestjs/cqrs": "catalog:",
     "@types/lodash": "catalog:",
     "@types/node": "catalog:",
     "oxlint": "catalog:",
-    "reflect-metadata": "catalog:",
-    "rxjs": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
-  },
-  "peerDependencies": {
-    "@nestjs/common": "catalog:",
-    "@nestjs/core": "catalog:",
-    "@nestjs/cqrs": "catalog:",
-    "reflect-metadata": "catalog:",
-    "rxjs": "catalog:"
+    "typescript": "catalog:"
   }
 }

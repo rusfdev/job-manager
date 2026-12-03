@@ -6,15 +6,17 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
-import { DomainError, DomainErrorKind, Logger } from "@job-manager/common";
+import { AppError, ErrorKind } from "@job-manager/common";
 import type { ApiErrorDto } from "@job-manager/contracts";
+import { Logger } from "@job-manager/platform";
 
-const HTTP_STATUS_BY_DOMAIN_ERROR_KIND: Record<DomainErrorKind, HttpStatus> = {
-  [DomainErrorKind.VALIDATION]: HttpStatus.BAD_REQUEST,
-  [DomainErrorKind.UNAUTHENTICATED]: HttpStatus.UNAUTHORIZED,
-  [DomainErrorKind.FORBIDDEN]: HttpStatus.FORBIDDEN,
-  [DomainErrorKind.NOT_FOUND]: HttpStatus.NOT_FOUND,
-  [DomainErrorKind.CONFLICT]: HttpStatus.CONFLICT,
+const HTTP_STATUS_BY_ERROR_KIND: Record<ErrorKind, HttpStatus> = {
+  [ErrorKind.VALIDATION]: HttpStatus.BAD_REQUEST,
+  [ErrorKind.UNAUTHENTICATED]: HttpStatus.UNAUTHORIZED,
+  [ErrorKind.FORBIDDEN]: HttpStatus.FORBIDDEN,
+  [ErrorKind.NOT_FOUND]: HttpStatus.NOT_FOUND,
+  [ErrorKind.CONFLICT]: HttpStatus.CONFLICT,
+  [ErrorKind.INTERNAL]: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 
 @Catch()
@@ -33,8 +35,13 @@ export class CatchAllFilter implements ExceptionFilter {
   }
 
   private toApiError(exception: unknown): ApiErrorDto {
-    if (exception instanceof DomainError) return this.fromDomainError(exception);
-    if (exception instanceof HttpException) return this.fromHttpException(exception);
+    if (exception instanceof AppError && exception.kind !== ErrorKind.INTERNAL) {
+      return this.fromAppError(exception);
+    }
+
+    if (exception instanceof HttpException) {
+      return this.fromHttpException(exception);
+    }
 
     this.logger.error(exception);
 
@@ -44,9 +51,9 @@ export class CatchAllFilter implements ExceptionFilter {
     };
   }
 
-  private fromDomainError(error: DomainError): ApiErrorDto {
+  private fromAppError(error: AppError): ApiErrorDto {
     return {
-      statusCode: HTTP_STATUS_BY_DOMAIN_ERROR_KIND[error.kind],
+      statusCode: HTTP_STATUS_BY_ERROR_KIND[error.kind],
       errorCode: error.code,
       message: error.message,
     };
