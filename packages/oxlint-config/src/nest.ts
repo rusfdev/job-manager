@@ -6,18 +6,54 @@ interface Layer {
   packages: string[];
 }
 
+const BASE_PACKAGES: Layer["packages"] = [
+  "node:*",
+  "lodash",
+  "type-fest",
+  "@job-manager/common",
+  "@job-manager/contracts",
+];
+
+const DATABASE_PACKAGES: Layer["packages"] = [
+  "drizzle-orm",
+  "@nestjs/drizzle",
+  "@job-manager/database",
+];
+
 const LAYERS = {
   domain: {
     dependsOn: [],
-    packages: ["lodash", "type-fest", "@job-manager/common", "@job-manager/contracts", "node:*"],
+    packages: BASE_PACKAGES,
   },
-  application: {
+  persistence: {
     dependsOn: ["domain"],
-    packages: ["@nestjs/common", "@nestjs/cqrs"],
+    packages: [
+      ...BASE_PACKAGES,
+      ...DATABASE_PACKAGES,
+      "@nestjs/common",
+      "@nestjs/cqrs",
+      "@job-manager/platform",
+    ],
   },
-  infrastructure: {
-    dependsOn: ["domain", "application"],
-    packages: ["@job-manager/database", "drizzle-orm", "@nestjs/drizzle", "@nestjs/authentication"],
+  commands: {
+    dependsOn: ["domain", "persistence"],
+    packages: [
+      ...BASE_PACKAGES,
+      ...DATABASE_PACKAGES,
+      "@nestjs/common",
+      "@nestjs/cqrs",
+      "@job-manager/platform",
+    ],
+  },
+  queries: {
+    dependsOn: ["domain", "persistence"],
+    packages: [
+      ...BASE_PACKAGES,
+      ...DATABASE_PACKAGES,
+      "@nestjs/common",
+      "@nestjs/cqrs",
+      "@job-manager/platform",
+    ],
   },
 } as const satisfies Record<string, Layer>;
 
