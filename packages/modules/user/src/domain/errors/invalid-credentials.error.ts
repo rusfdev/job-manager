@@ -1,10 +1,9 @@
-import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@job-manager/common";
+import { UnauthenticatedError } from "@job-manager/common";
 
-export class InvalidCredentialsError extends DomainError {
-  readonly kind = DomainErrorKind.UNAUTHENTICATED;
+export class InvalidCredentialsError extends UnauthenticatedError {
   readonly code = "INVALID_CREDENTIALS";
 
-  constructor(options?: DomainErrorOptions) {
+  constructor(options?: ErrorOptions) {
     super("Invalid email or password", options);
   }
 }

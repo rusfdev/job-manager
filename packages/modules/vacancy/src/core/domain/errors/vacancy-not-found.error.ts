@@ -1,10 +1,9 @@
-import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@job-manager/common";
+import { NotFoundError } from "@job-manager/common";
 
-export class VacancyNotFoundError extends DomainError {
-  readonly kind = DomainErrorKind.NOT_FOUND;
+export class VacancyNotFoundError extends NotFoundError {
   readonly code = "VACANCY_NOT_FOUND";
 
-  constructor(options?: DomainErrorOptions) {
+  constructor(options?: ErrorOptions) {
     super("Vacancy not found", options);
   }
 }

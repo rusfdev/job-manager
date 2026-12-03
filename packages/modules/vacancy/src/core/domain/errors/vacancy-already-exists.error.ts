@@ -1,10 +1,9 @@
-import { DomainError, DomainErrorKind, type DomainErrorOptions } from "@job-manager/common";
+import { ConflictError } from "@job-manager/common";
 
-export class VacancyAlreadyExistsError extends DomainError {
-  readonly kind = DomainErrorKind.CONFLICT;
+export class VacancyAlreadyExistsError extends ConflictError {
   readonly code = "VACANCY_ALREADY_EXISTS";
 
-  constructor(options?: DomainErrorOptions) {
+  constructor(options?: ErrorOptions) {
     super("Vacancy already exists", options);
   }
 }

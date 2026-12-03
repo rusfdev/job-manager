@@ -1,5 +1,5 @@
 {
-  "extends": "@job-manager/typescript-config/nestjs.json",
+  "extends": "@job-manager/typescript-config/node.json",
   "compilerOptions": {
     "declaration": true,
     "rootDir": "./src",
