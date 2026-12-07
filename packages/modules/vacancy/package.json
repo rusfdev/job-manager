@@ -4,9 +4,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./http": {
-      "types": "./src/http/index.ts",
-      "default": "./dist/http/index.js"
+    "./api": {
+      "types": "./src/api/index.ts",
+      "default": "./dist/api/index.js"
     }
   },
   "scripts": {

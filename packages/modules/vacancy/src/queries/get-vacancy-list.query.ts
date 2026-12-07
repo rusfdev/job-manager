@@ -5,27 +5,27 @@ import type { QueryHandler } from "@job-manager/common";
 import type { UserId, VacancyDto } from "@job-manager/contracts";
 import { type Database, vacancies } from "@job-manager/database";
 
-export type ListVacancyQueryParams = {
+export type GetVacancyListQueryParams = {
   ownerId: UserId;
 };
 
-export type ListVacancyQueryResult = VacancyDto[];
+export type GetVacancyListQueryResult = VacancyDto[];
 
 @Injectable()
-export class ListVacancyQuery implements QueryHandler<
-  ListVacancyQueryParams,
-  ListVacancyQueryResult
+export class GetVacancyListQuery implements QueryHandler<
+  GetVacancyListQueryParams,
+  GetVacancyListQueryResult
 > {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async execute({ ownerId }: ListVacancyQueryParams): Promise<ListVacancyQueryResult> {
+  async execute({ ownerId }: GetVacancyListQueryParams): Promise<GetVacancyListQueryResult> {
     const records = await this.db
       .select()
       .from(vacancies)
       .where(eq(vacancies.ownerId, ownerId))
       .orderBy(desc(vacancies.createdAt), desc(vacancies.id));
 
-    return records.map((record) => ({
+    return records.map((record): VacancyDto => ({
       id: record.id,
       url: record.url,
       status: record.status,

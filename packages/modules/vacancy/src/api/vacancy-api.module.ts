@@ -6,4 +6,4 @@ import { VacancyController } from "./vacancy.controller.js";
   imports: [VacancyModule],
   controllers: [VacancyController],
 })
-export class VacancyHttpModule {}
+export class VacancyApiModule {}

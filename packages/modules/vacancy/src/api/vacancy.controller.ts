@@ -11,19 +11,19 @@ import {
 } from "@job-manager/contracts";
 import { CreateVacancyCommand } from "../commands/create-vacancy.command.js";
 import { TransitionVacancyCommand } from "../commands/transition-vacancy.command.js";
-import { ListVacancyQuery } from "../queries/list-vacancy.query.js";
+import { GetVacancyListQuery } from "../queries/get-vacancy-list.query.js";
 
 @Controller("vacancies")
 export class VacancyController {
   constructor(
     private readonly createVacancyCommand: CreateVacancyCommand,
     private readonly transitionVacancyCommand: TransitionVacancyCommand,
-    private readonly listVacancyQuery: ListVacancyQuery,
+    private readonly getVacancyListQuery: GetVacancyListQuery,
   ) {}
 
   @Get()
   list(@CurrentUser() principal: Principal): Promise<VacancyDto[]> {
-    return this.listVacancyQuery.execute({ ownerId: principal.id });
+    return this.getVacancyListQuery.execute({ ownerId: principal.id });
   }
 
   @Post()
