@@ -25,18 +25,16 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   @HttpCode(HttpStatus.NO_CONTENT)
   async signUp(@Body({ schema: SignUpDto }) dto: SignUpDto): Promise<void> {
-    const result = await this.createUser.execute(dto);
-    const userId = unwrap(result);
-    await this.signInService.signIn(userId, { method: "password" });
+    const userId = await this.createUser.execute(dto);
+    await this.signInService.signIn(unwrap(userId), { method: "password" });
   }
 
   @Post("sign-in")
   @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   @HttpCode(HttpStatus.NO_CONTENT)
   async signIn(@Body({ schema: SignInDto }) dto: SignInDto): Promise<void> {
-    const result = await this.verifyCredentials.execute(dto);
-    const userId = unwrap(result);
-    await this.signInService.signIn(userId, { method: "password" });
+    const userId = await this.verifyCredentials.execute(dto);
+    await this.signInService.signIn(unwrap(userId), { method: "password" });
   }
 
   @Post("sign-out")
