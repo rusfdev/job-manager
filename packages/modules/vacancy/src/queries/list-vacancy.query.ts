@@ -1,15 +1,24 @@
-import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
+import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { desc, eq } from "drizzle-orm";
-import type { VacancyDto } from "@job-manager/contracts";
+import type { QueryHandler } from "@job-manager/common";
+import type { UserId, VacancyDto } from "@job-manager/contracts";
 import { type Database, vacancies } from "@job-manager/database";
-import { ListVacancyQuery } from "./list-vacancy.query.js";
 
-@QueryHandler(ListVacancyQuery)
-export class ListVacancyHandler implements IQueryHandler<ListVacancyQuery> {
+export type ListVacancyQueryParams = {
+  ownerId: UserId;
+};
+
+export type ListVacancyQueryResult = VacancyDto[];
+
+@Injectable()
+export class ListVacancyQuery implements QueryHandler<
+  ListVacancyQueryParams,
+  ListVacancyQueryResult
+> {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async execute({ ownerId }: ListVacancyQuery): Promise<VacancyDto[]> {
+  async execute({ ownerId }: ListVacancyQueryParams): Promise<ListVacancyQueryResult> {
     const records = await this.db
       .select()
       .from(vacancies)
