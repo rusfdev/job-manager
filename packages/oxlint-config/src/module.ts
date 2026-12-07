@@ -5,7 +5,7 @@ import type {
 } from "eslint-plugin-boundaries";
 import { defineConfig } from "oxlint";
 
-type FileName = "module";
+type FileName = "core-module";
 type ElementName = "domain" | "commands" | "queries" | "persistence" | "api";
 
 interface Layer {
@@ -28,6 +28,15 @@ const DATABASE_PACKAGES: Layer["packages"] = [
   "@nestjs/drizzle",
   "@job-manager/database",
 ];
+
+const FILES: Record<FileName, Layer> = {
+  "core-module": {
+    pattern: "**/src/*.module.ts",
+    elements: ["domain", "commands", "queries", "persistence"],
+    files: [],
+    packages: [...BASE_PACKAGES, "@nestjs/common"],
+  },
+};
 
 const ELEMENTS: Record<ElementName, Layer> = {
   domain: {
@@ -56,18 +65,9 @@ const ELEMENTS: Record<ElementName, Layer> = {
   },
   api: {
     pattern: "src/api",
-    files: ["module"],
+    files: ["core-module"],
     elements: ["domain", "commands", "queries"],
     packages: ["**"],
-  },
-};
-
-const FILES: Record<FileName, Layer> = {
-  module: {
-    pattern: "src/*.module.ts",
-    elements: ["domain", "commands", "queries", "persistence"],
-    files: [],
-    packages: [...BASE_PACKAGES, "@nestjs/common"],
   },
 };
 
