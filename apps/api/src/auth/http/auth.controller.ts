@@ -7,7 +7,6 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { Public, SignInService } from "@nestjs/authentication";
-import { CommandBus } from "@nestjs/cqrs";
 import { minutes, Throttle } from "@nestjs/throttler";
 import { unwrap } from "@job-manager/common";
 import { SignInDto, SignUpDto } from "@job-manager/contracts";
@@ -17,23 +16,25 @@ import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/user";
 @Controller("auth")
 export class AuthController {
   constructor(
-    private readonly commandBus: CommandBus,
+    private readonly createUser: CreateUserCommand,
+    private readonly verifyCredentials: VerifyCredentialsCommand,
     private readonly signInService: SignInService,
   ) {}
 
   @Post("sign-up")
+  @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   @HttpCode(HttpStatus.NO_CONTENT)
-  async signUp(@Body({ schema: SignUpDto }) { email, password }: SignUpDto): Promise<void> {
-    const result = await this.commandBus.execute(new CreateUserCommand(email, password));
+  async signUp(@Body({ schema: SignUpDto }) dto: SignUpDto): Promise<void> {
+    const result = await this.createUser.execute(dto);
     const userId = unwrap(result);
     await this.signInService.signIn(userId, { method: "password" });
   }
 
   @Post("sign-in")
+  @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Throttle({ default: { limit: 10, ttl: minutes(15) } })
-  async signIn(@Body({ schema: SignInDto }) { email, password }: SignInDto): Promise<void> {
-    const result = await this.commandBus.execute(new VerifyCredentialsCommand(email, password));
+  async signIn(@Body({ schema: SignInDto }) dto: SignInDto): Promise<void> {
+    const result = await this.verifyCredentials.execute(dto);
     const userId = unwrap(result);
     await this.signInService.signIn(userId, { method: "password" });
   }

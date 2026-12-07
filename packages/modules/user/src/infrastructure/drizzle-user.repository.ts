@@ -1,9 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
-import { eq } from "drizzle-orm";
-import { UniqueConstraintError } from "@job-manager/common";
+import { and, eq } from "drizzle-orm";
+import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
 import type { Email } from "@job-manager/contracts";
-import { type Database, isUniqueViolationError, users } from "@job-manager/database";
+import {
+  type Database,
+  type SelectUser,
+  users,
+  isUniqueConstraintError,
+} from "@job-manager/database";
 import { User } from "../domain/user.aggregate.js";
 import { UserRepository } from "../domain/user.repository.js";
 
@@ -12,33 +17,61 @@ export class DrizzleUserRepository implements UserRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async existsByEmail(email: Email): Promise<boolean> {
-    const [row] = await this.db.select({ id: users.id }).from(users).where(eq(users.email, email));
+    const [row] = await this.db.select().from(users).where(eq(users.email, email));
     return row !== undefined;
   }
 
   async findByEmail(email: Email): Promise<User | null> {
     const [row] = await this.db.select().from(users).where(eq(users.email, email));
+    return row ? this.toDomain(row) : null;
+  }
 
-    if (!row) return null;
+  async save(user: User): Promise<void> {
+    try {
+      if (user.isNew) {
+        await this.insert(user);
+      } else {
+        await this.update(user);
+      }
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new UniqueConstraintError({ cause: error });
+      }
+      throw error;
+    }
+  }
 
+  private async insert(user: User): Promise<void> {
+    await this.db.insert(users).values({
+      id: user.id,
+      email: user.email,
+      passwordHash: user.passwordHash,
+      version: 1,
+    });
+  }
+
+  private async update(user: User): Promise<void> {
+    const [updated] = await this.db
+      .update(users)
+      .set({
+        email: user.email,
+        passwordHash: user.passwordHash,
+        version: user.version + 1,
+      })
+      .where(and(eq(users.id, user.id), eq(users.version, user.version)))
+      .returning();
+
+    if (!updated) {
+      throw new OptimisticConcurrencyError();
+    }
+  }
+
+  private toDomain(row: SelectUser): User {
     return User.restore({
       id: row.id,
       email: row.email,
       passwordHash: row.passwordHash,
+      version: row.version,
     });
-  }
-
-  async save({ id, email, passwordHash }: User): Promise<void> {
-    try {
-      await this.db
-        .insert(users)
-        .values({ id, email, passwordHash })
-        .onConflictDoUpdate({ target: users.id, set: { email, passwordHash } });
-    } catch (e) {
-      if (isUniqueViolationError(e)) {
-        throw new UniqueConstraintError({ cause: e });
-      }
-      throw e;
-    }
   }
 }

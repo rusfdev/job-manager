@@ -16,7 +16,7 @@ Database schema, relations and SQL migrations for PostgreSQL with Drizzle.
   them in `src/relations.ts`.
 - The package has a single entry point `@job-manager/database`: `src/index.ts`
   re-exports the client factory, the schema from `src/schema/index.ts` and
-  driver-level helpers such as `isUniqueViolationError` from
+  driver-level helpers such as `isUniqueConstraintError` from
   `src/utils/index.ts`.
 - Migrations in `drizzle/` are generated, committed and never edited by
   hand. A mistake is fixed with a new migration.

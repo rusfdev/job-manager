@@ -1,10 +1,14 @@
-import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
+import { AggregateRoot, type AggregateRootProps, generateId } from "@job-manager/common";
 import { type Email, type UserId } from "@job-manager/contracts";
 
-export interface UserProps extends AggregateRootProps<UserId> {
+interface UserProps extends AggregateRootProps<UserId> {
   email: Email;
   passwordHash: string;
 }
+
+export type CreateUserProps = Pick<UserProps, "email" | "passwordHash">;
+
+export type RestoreUserProps = UserProps;
 
 export class User extends AggregateRoot<UserId> {
   readonly #email: Email;
@@ -16,11 +20,15 @@ export class User extends AggregateRoot<UserId> {
     this.#passwordHash = props.passwordHash;
   }
 
-  static create(props: UserProps): User {
-    return new User(props);
+  static create(props: CreateUserProps): User {
+    return new User({
+      ...props,
+      id: generateId(),
+      version: 0,
+    });
   }
 
-  static restore(props: UserProps): User {
+  static restore(props: RestoreUserProps): User {
     return new User(props);
   }
 

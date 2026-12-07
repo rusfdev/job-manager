@@ -16,13 +16,13 @@
     "lint:fix": "oxlint --fix ."
   },
   "dependencies": {
-    "lodash": "catalog:",
+    "lodash-es": "catalog:",
     "type-fest": "catalog:"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
-    "@types/lodash": "catalog:",
+    "@types/lodash-es": "catalog:",
     "@types/node": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:"

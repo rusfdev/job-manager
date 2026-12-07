@@ -2,7 +2,7 @@
   "type": "base",
   "version": "9",
   "dialect": "postgres",
-  "id": "6d906856-5b7d-40b7-a92a-2f35b93eb1d1",
+  "id": "9140f4ba-1a14-4938-a04c-2cbdc5845f38",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -266,7 +266,7 @@
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
-      "default": "gen_random_uuid()",
+      "default": null,
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -289,6 +289,19 @@
       "table": "users",
       "name": "password_hash",
       "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "version",
+      "type": "integer",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,

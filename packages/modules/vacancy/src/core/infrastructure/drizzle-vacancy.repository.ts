@@ -3,7 +3,7 @@ import { InjectDrizzle } from "@nestjs/drizzle";
 import { eq } from "drizzle-orm";
 import { UniqueConstraintError } from "@job-manager/common";
 import type { VacancyId } from "@job-manager/contracts";
-import { type Database, isUniqueViolationError, vacancies } from "@job-manager/database";
+import { type Database, isUniqueConstraintError, vacancies } from "@job-manager/database";
 import type { Vacancy } from "../domain/vacancy.aggregate.js";
 import { VacancyRepository } from "../domain/vacancy.repository.js";
 import { VacancyMapper } from "./vacancy.mapper.js";
@@ -27,7 +27,7 @@ export class DrizzleVacancyRepository implements VacancyRepository {
         set: { url, position, description, status },
       });
     } catch (e) {
-      if (isUniqueViolationError(e)) {
+      if (isUniqueConstraintError(e)) {
         throw new UniqueConstraintError({ cause: e });
       }
       throw e;
