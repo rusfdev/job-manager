@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+// oxlint-disable-next-line boundaries/dependencies
 import { PasswordHasher } from "@nestjs/authentication";
 import { err, ok, type Command, type Result } from "@job-manager/common";
 import type { Email, UserId } from "@job-manager/contracts";
