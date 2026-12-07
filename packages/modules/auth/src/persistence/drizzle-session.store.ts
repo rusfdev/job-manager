@@ -20,8 +20,7 @@ export class DrizzleSessionStore implements SessionStore {
 
   async getSession(id: string): Promise<SessionRecord | undefined> {
     const [row] = await this.db.select().from(sessions).where(eq(sessions.id, id));
-    if (!row) return;
-
+    if (!row) return undefined;
     return { ...row, extra: { user: { id: row.userId } } };
   }
 

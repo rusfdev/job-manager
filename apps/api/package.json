@@ -14,11 +14,11 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
+    "@job-manager/auth": "workspace:*",
     "@job-manager/common": "workspace:*",
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/platform": "workspace:*",
-    "@job-manager/user": "workspace:*",
     "@job-manager/vacancy": "workspace:*",
     "@nestjs/authentication": "catalog:",
     "@nestjs/common": "catalog:",
