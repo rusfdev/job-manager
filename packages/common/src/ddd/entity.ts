@@ -1,13 +1,15 @@
-import { generateId } from "../utils/generate-id.js";
-
 export interface EntityProps<Id extends string = string> {
-  id?: Id;
+  id: Id;
 }
 
 export abstract class Entity<Id extends string = string> {
-  public readonly id: Id;
+  readonly #id: Id;
 
-  protected constructor(props: EntityProps<Id> = {}) {
-    this.id = props.id ?? generateId();
+  protected constructor(props: EntityProps<Id>) {
+    this.#id = props.id;
+  }
+
+  get id(): Id {
+    return this.#id;
   }
 }

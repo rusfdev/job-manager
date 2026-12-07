@@ -1,4 +1,11 @@
-import { type Result, AggregateRoot, type AggregateRootProps, err, ok } from "@job-manager/common";
+import {
+  type Result,
+  AggregateRoot,
+  type AggregateRootProps,
+  err,
+  generateId,
+  ok,
+} from "@job-manager/common";
 import {
   type UserId,
   VacancyStatus,
@@ -12,7 +19,7 @@ import {
 } from "./vacancy-transition-rules.js";
 import type { VacancyUrl } from "./vacancy-url.js";
 
-export interface VacancyProps extends AggregateRootProps<VacancyId> {
+interface VacancyProps extends AggregateRootProps<VacancyId> {
   ownerId: UserId;
   url: VacancyUrl;
   position: string;
@@ -20,7 +27,9 @@ export interface VacancyProps extends AggregateRootProps<VacancyId> {
   status: VacancyStatus;
 }
 
-export type CreateVacancyProps = Omit<VacancyProps, "status" | "version">;
+export type CreateVacancyProps = Pick<VacancyProps, "ownerId" | "url" | "position" | "description">;
+
+export type RestoreVacancyProps = VacancyProps;
 
 export class Vacancy extends AggregateRoot<VacancyId> {
   readonly #ownerId: UserId;
@@ -41,11 +50,13 @@ export class Vacancy extends AggregateRoot<VacancyId> {
   static create(props: CreateVacancyProps): Vacancy {
     return new Vacancy({
       ...props,
+      id: generateId(),
       status: VacancyStatus.enum.NEW,
+      version: 0,
     });
   }
 
-  static restore(props: VacancyProps): Vacancy {
+  static restore(props: RestoreVacancyProps): Vacancy {
     return new Vacancy(props);
   }
 
@@ -79,7 +90,6 @@ export class Vacancy extends AggregateRoot<VacancyId> {
       return err(new InvalidVacancyTransitionError(transition, this.#status));
     }
     this.#status = to;
-    this.touch();
     return ok();
   }
 }

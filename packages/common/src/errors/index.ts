@@ -5,5 +5,6 @@ export * from "./forbidden-error.js";
 export * from "./internal-error.js";
 export * from "./not-found-error.js";
 export * from "./unauthenticated-error.js";
-export * from "./unique-constraint-error.js";
 export * from "./validation-error.js";
+export * from "./unique-constraint-error.js";
+export * from "./optimistic-concurrency-error.js";

@@ -1,10 +1,11 @@
-import { snakeCase, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { snakeCase, text, timestamp, uuid, integer } from "drizzle-orm/pg-core";
 import type { Email, UserId } from "@job-manager/contracts";
 
 export const users = snakeCase.table("users", {
   id: uuid().$type<UserId>().primaryKey(),
   email: text().$type<Email>().notNull().unique(),
   passwordHash: text().notNull(),
+  version: integer().notNull(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp({ withTimezone: true })
     .notNull()

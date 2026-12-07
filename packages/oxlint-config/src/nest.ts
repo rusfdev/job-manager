@@ -40,6 +40,7 @@ const LAYERS = {
     packages: [
       ...BASE_PACKAGES,
       ...DATABASE_PACKAGES,
+      "@nestjs/authentication",
       "@nestjs/common",
       "@nestjs/cqrs",
       "@job-manager/platform",

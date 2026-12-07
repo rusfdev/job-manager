@@ -8,7 +8,7 @@
   "json.schemaDownload.trustedDomains": {
     "https://turborepo.dev": true
   },
-  "cSpell.words": ["vitest"],
+  "cSpell.words": ["fkey", "vitest"],
   "explorer.compactFolders": false,
   "typescript.preferences.preferTypeOnlyAutoImports": true
 }

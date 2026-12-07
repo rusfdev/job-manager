@@ -1,4 +1,4 @@
-import { isEqual } from "lodash";
+import { isEqual } from "lodash-es";
 import type { Primitive } from "type-fest";
 
 export abstract class ValueObject<T extends Record<string, Primitive>> {
