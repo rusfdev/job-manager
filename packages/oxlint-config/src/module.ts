@@ -49,7 +49,12 @@ const ELEMENTS: Record<ElementName, Layer> = {
     pattern: "src/commands",
     files: [],
     elements: ["domain"],
-    packages: [...BASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
+    packages: [
+      ...BASE_PACKAGES,
+      "@nestjs/common",
+      "@nestjs/authentication",
+      "@job-manager/platform",
+    ],
   },
   queries: {
     pattern: "src/queries",
@@ -61,12 +66,12 @@ const ELEMENTS: Record<ElementName, Layer> = {
     pattern: "src/persistence",
     files: [],
     elements: ["domain"],
-    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common"],
+    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common", "@nestjs/authentication"],
   },
   api: {
     pattern: "src/api",
     files: ["core-module"],
-    elements: ["domain", "commands", "queries"],
+    elements: ["domain", "commands", "queries", "persistence"],
     packages: ["**"],
   },
 };

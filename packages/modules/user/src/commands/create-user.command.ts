@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
-// oxlint-disable-next-line boundaries/dependencies
 import { PasswordHasher } from "@nestjs/authentication";
 import { ok, err, type Command, type Result, UniqueConstraintError } from "@job-manager/common";
 import type { Email, Password, UserId } from "@job-manager/contracts";
-import { EmailAlreadyExistsError } from "../domain//errors/email-already-exists.error.js";
+import { EmailAlreadyExistsError } from "../domain/errors/email-already-exists.error.js";
 import { User } from "../domain/user.aggregate.js";
 import { UserRepository } from "../domain/user.repository.js";
 

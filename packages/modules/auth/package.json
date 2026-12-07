@@ -47,5 +47,10 @@
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
     "zod": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/throttler": {
+      "optional": true
+    }
   }
 }

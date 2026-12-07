@@ -14,6 +14,6 @@ export class SessionAuth extends SessionCookieProvider<Principal> {
   }
 
   protected validate(session: SessionRecord): Principal | undefined {
-    return session.extra?.user;
+    return session.extra?.principal;
   }
 }
