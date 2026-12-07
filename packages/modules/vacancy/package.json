@@ -4,9 +4,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./api": {
-      "types": "./src/api/index.ts",
-      "default": "./dist/api/index.js"
+    "./http": {
+      "types": "./src/http/index.ts",
+      "default": "./dist/http/index.js"
     }
   },
   "scripts": {
@@ -27,7 +27,6 @@
     "@nestjs/authentication": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
-    "@nestjs/cqrs": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "@types/node": "catalog:",
     "drizzle-orm": "catalog:",
@@ -43,7 +42,6 @@
     "@nestjs/authentication": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
-    "@nestjs/cqrs": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "drizzle-orm": "catalog:",
     "reflect-metadata": "catalog:",

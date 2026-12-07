@@ -2,7 +2,7 @@
   "type": "base",
   "version": "9",
   "dialect": "postgres",
-  "id": "9140f4ba-1a14-4938-a04c-2cbdc5845f38",
+  "id": "ffd32f32-cae3-4c58-98be-338a24aacbaf",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -406,6 +406,19 @@
       "table": "vacancies",
       "name": "status",
       "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "vacancies",
+      "name": "version",
+      "type": "integer",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
