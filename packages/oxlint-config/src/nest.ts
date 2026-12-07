@@ -25,36 +25,13 @@ const LAYERS = {
     dependsOn: [],
     packages: BASE_PACKAGES,
   },
-  persistence: {
-    dependsOn: ["domain"],
-    packages: [
-      ...BASE_PACKAGES,
-      ...DATABASE_PACKAGES,
-      "@nestjs/common",
-      "@nestjs/cqrs",
-      "@job-manager/platform",
-    ],
-  },
   commands: {
-    dependsOn: ["domain", "persistence"],
-    packages: [
-      ...BASE_PACKAGES,
-      ...DATABASE_PACKAGES,
-      "@nestjs/authentication",
-      "@nestjs/common",
-      "@nestjs/cqrs",
-      "@job-manager/platform",
-    ],
+    dependsOn: ["domain"],
+    packages: [...BASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
   },
   queries: {
-    dependsOn: ["domain", "persistence"],
-    packages: [
-      ...BASE_PACKAGES,
-      ...DATABASE_PACKAGES,
-      "@nestjs/common",
-      "@nestjs/cqrs",
-      "@job-manager/platform",
-    ],
+    dependsOn: ["domain"],
+    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
   },
 } as const satisfies Record<string, Layer>;
 
