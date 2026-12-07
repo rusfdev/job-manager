@@ -36,11 +36,8 @@ Documentation and code are written in English.
   crosses a module boundary
 - [packages/platform](packages/platform/README.md) — shared NestJS
   infrastructure for apps
-- packages/modules/user — user module: domain, commands, persistence;
-  password hashing through a port
-- apps/api/src/auth — session authentication and the auth HTTP controller
-- packages/modules/vacancy — vacancy module, one package with subpaths:
-  `/core` (domain, commands, queries, persistence), `/api` (HTTP controller)
+- [packages/modules](packages/modules/README.md) — modules, one per bounded
+  context: what a module is, its folders and how it is linted
 - packages/oxlint-config, packages/typescript-config — shared lint
   and TypeScript configs
 
