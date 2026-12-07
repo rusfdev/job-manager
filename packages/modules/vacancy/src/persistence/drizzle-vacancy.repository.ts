@@ -60,7 +60,7 @@ export class DrizzleVacancyRepository implements VacancyRepository {
         version: vacancy.version + 1,
       })
       .where(and(eq(vacancies.id, vacancy.id), eq(vacancies.version, vacancy.version)))
-      .returning();
+      .returning({ version: vacancies.version });
 
     if (!updated) {
       throw new OptimisticConcurrencyError();

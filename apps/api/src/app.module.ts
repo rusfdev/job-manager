@@ -7,7 +7,7 @@ import { DrizzleModule } from "@nestjs/drizzle";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { LoggerModule } from "@job-manager/platform";
 import { AuthApiModule } from "@job-manager/auth/api";
-import { VacancyHttpModule } from "@job-manager/vacancy/http";
+import { VacancyApiModule } from "@job-manager/vacancy/api";
 import { appConfig } from "./config/app.config.js";
 import { authenticationConfig } from "./config/authentication.config.js";
 import { drizzleConfig } from "./config/drizzle.config.js";
@@ -26,7 +26,7 @@ import { CatchAllFilter } from "./filters/catch-all.filter.js";
     ThrottlerModule.forRootAsync(throttlerConfig.asProvider()),
     AuthenticationModule.forRootAsync(authenticationConfig.asProvider()),
     AuthApiModule,
-    VacancyHttpModule,
+    VacancyApiModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
