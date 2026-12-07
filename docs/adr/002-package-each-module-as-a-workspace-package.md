@@ -2,7 +2,7 @@
 
 ## Status
 
-proposed
+accepted
 
 Date: 2026-11-30
 
