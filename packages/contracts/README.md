@@ -7,7 +7,7 @@ See [ADR 0004](../../docs/adr/0004-keep-contracts-in-one-package.md).
 ## Usage
 
 ```ts
-import { ApiErrorDto, SignInDto, VacancyDto } from "@job-manager/contracts";
+import { ApiErrorDto, SignInDto, JobDto } from "@job-manager/contracts";
 ```
 
 ## Rules
