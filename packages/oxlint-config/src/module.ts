@@ -66,7 +66,7 @@ const ELEMENTS: Record<ElementName, Layer> = {
   presentation: {
     pattern: "src/presentation",
     files: [],
-    elements: ["domain", "queries", "application"],
+    elements: ["domain", "queries", "application", "infrastructure"],
     packages: [...BASE_PACKAGES, "@nestjs/*", "@job-manager/platform"],
   },
 };
