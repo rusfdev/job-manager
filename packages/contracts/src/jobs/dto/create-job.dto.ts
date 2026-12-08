@@ -1,0 +1,13 @@
+import { z } from "zod";
+
+export const CreateJobDto = z
+  .object({
+    url: z.url(),
+    position: z.string().trim().nonempty(),
+    description: z.string().trim().nonempty(),
+  })
+  .meta({
+    id: "CreateJobDto",
+  });
+
+export type CreateJobDto = z.infer<typeof CreateJobDto>;

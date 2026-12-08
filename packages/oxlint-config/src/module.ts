@@ -5,8 +5,8 @@ import type {
 } from "eslint-plugin-boundaries";
 import { defineConfig } from "oxlint";
 
-type FileName = "core-module";
-type ElementName = "domain" | "commands" | "queries" | "persistence" | "api";
+type FileName = "module";
+type ElementName = "domain" | "queries" | "application" | "infrastructure" | "presentation";
 
 interface Layer {
   pattern: string;
@@ -30,10 +30,10 @@ const DATABASE_PACKAGES: Layer["packages"] = [
 ];
 
 const FILES: Record<FileName, Layer> = {
-  "core-module": {
+  module: {
     pattern: "**/src/*.module.ts",
-    elements: ["domain", "commands", "queries", "persistence"],
-    files: [],
+    elements: ["domain", "queries", "application", "infrastructure", "presentation"],
+    files: ["module"],
     packages: [...BASE_PACKAGES, "@nestjs/common"],
   },
 };
@@ -45,34 +45,29 @@ const ELEMENTS: Record<ElementName, Layer> = {
     elements: [],
     packages: BASE_PACKAGES,
   },
-  commands: {
-    pattern: "src/commands",
-    files: [],
-    elements: ["domain"],
-    packages: [
-      ...BASE_PACKAGES,
-      "@nestjs/common",
-      "@nestjs/authentication",
-      "@job-manager/platform",
-    ],
-  },
   queries: {
-    pattern: "src/queries",
+    pattern: "src/application/queries",
     files: [],
     elements: ["domain"],
     packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
   },
-  persistence: {
-    pattern: "src/persistence",
+  application: {
+    pattern: "src/application",
     files: [],
     elements: ["domain"],
-    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common", "@nestjs/authentication"],
+    packages: [...BASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
   },
-  api: {
-    pattern: "src/api",
-    files: ["core-module"],
-    elements: ["domain", "commands", "queries", "persistence"],
+  infrastructure: {
+    pattern: "src/infrastructure",
+    files: [],
+    elements: ["domain", "application"],
     packages: ["**"],
+  },
+  presentation: {
+    pattern: "src/presentation",
+    files: [],
+    elements: ["domain", "queries", "application"],
+    packages: [...BASE_PACKAGES, "@nestjs/*", "@job-manager/platform"],
   },
 };
 

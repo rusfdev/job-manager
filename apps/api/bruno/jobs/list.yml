@@ -1,0 +1,10 @@
+info:
+  name: List Jobs
+  type: http
+  seq: 1
+  tags:
+    - Job
+
+http:
+  method: GET
+  url: "{{BASE_URL}}/jobs"
