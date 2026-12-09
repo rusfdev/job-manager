@@ -17,7 +17,7 @@ interface Layer {
 
 const BASE_PACKAGES: Layer["packages"] = [
   "node:*",
-  "lodash",
+  "lodash-es",
   "type-fest",
   "@job-manager/common",
   "@job-manager/contracts",
@@ -43,7 +43,7 @@ const ELEMENTS: Record<ElementName, Layer> = {
     pattern: "src/domain",
     files: [],
     elements: [],
-    packages: BASE_PACKAGES,
+    packages: [...BASE_PACKAGES, "sanitize-html"],
   },
   queries: {
     pattern: "src/application/queries",

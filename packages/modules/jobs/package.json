@@ -19,7 +19,10 @@
   "dependencies": {
     "@job-manager/common": "workspace:*",
     "@job-manager/contracts": "workspace:*",
-    "@job-manager/database": "workspace:*"
+    "@job-manager/database": "workspace:*",
+    "fast-xml-parser": "^5.12.1",
+    "lodash-es": "catalog:",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
@@ -28,7 +31,9 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
+    "@types/lodash-es": "catalog:",
     "@types/node": "catalog:",
+    "@types/sanitize-html": "^2.16.2",
     "drizzle-orm": "catalog:",
     "oxlint": "catalog:",
     "reflect-metadata": "catalog:",

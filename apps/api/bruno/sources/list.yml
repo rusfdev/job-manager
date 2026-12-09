@@ -1,0 +1,10 @@
+info:
+  name: List Sources
+  type: http
+  seq: 1
+  tags:
+    - Source
+
+http:
+  method: GET
+  url: "{{BASE_URL}}/sources"
