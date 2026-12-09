@@ -1,0 +1,10 @@
+info:
+  name: List Feeds
+  type: http
+  seq: 1
+  tags:
+    - Feed
+
+http:
+  method: GET
+  url: "{{BASE_URL}}/feeds"
