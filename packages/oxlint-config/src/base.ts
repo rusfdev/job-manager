@@ -1,6 +1,9 @@
 import { defineConfig } from "oxlint";
 
 export const base = defineConfig({
+  env: {
+    es2025: true,
+  },
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
   categories: {
     correctness: "error",
