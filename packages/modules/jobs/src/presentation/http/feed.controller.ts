@@ -11,13 +11,12 @@ import {
 } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { unwrap } from "@job-manager/common";
+import { type Principal, FeedId } from "@job-manager/kernel";
 import {
-  type Principal,
   CreateFeedDto,
   UpdateFeedDto,
   type FeedCreatedDto,
   type FeedDto,
-  FeedId,
   type JobsImportedDto,
 } from "@job-manager/contracts";
 import { ActivateFeedCommand } from "../../application/commands/activate-feed.command.js";

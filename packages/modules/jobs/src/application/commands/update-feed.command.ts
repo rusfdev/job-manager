@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { err, ok, type Command, type Result } from "@job-manager/common";
-import type { FeedId, UserId } from "@job-manager/contracts";
+import type { FeedId, UserId } from "@job-manager/kernel";
 import type { InvalidFeedSettingsError } from "../../domain/feed/errors/invalid-feed-settings.error.js";
 import { FeedSettings } from "../../domain/feed/feed-settings.js";
 import { FeedRepository } from "../../domain/feed/feed.repository.js";

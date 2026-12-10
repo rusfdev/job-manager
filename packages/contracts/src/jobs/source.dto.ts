@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SourceKey } from "../model/source-key.js";
+import { SourceKey } from "@job-manager/kernel";
 
 export const SourceDto = z
   .object({

@@ -6,7 +6,7 @@ import {
   err,
   generateId,
 } from "@job-manager/common";
-import { type UserId, JobStatus, type JobId, type JobTransition } from "@job-manager/contracts";
+import { type UserId, JobStatus, type JobId, type JobTransition } from "@job-manager/kernel";
 import { InvalidJobTransitionError } from "./errors/invalid-job-transition.error.js";
 import type { JobPost } from "./job-post.js";
 import { JOB_TRANSITION_RULES, type JobTransitionRule } from "./job-transition-rules.js";

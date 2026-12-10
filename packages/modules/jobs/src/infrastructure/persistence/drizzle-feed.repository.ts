@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq } from "drizzle-orm";
 import { OptimisticConcurrencyError, UniqueConstraintError, unwrap } from "@job-manager/common";
-import type { FeedId } from "@job-manager/contracts";
+import type { FeedId } from "@job-manager/kernel";
 import {
   type Database,
   type SelectFeed,

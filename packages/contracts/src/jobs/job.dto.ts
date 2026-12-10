@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { JobId } from "../model/job-id.js";
-import { JobStatus } from "../model/job-status.js";
+import { JobId, JobStatus } from "@job-manager/kernel";
 
 export const JobDto = z
   .object({

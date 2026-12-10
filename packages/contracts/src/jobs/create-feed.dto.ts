@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { Keyword } from "../model/keyword.js";
-import { SourceKey } from "../model/source-key.js";
+import { Keyword, SourceKey } from "@job-manager/kernel";
 
 export const CreateFeedDto = z
   .object({

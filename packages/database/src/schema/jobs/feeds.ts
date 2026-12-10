@@ -8,7 +8,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { FeedId, SourceKey, UserId } from "@job-manager/contracts";
+import type { FeedId, SourceKey, UserId } from "@job-manager/kernel";
 import { users } from "../user/users.js";
 
 export const feeds = snakeCase.table(

@@ -1,5 +1,5 @@
 import { ConflictError } from "@job-manager/common";
-import type { JobStatus, JobTransition } from "@job-manager/contracts";
+import type { JobStatus, JobTransition } from "@job-manager/kernel";
 
 export class InvalidJobTransitionError extends ConflictError {
   readonly code = "INVALID_JOB_TRANSITION";

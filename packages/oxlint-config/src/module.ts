@@ -20,7 +20,7 @@ const BASE_PACKAGES: Layer["packages"] = [
   "lodash-es",
   "type-fest",
   "@job-manager/common",
-  "@job-manager/contracts",
+  "@job-manager/kernel",
 ];
 
 const DATABASE_PACKAGES: Layer["packages"] = [
@@ -49,7 +49,13 @@ const ELEMENTS: Record<ElementName, Layer> = {
     pattern: "src/application/queries",
     files: [],
     elements: ["domain"],
-    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
+    packages: [
+      ...BASE_PACKAGES,
+      ...DATABASE_PACKAGES,
+      "@nestjs/common",
+      "@job-manager/contracts",
+      "@job-manager/platform",
+    ],
   },
   application: {
     pattern: "src/application",
@@ -67,7 +73,7 @@ const ELEMENTS: Record<ElementName, Layer> = {
     pattern: "src/presentation",
     files: [],
     elements: ["domain", "queries", "application", "infrastructure"],
-    packages: [...BASE_PACKAGES, "@nestjs/*", "@job-manager/platform"],
+    packages: ["**"],
   },
 };
 

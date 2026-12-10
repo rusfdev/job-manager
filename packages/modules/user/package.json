@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@job-manager/common": "workspace:*",
-    "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
+    "@job-manager/kernel": "workspace:*",
     "@job-manager/platform": "workspace:*"
   },
   "devDependencies": {

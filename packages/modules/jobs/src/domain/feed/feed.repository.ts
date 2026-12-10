@@ -1,4 +1,4 @@
-import type { FeedId } from "@job-manager/contracts";
+import type { FeedId } from "@job-manager/kernel";
 import type { Feed } from "./feed.aggregate.js";
 
 export abstract class FeedRepository {
