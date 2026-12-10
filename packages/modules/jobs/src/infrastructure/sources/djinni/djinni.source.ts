@@ -3,14 +3,17 @@ import { XMLParser } from "fast-xml-parser";
 import { uniqBy } from "lodash-es";
 import { z } from "zod";
 import { err, ok, type Result } from "@job-manager/utils";
-import { SourceKeySchema } from "@job-manager/kernel";
+import {
+  JobUrlSchema,
+  type RssSourceSettings,
+  SourceKeySchema,
+  SourceType,
+} from "@job-manager/kernel";
 import { SourceBrokenError } from "../../../application/errors/source-broken.error.js";
 import { SourceUnavailableError } from "../../../application/errors/source-unavailable.error.js";
 import type { ParseSourceResult, Source } from "../../../application/ports/source.port.js";
 import { SourceRegistry } from "../../../application/source.registry.js";
-import type { FeedSettings } from "../../../domain/feed/feed-settings.js";
 import { JobPost } from "../../../domain/job/job-post.js";
-import { JobUrl } from "../../../domain/job/job-url.js";
 
 const RSS_URL = "https://djinni.co/jobs/rss/";
 
@@ -26,17 +29,19 @@ const RssItem = z.object({
 
 const RssDocument = z.object({
   rss: z.object({
-    channel: z.object({
-      item: z.array(RssItem).default([]),
-    }),
+    channel: z.preprocess(
+      (channel) => (channel === "" ? {} : channel),
+      z.object({
+        item: z.array(z.unknown()).default([]),
+      }),
+    ),
   }),
 });
 
-type RssItem = z.infer<typeof RssItem>;
-
 @Injectable()
-export class DjinniSource implements Source {
+export class DjinniSource implements Source<typeof SourceType.RSS> {
   readonly key = SourceKeySchema.parse("djinni");
+  readonly type = SourceType.RSS;
   readonly name = "Djinni";
 
   readonly #parser = new XMLParser({
@@ -48,7 +53,7 @@ export class DjinniSource implements Source {
     registry.register(this);
   }
 
-  async parse(settings: FeedSettings): Promise<ParseSourceResult> {
+  async parse(settings: RssSourceSettings): Promise<ParseSourceResult> {
     const xml = await this.download(this.toUrl(settings));
     if (!xml.isOk) return xml;
 
@@ -56,10 +61,10 @@ export class DjinniSource implements Source {
     if (!items.isOk) return items;
 
     const posts = items.value.flatMap((item) => this.toPost(item));
-    return ok(uniqBy(posts, (post) => post.url.value));
+    return ok(uniqBy(posts, (post) => post.url));
   }
 
-  private toUrl(settings: FeedSettings): URL {
+  private toUrl(settings: RssSourceSettings): URL {
     const url = new URL(RSS_URL);
     url.searchParams.set("any_of_keywords", settings.keywords.join(" "));
     if (settings.excludeKeywords.length > 0) {
@@ -95,7 +100,7 @@ export class DjinniSource implements Source {
     }
   }
 
-  private read(xml: string): Result<RssItem[], SourceBrokenError> {
+  private read(xml: string): Result<unknown[], SourceBrokenError> {
     let document: unknown;
     try {
       document = this.#parser.parse(xml, true);
@@ -111,10 +116,13 @@ export class DjinniSource implements Source {
     return ok(parsed.data.rss.channel.item);
   }
 
-  private toPost({ title, link, description = "" }: RssItem): JobPost[] {
-    const url = JobUrl.create(link);
-    if (!url.isOk) return [];
-    const post = JobPost.create({ url: url.value, position: title, description });
+  private toPost(item: unknown): JobPost[] {
+    const parsed = RssItem.safeParse(item);
+    if (!parsed.success) return [];
+    const { title, link, description = "" } = parsed.data;
+    const url = JobUrlSchema.safeParse(link);
+    if (!url.success) return [];
+    const post = JobPost.create({ url: url.data, position: title, description });
     return post.isOk ? [post.value] : [];
   }
 }

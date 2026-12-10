@@ -1,5 +1,5 @@
 import { index, integer, snakeCase, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
-import type { UserId, JobId, JobStatus } from "@job-manager/kernel";
+import type { UserId, JobId, JobStatus, JobUrl } from "@job-manager/kernel";
 import { users } from "../user/users.js";
 
 export const jobs = snakeCase.table(
@@ -10,7 +10,7 @@ export const jobs = snakeCase.table(
       .$type<UserId>()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    url: text().notNull(),
+    url: text().$type<JobUrl>().notNull(),
     position: text().notNull(),
     description: text().notNull(),
     status: text().$type<JobStatus>().notNull(),

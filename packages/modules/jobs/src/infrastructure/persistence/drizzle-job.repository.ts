@@ -10,7 +10,6 @@ import {
   isUniqueConstraintError,
 } from "@job-manager/database";
 import { JobPost } from "../../domain/job/job-post.js";
-import { JobUrl } from "../../domain/job/job-url.js";
 import { Job } from "../../domain/job/job.aggregate.js";
 import { JobRepository } from "../../domain/job/job.repository.js";
 
@@ -58,7 +57,7 @@ export class DrizzleJobRepository implements JobRepository {
     const [updated] = await this.db
       .update(jobs)
       .set({
-        url: job.post.url.value,
+        url: job.post.url,
         position: job.post.position,
         description: job.post.description,
         status: job.status,
@@ -76,7 +75,7 @@ export class DrizzleJobRepository implements JobRepository {
     return {
       id: job.id,
       ownerId: job.ownerId,
-      url: job.post.url.value,
+      url: job.post.url,
       position: job.post.position,
       description: job.post.description,
       status: job.status,
@@ -89,7 +88,7 @@ export class DrizzleJobRepository implements JobRepository {
       id: row.id,
       ownerId: row.ownerId,
       post: JobPost.restore({
-        url: JobUrl.restore(row.url),
+        url: row.url,
         position: row.position,
         description: row.description,
       }),
