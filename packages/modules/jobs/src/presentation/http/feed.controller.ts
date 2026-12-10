@@ -1,48 +1,13 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Patch,
-  Post,
-} from "@nestjs/common";
+import { Body, Controller, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { unwrap } from "@job-manager/common";
-import { type Actor, FeedId } from "@job-manager/kernel";
-import {
-  CreateFeedDto,
-  UpdateFeedDto,
-  type FeedCreatedDto,
-  type FeedDto,
-  type JobsImportedDto,
-} from "@job-manager/contracts";
-import { ActivateFeedCommand } from "../../application/commands/activate-feed.command.js";
+import type { Actor } from "@job-manager/kernel";
+import { CreateFeedDto, type FeedCreatedDto } from "@job-manager/contracts";
 import { CreateFeedCommand } from "../../application/commands/create-feed.command.js";
-import { DeactivateFeedCommand } from "../../application/commands/deactivate-feed.command.js";
-import { DeleteFeedCommand } from "../../application/commands/delete-feed.command.js";
-import { ImportJobsCommand } from "../../application/commands/import-jobs.command.js";
-import { UpdateFeedCommand } from "../../application/commands/update-feed.command.js";
-import { GetFeedListQuery } from "../../application/queries/get-feed-list.query.js";
 
 @Controller("feeds")
 export class FeedController {
-  constructor(
-    private readonly createFeedCommand: CreateFeedCommand,
-    private readonly updateFeedCommand: UpdateFeedCommand,
-    private readonly deleteFeedCommand: DeleteFeedCommand,
-    private readonly activateFeedCommand: ActivateFeedCommand,
-    private readonly deactivateFeedCommand: DeactivateFeedCommand,
-    private readonly importJobsCommand: ImportJobsCommand,
-    private readonly getFeedListQuery: GetFeedListQuery,
-  ) {}
-
-  @Get()
-  list(@CurrentUser() actor: Actor): Promise<FeedDto[]> {
-    return this.getFeedListQuery.execute({ ownerId: actor.id });
-  }
+  constructor(private readonly createFeedCommand: CreateFeedCommand) {}
 
   @Post()
   async create(
@@ -56,57 +21,5 @@ export class FeedController {
       excludeKeywords: body.excludeKeywords ?? [],
     });
     return { id: unwrap(result) };
-  }
-
-  @Patch(":id")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async update(
-    @CurrentUser() actor: Actor,
-    @Param("id", { schema: FeedId }) id: FeedId,
-    @Body({ schema: UpdateFeedDto }) { keywords, excludeKeywords }: UpdateFeedDto,
-  ): Promise<void> {
-    const result = await this.updateFeedCommand.execute({
-      actor,
-      feedId: id,
-      keywords,
-      excludeKeywords: excludeKeywords ?? [],
-    });
-    unwrap(result);
-  }
-
-  @Delete(":id")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(
-    @CurrentUser() actor: Actor,
-    @Param("id", { schema: FeedId }) id: FeedId,
-  ): Promise<void> {
-    unwrap(await this.deleteFeedCommand.execute({ actor, feedId: id }));
-  }
-
-  @Post(":id/activate")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async activate(
-    @CurrentUser() actor: Actor,
-    @Param("id", { schema: FeedId }) id: FeedId,
-  ): Promise<void> {
-    unwrap(await this.activateFeedCommand.execute({ actor, feedId: id }));
-  }
-
-  @Post(":id/deactivate")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async deactivate(
-    @CurrentUser() actor: Actor,
-    @Param("id", { schema: FeedId }) id: FeedId,
-  ): Promise<void> {
-    unwrap(await this.deactivateFeedCommand.execute({ actor, feedId: id }));
-  }
-
-  @Post(":id/import")
-  @HttpCode(HttpStatus.OK)
-  async import(
-    @CurrentUser() actor: Actor,
-    @Param("id", { schema: FeedId }) id: FeedId,
-  ): Promise<JobsImportedDto> {
-    return unwrap(await this.importJobsCommand.execute({ actor, feedId: id }));
   }
 }
