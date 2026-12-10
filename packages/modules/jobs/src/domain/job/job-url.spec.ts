@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/common";
+import { unwrap } from "@job-manager/utils";
 import { JobUrl } from "./job-url.js";
 
 interface EquivalenceGroup {

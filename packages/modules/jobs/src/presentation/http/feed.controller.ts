@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
-import { unwrap } from "@job-manager/common";
+import { unwrap } from "@job-manager/utils";
 import type { Actor } from "@job-manager/kernel";
 import { CreateFeedDto, type FeedCreatedDto } from "@job-manager/contracts";
 import { CreateFeedCommand } from "../../application/commands/create-feed.command.js";

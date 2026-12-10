@@ -1,5 +1,6 @@
 import { compact, isEqual, sortBy, uniq } from "lodash-es";
-import { err, ok, type Result, ValueObject } from "@job-manager/common";
+import { err, ok, type Result } from "@job-manager/utils";
+import { ValueObject } from "@job-manager/kernel";
 import { InvalidFeedSettingsError } from "./errors/invalid-feed-settings.error.js";
 
 export type CreateFeedSettingsProps = {

@@ -1,7 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { PasswordHasher } from "@nestjs/authentication";
-import { ok, err, type Command, type Result, UniqueConstraintError } from "@job-manager/common";
-import type { Email, Password, UserId } from "@job-manager/kernel";
+import { ok, err, type Result } from "@job-manager/utils";
+import {
+  type Command,
+  type Email,
+  type Password,
+  type UserId,
+  UniqueConstraintError,
+} from "@job-manager/kernel";
 import { EmailAlreadyExistsError } from "../domain/errors/email-already-exists.error.js";
 import { User } from "../domain/user.aggregate.js";
 import { UserRepository } from "../domain/user.repository.js";

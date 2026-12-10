@@ -1,4 +1,4 @@
-import { ConflictError } from "@job-manager/common";
+import { ConflictError } from "@job-manager/kernel";
 
 export class FeedAlreadyExistsError extends ConflictError {
   readonly code = "FEED_ALREADY_EXISTS";

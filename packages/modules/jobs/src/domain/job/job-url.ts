@@ -1,4 +1,5 @@
-import { err, ok, type Result, ValueObject } from "@job-manager/common";
+import { err, ok, type Result } from "@job-manager/utils";
+import { ValueObject } from "@job-manager/kernel";
 import { InvalidJobUrlError } from "./errors/invalid-job-url.error.js";
 
 export class JobUrl extends ValueObject {

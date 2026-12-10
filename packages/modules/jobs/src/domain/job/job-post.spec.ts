@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/common";
+import { unwrap } from "@job-manager/utils";
 import { InvalidJobPostError } from "./errors/invalid-job-post.error.js";
 import { JobPost, type JobPostProps } from "./job-post.js";
 import { JobUrl } from "./job-url.js";

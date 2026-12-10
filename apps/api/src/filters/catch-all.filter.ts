@@ -6,7 +6,7 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
-import { AppError, ErrorKind } from "@job-manager/common";
+import { AppError, ErrorKind } from "@job-manager/kernel";
 import type { ApiErrorDto } from "@job-manager/contracts";
 import { Logger } from "@job-manager/platform";
 

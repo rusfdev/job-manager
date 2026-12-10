@@ -1,5 +1,11 @@
-import { AggregateRoot, type AggregateRootProps, generateId } from "@job-manager/common";
-import type { FeedId, SourceKey, UserId } from "@job-manager/kernel";
+import { generateId } from "@job-manager/utils";
+import {
+  type FeedId,
+  type SourceKey,
+  type UserId,
+  AggregateRoot,
+  type AggregateRootProps,
+} from "@job-manager/kernel";
 import type { FeedSettings } from "./feed-settings.js";
 
 interface FeedProps extends AggregateRootProps<FeedId> {
