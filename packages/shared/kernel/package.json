@@ -25,6 +25,7 @@
     "@job-manager/typescript-config": "workspace:*",
     "@types/lodash-es": "catalog:",
     "oxlint": "catalog:",
+    "type-fest": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"

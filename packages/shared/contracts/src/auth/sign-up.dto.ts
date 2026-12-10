@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { Email, Password } from "@job-manager/kernel";
+import { EmailSchema, PasswordSchema } from "@job-manager/kernel";
 
-export const SignUpDto = z
+export const SignUpDtoSchema = z
   .object({
-    email: Email,
-    password: Password,
+    email: EmailSchema,
+    password: PasswordSchema,
   })
   .meta({
     id: "SignUpDto",
   });
 
-export type SignUpDto = z.infer<typeof SignUpDto>;
+export type SignUpDto = z.infer<typeof SignUpDtoSchema>;

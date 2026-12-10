@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { Keyword, SourceKey } from "@job-manager/kernel";
+import { KeywordSchema, SourceKeySchema } from "@job-manager/kernel";
 
-export const CreateFeedDto = z
+export const CreateFeedDtoSchema = z
   .object({
-    sourceKey: SourceKey,
-    keywords: z.array(Keyword).min(1).max(20),
-    excludeKeywords: z.array(Keyword).max(20).optional(),
+    sourceKey: SourceKeySchema,
+    keywords: z.array(KeywordSchema).min(1).max(20),
+    excludeKeywords: z.array(KeywordSchema).max(20).optional(),
   })
   .meta({
     id: "CreateFeedDto",
   });
 
-export type CreateFeedDto = z.infer<typeof CreateFeedDto>;
+export type CreateFeedDto = z.infer<typeof CreateFeedDtoSchema>;

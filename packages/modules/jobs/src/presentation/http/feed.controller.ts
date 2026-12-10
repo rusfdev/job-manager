@@ -2,7 +2,11 @@ import { Body, Controller, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { unwrap } from "@job-manager/utils";
 import type { Actor } from "@job-manager/kernel";
-import { CreateFeedDto, type FeedCreatedDto } from "@job-manager/contracts";
+import {
+  CreateFeedDtoSchema,
+  type CreateFeedDto,
+  type FeedCreatedDto,
+} from "@job-manager/contracts";
 import { CreateFeedCommand } from "../../application/commands/create-feed.command.js";
 
 @Controller("feeds")
@@ -12,7 +16,7 @@ export class FeedController {
   @Post()
   async create(
     @CurrentUser() actor: Actor,
-    @Body({ schema: CreateFeedDto }) body: CreateFeedDto,
+    @Body({ schema: CreateFeedDtoSchema }) body: CreateFeedDto,
   ): Promise<FeedCreatedDto> {
     const result = await this.createFeedCommand.execute({
       actor,

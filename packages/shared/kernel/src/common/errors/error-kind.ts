@@ -1,3 +1,5 @@
+import type { ValueOf } from "type-fest";
+
 export const ErrorKind = {
   VALIDATION: "validation",
   UNAUTHENTICATED: "unauthenticated",
@@ -7,4 +9,4 @@ export const ErrorKind = {
   INTERNAL: "internal",
 } as const;
 
-export type ErrorKind = (typeof ErrorKind)[keyof typeof ErrorKind];
+export type ErrorKind = ValueOf<typeof ErrorKind>;

@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { RssSourceSettings } from "./rss/rss-source-settings.js";
+import { RssSourceSettingsSchema } from "./rss/rss-source-settings.js";
 import { SourceType } from "./source-type.js";
-import { WebsiteSourceSettings } from "./website/website-source-settings.js";
+import { WebsiteSourceSettingsSchema } from "./website/website-source-settings.js";
 
 export const SOURCE_SETTINGS_SCHEMAS = {
-  [SourceType.enum.RSS]: RssSourceSettings,
-  [SourceType.enum.WEBSITE]: WebsiteSourceSettings,
+  [SourceType.RSS]: RssSourceSettingsSchema,
+  [SourceType.WEBSITE]: WebsiteSourceSettingsSchema,
 } satisfies Record<SourceType, z.ZodType>;
 
 export const SourceSettingsSchema = z.union(Object.values(SOURCE_SETTINGS_SCHEMAS));

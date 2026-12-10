@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { defineId } from "./define-id.js";
+import { defineIdSchema } from "./define-id-schema.js";
 import { generateId } from "./generate-id.js";
 
-it("generates an id that passes the defineId schema", () => {
+it("generates an id that passes the schema from defineIdSchema", () => {
   const id = generateId();
-  expect(defineId("TestId").safeParse(id).success).toBe(true);
+  expect(defineIdSchema("TestId").safeParse(id).success).toBe(true);
 });

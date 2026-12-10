@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CreateJobDto = z
+export const CreateJobDtoSchema = z
   .object({
     url: z.url(),
     position: z.string().trim().nonempty(),
@@ -10,4 +10,4 @@ export const CreateJobDto = z
     id: "CreateJobDto",
   });
 
-export type CreateJobDto = z.infer<typeof CreateJobDto>;
+export type CreateJobDto = z.infer<typeof CreateJobDtoSchema>;

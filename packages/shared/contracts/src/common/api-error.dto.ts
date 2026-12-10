@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ApiErrorDto = z
+export const ApiErrorDtoSchema = z
   .object({
     statusCode: z.number().int(),
     errorCode: z.string().optional(),
@@ -10,4 +10,4 @@ export const ApiErrorDto = z
     id: "ApiErrorDto",
   });
 
-export type ApiErrorDto = z.infer<typeof ApiErrorDto>;
+export type ApiErrorDto = z.infer<typeof ApiErrorDtoSchema>;

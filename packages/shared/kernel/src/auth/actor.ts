@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { UserId } from "./user-id.js";
+import { UserIdSchema } from "./user-id.js";
 
-export const Actor = z
+export const ActorSchema = z
   .object({
-    id: UserId,
+    id: UserIdSchema,
   })
   .readonly()
   .meta({
     id: "Actor",
   });
 
-export type Actor = z.infer<typeof Actor>;
+export type Actor = z.infer<typeof ActorSchema>;

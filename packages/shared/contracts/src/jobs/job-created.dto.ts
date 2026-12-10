@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { JobId } from "@job-manager/kernel";
+import { JobIdSchema } from "@job-manager/kernel";
 
-export const JobCreatedDto = z
+export const JobCreatedDtoSchema = z
   .object({
-    id: JobId,
+    id: JobIdSchema,
   })
   .meta({
     id: "JobCreatedDto",
   });
 
-export type JobCreatedDto = z.infer<typeof JobCreatedDto>;
+export type JobCreatedDto = z.infer<typeof JobCreatedDtoSchema>;
