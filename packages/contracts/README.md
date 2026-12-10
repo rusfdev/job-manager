@@ -1,8 +1,8 @@
 # @job-manager/contracts
 
-Everything that crosses a module boundary: DTOs, primitives, events and
-errors. Runs in Node, the browser and the worker.
-See [ADR 0004](../../docs/adr/0004-keep-contracts-in-one-package.md).
+Everything that crosses a module boundary: DTOs, events and errors. Runs in
+Node, the browser and the worker. IDs, enums and constrained primitives live
+in [@job-manager/kernel](../kernel/README.md).
 
 ## Usage
 
@@ -21,12 +21,11 @@ import { ApiErrorDto, SignInDto, JobDto } from "@job-manager/contracts";
 
 - `src/index.ts` — the only entry point of the package.
 - `src/common` — shared by all modules.
-- `src/<module>` — one module.
+- `src/<module>` — one module. DTO files (`*.dto.ts`) lie directly in the
+  module folder.
 
-Example of a module folder. Add other folders when needed:
+Add other folders when needed:
 
-- `dto/` — request and response types & schemas
-- `model/` — IDs, enums, value objects
 - `events/` — events between modules
 - `errors/` — error classes, error codes, etc.
 

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { SourceKey } from "@job-manager/contracts";
+import type { SourceKey } from "@job-manager/kernel";
 import type { Source } from "./ports/source.port.js";
 
 @Injectable()

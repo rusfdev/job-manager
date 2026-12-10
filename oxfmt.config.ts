@@ -23,6 +23,10 @@ export default defineConfig({
         elementNamePattern: ["@job-manager/common", "@job-manager/common/**"],
       },
       {
+        groupName: "job-manager-kernel",
+        elementNamePattern: ["@job-manager/kernel"],
+      },
+      {
         groupName: "job-manager-contracts",
         elementNamePattern: ["@job-manager/contracts"],
       },
@@ -54,6 +58,7 @@ export default defineConfig({
       "nestjs",
       "external",
       "job-manager-common",
+      "job-manager-kernel",
       "job-manager-contracts",
       "job-manager-database",
       "job-manager-platform",

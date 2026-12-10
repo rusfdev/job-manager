@@ -1,13 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { unwrap } from "@job-manager/common";
+import { type Principal, JobId } from "@job-manager/kernel";
 import {
-  type Principal,
   CreateJobDto,
   TransitionJobDto,
   type JobCreatedDto,
   type JobDto,
-  JobId,
 } from "@job-manager/contracts";
 import { CreateJobCommand } from "../../application/commands/create-job.command.js";
 import { TransitionJobCommand } from "../../application/commands/transition-job.command.js";

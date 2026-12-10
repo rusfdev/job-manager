@@ -1,4 +1,4 @@
-import type { JobId } from "@job-manager/contracts";
+import type { JobId } from "@job-manager/kernel";
 import type { Job } from "./job.aggregate.js";
 
 export abstract class JobRepository {

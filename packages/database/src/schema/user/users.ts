@@ -1,5 +1,5 @@
 import { snakeCase, text, timestamp, uuid, integer } from "drizzle-orm/pg-core";
-import type { Email, UserId } from "@job-manager/contracts";
+import type { Email, UserId } from "@job-manager/kernel";
 
 export const users = snakeCase.table("users", {
   id: uuid().$type<UserId>().primaryKey(),

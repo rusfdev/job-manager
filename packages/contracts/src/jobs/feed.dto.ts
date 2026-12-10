@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { FeedId } from "../model/feed-id.js";
-import { SourceKey } from "../model/source-key.js";
+import { FeedId, SourceKey } from "@job-manager/kernel";
 
 export const FeedDto = z
   .object({

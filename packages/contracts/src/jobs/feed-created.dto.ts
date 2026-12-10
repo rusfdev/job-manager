@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FeedId } from "../model/feed-id.js";
+import { FeedId } from "@job-manager/kernel";
 
 export const FeedCreatedDto = z
   .object({

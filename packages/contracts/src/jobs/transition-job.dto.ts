@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { JobTransition } from "../model/job-transition.js";
+import { JobTransition } from "@job-manager/kernel";
 
 export const TransitionJobDto = z
   .object({

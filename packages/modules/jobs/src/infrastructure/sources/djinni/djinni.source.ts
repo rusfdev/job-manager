@@ -3,7 +3,7 @@ import { XMLParser } from "fast-xml-parser";
 import { uniqBy } from "lodash-es";
 import { z } from "zod";
 import { err, ok, type Result } from "@job-manager/common";
-import { SourceKey } from "@job-manager/contracts";
+import { SourceKey } from "@job-manager/kernel";
 import { SourceBrokenError } from "../../../application/errors/source-broken.error.js";
 import { SourceUnavailableError } from "../../../application/errors/source-unavailable.error.js";
 import type { ParseSourceResult, Source } from "../../../application/ports/source.port.js";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Keyword } from "../model/keyword.js";
+import { Keyword } from "@job-manager/kernel";
 
 export const UpdateFeedDto = z
   .object({

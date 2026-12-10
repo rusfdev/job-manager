@@ -6,7 +6,7 @@ import {
 } from "@nestjs/authentication";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, lt } from "drizzle-orm";
-import { UserId } from "@job-manager/contracts";
+import { UserId } from "@job-manager/kernel";
 import { type Database, sessions } from "@job-manager/database";
 
 @Injectable()

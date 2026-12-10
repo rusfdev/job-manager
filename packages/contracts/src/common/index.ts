@@ -1,2 +1,1 @@
-export * from "./dto/api-error.dto.js";
-export * from "./model/email.js";
+export * from "./api-error.dto.js";

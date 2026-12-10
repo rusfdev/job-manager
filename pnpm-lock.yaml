@@ -365,6 +365,10 @@ importers:
         version: 6.0.3
 
   packages/contracts:
+    dependencies:
+      '@job-manager/kernel':
+        specifier: workspace:*
+        version: link:../kernel
     devDependencies:
       '@job-manager/oxlint-config':
         specifier: workspace:*
@@ -384,9 +388,9 @@ importers:
 
   packages/database:
     dependencies:
-      '@job-manager/contracts':
+      '@job-manager/kernel':
         specifier: workspace:*
-        version: link:../contracts
+        version: link:../kernel
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -416,6 +420,24 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  packages/kernel:
+    devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.95.0
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
+
   packages/modules/auth:
     dependencies:
       '@job-manager/common':
@@ -427,6 +449,9 @@ importers:
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
+      '@job-manager/kernel':
+        specifier: workspace:*
+        version: link:../../kernel
       '@job-manager/user':
         specifier: workspace:*
         version: link:../user
@@ -485,6 +510,9 @@ importers:
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
+      '@job-manager/kernel':
+        specifier: workspace:*
+        version: link:../../kernel
       fast-xml-parser:
         specifier: ^5.12.1
         version: 5.12.1
@@ -552,12 +580,12 @@ importers:
       '@job-manager/common':
         specifier: workspace:*
         version: link:../../common
-      '@job-manager/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
+      '@job-manager/kernel':
+        specifier: workspace:*
+        version: link:../../kernel
       '@job-manager/platform':
         specifier: workspace:*
         version: link:../../platform

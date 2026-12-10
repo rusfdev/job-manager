@@ -1,4 +1,4 @@
-import { JobStatus, JobTransition } from "@job-manager/contracts";
+import { JobStatus, JobTransition } from "@job-manager/kernel";
 
 const STATUS = JobStatus.enum;
 const TRANSITION = JobTransition.enum;

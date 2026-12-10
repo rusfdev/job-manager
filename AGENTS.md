@@ -32,6 +32,8 @@ Documentation and code are written in English.
   backend, no NestJS
 - [packages/database](packages/database/README.md) — database
   schema and migrations
+- [packages/kernel](packages/kernel/README.md) — shared domain vocabulary:
+  IDs, enums, constrained primitives
 - [packages/contracts](packages/contracts/README.md) — everything that
   crosses a module boundary
 - [packages/platform](packages/platform/README.md) — shared NestJS

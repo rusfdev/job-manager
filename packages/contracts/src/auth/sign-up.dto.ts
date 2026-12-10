@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { Email } from "../../common/model/email.js";
-import { Password } from "../model/password.js";
+import { Email, Password } from "@job-manager/kernel";
 
 export const SignUpDto = z
   .object({

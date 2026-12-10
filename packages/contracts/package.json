@@ -15,6 +15,9 @@
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix ."
   },
+  "dependencies": {
+    "@job-manager/kernel": "workspace:*"
+  },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
