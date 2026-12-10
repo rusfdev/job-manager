@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { JobUrlSchema } from "@job-manager/kernel";
 
 export const CreateJobDtoSchema = z
   .object({
-    url: z.url(),
+    url: JobUrlSchema,
     position: z.string().trim().nonempty(),
     description: z.string().trim().nonempty(),
   })

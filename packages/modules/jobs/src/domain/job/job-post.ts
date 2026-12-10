@@ -1,8 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 import { err, ok, type Result } from "@job-manager/utils";
-import { ValueObject } from "@job-manager/kernel";
+import { type JobUrl, ValueObject } from "@job-manager/kernel";
 import { InvalidJobPostError } from "./errors/invalid-job-post.error.js";
-import type { JobUrl } from "./job-url.js";
 
 export type JobPostProps = {
   url: JobUrl;
@@ -77,7 +76,7 @@ export class JobPost extends ValueObject {
 
   equals(other: JobPost): boolean {
     return (
-      this.#url.equals(other.#url) &&
+      this.#url === other.#url &&
       this.#position === other.#position &&
       this.#description === other.#description
     );

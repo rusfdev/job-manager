@@ -3,6 +3,7 @@ export * from "./feed/sync-interval.js";
 export * from "./job/job-id.js";
 export * from "./job/job-status.js";
 export * from "./job/job-transition.js";
+export * from "./job/job-url.js";
 export * from "./source/keyword.js";
 export * from "./source/rss/rss-source-settings.js";
 export * from "./source/source-key.js";

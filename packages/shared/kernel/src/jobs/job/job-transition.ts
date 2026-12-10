@@ -15,6 +15,4 @@ export const JobTransition = {
 
 export type JobTransition = ValueOf<typeof JobTransition>;
 
-export const JobTransitionSchema = z.enum(JobTransition).meta({
-  id: "JobTransition",
-});
+export const JobTransitionSchema = z.enum(JobTransition).meta({ id: "JobTransition" });

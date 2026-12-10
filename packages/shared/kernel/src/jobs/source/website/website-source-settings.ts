@@ -6,12 +6,12 @@ export const WebsiteSourceSettingsSchema = z
   .strictObject({
     keywords: z.array(KeywordSchema).min(1).max(20),
   })
-  .transform(({ keywords }) => ({
-    keywords: uniq(keywords).toSorted(),
-  }))
-  .meta({
-    id: "WebsiteSourceSettings",
-  });
+  .transform(({ keywords }) => {
+    return Object.freeze({
+      keywords: Object.freeze(uniq(keywords).toSorted()),
+    });
+  })
+  .meta({ id: "WebsiteSourceSettings" });
 
 export type WebsiteSourceSettings = z.infer<typeof WebsiteSourceSettingsSchema>;
 

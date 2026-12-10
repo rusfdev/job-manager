@@ -1,16 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/utils";
-import { JobUrl } from "./job-url.js";
+import { JobUrlSchema } from "./job-url.js";
 
 interface EquivalenceGroup {
   readonly canonical: string;
   readonly variants: readonly string[];
-}
-
-interface DistinctPair {
-  readonly name: string;
-  readonly left: string;
-  readonly right: string;
 }
 
 const EQUIVALENCE_GROUPS: readonly EquivalenceGroup[] = [
@@ -44,21 +37,10 @@ const EQUIVALENCE_GROUPS: readonly EquivalenceGroup[] = [
   },
 ];
 
-const DISTINCT_PAIRS: readonly DistinctPair[] = [
-  { name: "path", left: "https://example.com/jobs/1", right: "https://example.com/jobs/2" },
-  { name: "path case", left: "https://example.com/jobs/1", right: "https://example.com/Jobs/1" },
-  { name: "host", left: "https://example.com/jobs/1", right: "https://example.org/jobs/1" },
-  {
-    name: "subdomain",
-    left: "https://example.com/jobs/1",
-    right: "https://jobs.example.com/jobs/1",
-  },
-  {
-    name: "www inside the host name",
-    left: "https://example.com/jobs/1",
-    right: "https://wwwexample.com/jobs/1",
-  },
-  { name: "port", left: "https://example.com/jobs/1", right: "https://example.com:8443/jobs/1" },
+const UNCHANGED_URLS = [
+  "https://example.com/Jobs/1",
+  "https://jobs.example.com/jobs/1",
+  "https://wwwexample.com/jobs/1",
 ];
 
 const INVALID_URLS = [
@@ -90,26 +72,24 @@ const EQUIVALENT_VARIANTS = EQUIVALENCE_GROUPS.flatMap(({ canonical, variants })
 const CANONICAL_VALUES = EQUIVALENCE_GROUPS.map(({ canonical }) => canonical);
 
 describe("JobUrl", () => {
-  it.each(EQUIVALENT_VARIANTS)("$variant is $canonical", ({ canonical, variant }) => {
-    const url = unwrap(JobUrl.create(variant));
-    const expected = unwrap(JobUrl.create(canonical));
-    expect(url.value).toBe(canonical);
-    expect(url.equals(expected)).toBe(true);
+  it.each(EQUIVALENT_VARIANTS)("parses $variant into $canonical", ({ canonical, variant }) => {
+    const url = JobUrlSchema.parse(variant);
+    expect(url).toBe(canonical);
   });
 
-  it.each(DISTINCT_PAIRS)("keeps urls with a different $name apart", ({ left, right }) => {
-    const url = unwrap(JobUrl.create(left));
-    const other = unwrap(JobUrl.create(right));
-    expect(url.equals(other)).toBe(false);
+  it.each(UNCHANGED_URLS)("keeps %s unchanged", (input) => {
+    const url = JobUrlSchema.parse(input);
+    expect(url).toBe(input);
   });
 
-  it.each(CANONICAL_VALUES)("keeps the stored value %s unchanged", (canonical) => {
-    const url = unwrap(JobUrl.create(canonical));
-    expect(url.value).toBe(canonical);
+  it.each(CANONICAL_VALUES)("parses its own output %s to the same value", (canonical) => {
+    const first = JobUrlSchema.parse(canonical);
+    const second = JobUrlSchema.parse(first);
+    expect(first).toBe(second);
   });
 
   it.each(INVALID_URLS)("rejects %s", (input) => {
-    const result = JobUrl.create(input);
-    expect(result.isOk).toBe(false);
+    const result = JobUrlSchema.safeParse(input);
+    expect(result.success).toBe(false);
   });
 });

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { unwrap } from "@job-manager/utils";
+import { JobUrlSchema } from "@job-manager/kernel";
 import { InvalidJobPostError } from "./errors/invalid-job-post.error.js";
 import { JobPost, type JobPostProps } from "./job-post.js";
-import { JobUrl } from "./job-url.js";
 
 const VALID_PROPS: JobPostProps = {
-  url: unwrap(JobUrl.create("https://example.com/jobs/1")),
+  url: JobUrlSchema.parse("https://example.com/jobs/1"),
   position: "Rust Developer",
   description: "<p>Remote team</p>",
 };
