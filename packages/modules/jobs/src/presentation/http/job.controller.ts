@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
-import { unwrap } from "@job-manager/common";
+import { unwrap } from "@job-manager/utils";
 import { type Actor, JobId } from "@job-manager/kernel";
 import {
   CreateJobDto,

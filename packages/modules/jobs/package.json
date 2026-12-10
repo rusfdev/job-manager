@@ -17,10 +17,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@job-manager/common": "workspace:*",
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/kernel": "workspace:*",
+    "@job-manager/utils": "workspace:*",
     "fast-xml-parser": "^5.12.1",
     "lodash-es": "catalog:",
     "sanitize-html": "^2.18.2"

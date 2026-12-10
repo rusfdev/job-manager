@@ -1,4 +1,4 @@
-import { ValidationError } from "@job-manager/common";
+import { ValidationError } from "@job-manager/kernel";
 
 export class UnknownSourceError extends ValidationError {
   readonly code = "UNKNOWN_SOURCE";

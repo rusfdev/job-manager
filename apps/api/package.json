@@ -15,10 +15,10 @@
   },
   "dependencies": {
     "@job-manager/auth": "workspace:*",
-    "@job-manager/common": "workspace:*",
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/jobs": "workspace:*",
+    "@job-manager/kernel": "workspace:*",
     "@job-manager/platform": "workspace:*",
     "@nestjs/authentication": "catalog:",
     "@nestjs/common": "catalog:",

@@ -2,8 +2,12 @@ import { createHash } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq } from "drizzle-orm";
-import { OptimisticConcurrencyError, UniqueConstraintError, unwrap } from "@job-manager/common";
-import type { FeedId } from "@job-manager/kernel";
+import { unwrap } from "@job-manager/utils";
+import {
+  type FeedId,
+  OptimisticConcurrencyError,
+  UniqueConstraintError,
+} from "@job-manager/kernel";
 import {
   type Database,
   type SelectFeed,

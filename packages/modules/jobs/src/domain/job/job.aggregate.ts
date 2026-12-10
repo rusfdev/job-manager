@@ -1,12 +1,12 @@
+import { generateId, type Result, ok, err } from "@job-manager/utils";
 import {
-  type Result,
+  type UserId,
+  JobStatus,
+  type JobId,
+  type JobTransition,
   AggregateRoot,
   type AggregateRootProps,
-  ok,
-  err,
-  generateId,
-} from "@job-manager/common";
-import { type UserId, JobStatus, type JobId, type JobTransition } from "@job-manager/kernel";
+} from "@job-manager/kernel";
 import { InvalidJobTransitionError } from "./errors/invalid-job-transition.error.js";
 import type { JobPost } from "./job-post.js";
 import { JOB_TRANSITION_RULES, type JobTransitionRule } from "./job-transition-rules.js";

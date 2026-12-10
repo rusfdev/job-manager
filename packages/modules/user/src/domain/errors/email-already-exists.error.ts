@@ -1,4 +1,4 @@
-import { ConflictError } from "@job-manager/common";
+import { ConflictError } from "@job-manager/kernel";
 
 export class EmailAlreadyExistsError extends ConflictError {
   readonly code = "EMAIL_ALREADY_EXISTS";

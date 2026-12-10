@@ -19,7 +19,7 @@ const BASE_PACKAGES: Layer["packages"] = [
   "node:*",
   "lodash-es",
   "type-fest",
-  "@job-manager/common",
+  "@job-manager/utils",
   "@job-manager/kernel",
 ];
 

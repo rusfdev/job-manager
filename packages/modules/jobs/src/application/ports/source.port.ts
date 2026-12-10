@@ -1,4 +1,4 @@
-import type { Result } from "@job-manager/common";
+import type { Result } from "@job-manager/utils";
 import type { SourceKey } from "@job-manager/kernel";
 import type { FeedSettings } from "../../domain/feed/feed-settings.js";
 import type { JobPost } from "../../domain/job/job-post.js";

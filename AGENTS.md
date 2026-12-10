@@ -28,14 +28,10 @@ Documentation and code are written in English.
 - [docs/product.md](docs/product.md) — product description
 - [docs/adr/](docs/adr/) — architecture decisions
 - apps/api — NestJS API; apps/api/bruno — Bruno collection
-- [packages/common](packages/common/README.md) — base code for the Node.js
-  backend, no NestJS
 - [packages/database](packages/database/README.md) — database
   schema and migrations
-- [packages/kernel](packages/kernel/README.md) — shared domain vocabulary:
-  IDs, enums, constrained primitives
-- [packages/contracts](packages/contracts/README.md) — everything that
-  crosses a module boundary
+- [packages/shared](packages/shared/README.md) — isomorphic packages shared by
+  the frontend and the backend
 - [packages/platform](packages/platform/README.md) — shared NestJS
   infrastructure for apps
 - [packages/modules](packages/modules/README.md) — modules, one per bounded

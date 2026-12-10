@@ -1,4 +1,4 @@
-import { ValidationError } from "@job-manager/common";
+import { ValidationError } from "@job-manager/kernel";
 
 export class InvalidFeedSettingsError extends ValidationError {
   readonly code = "INVALID_FEED_SETTINGS";

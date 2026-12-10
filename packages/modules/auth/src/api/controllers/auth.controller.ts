@@ -8,7 +8,7 @@ import {
 } from "@nestjs/common";
 import { Public, SignInService } from "@nestjs/authentication";
 import { minutes, Throttle } from "@nestjs/throttler";
-import { unwrap } from "@job-manager/common";
+import { unwrap } from "@job-manager/utils";
 import { SignInDto, SignUpDto } from "@job-manager/contracts";
 import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/user";
 

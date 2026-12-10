@@ -9,4 +9,5 @@ writing its own copy.
 - Depends on NestJS. NestJS packages are peer dependencies, so the app
   decides the version.
 - Knows nothing about a specific domain and imports no module package.
-- Code that does not need NestJS goes to `@job-manager/common`.
+- Code that does not need NestJS goes to `@job-manager/kernel` or
+  `@job-manager/utils`.

@@ -1,4 +1,4 @@
-import { NotFoundError } from "@job-manager/common";
+import { NotFoundError } from "@job-manager/kernel";
 
 export class JobNotFoundError extends NotFoundError {
   readonly code = "JOB_NOT_FOUND";

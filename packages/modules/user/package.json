@@ -16,10 +16,10 @@
     "lint:fix": "oxlint --fix ."
   },
   "dependencies": {
-    "@job-manager/common": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/kernel": "workspace:*",
-    "@job-manager/platform": "workspace:*"
+    "@job-manager/platform": "workspace:*",
+    "@job-manager/utils": "workspace:*"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
