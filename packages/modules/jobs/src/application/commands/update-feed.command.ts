@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { err, ok, type Command, type Result } from "@job-manager/common";
-import type { FeedId, UserId } from "@job-manager/kernel";
+import type { Actor, FeedId } from "@job-manager/kernel";
 import type { InvalidFeedSettingsError } from "../../domain/feed/errors/invalid-feed-settings.error.js";
 import { FeedSettings } from "../../domain/feed/feed-settings.js";
 import { FeedRepository } from "../../domain/feed/feed.repository.js";
 import { FeedNotFoundError } from "../errors/feed-not-found.error.js";
 
 export type UpdateFeedCommandParams = {
-  ownerId: UserId;
+  actor: Actor;
   feedId: FeedId;
   keywords: string[];
   excludeKeywords: string[];
@@ -24,7 +24,7 @@ export class UpdateFeedCommand implements Command<
 
   async execute(params: UpdateFeedCommandParams): Promise<UpdateFeedCommandResult> {
     const feed = await this.feedRepository.findById(params.feedId);
-    if (!feed || !feed.isOwnedBy(params.ownerId)) return err(new FeedNotFoundError());
+    if (!feed || !feed.isOwnedBy(params.actor.id)) return err(new FeedNotFoundError());
     const settings = FeedSettings.create({
       keywords: params.keywords,
       excludeKeywords: params.excludeKeywords,

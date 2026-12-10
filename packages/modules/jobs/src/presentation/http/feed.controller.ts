@@ -11,7 +11,7 @@ import {
 } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { unwrap } from "@job-manager/common";
-import { type Principal, FeedId } from "@job-manager/kernel";
+import { type Actor, FeedId } from "@job-manager/kernel";
 import {
   CreateFeedDto,
   UpdateFeedDto,
@@ -40,17 +40,17 @@ export class FeedController {
   ) {}
 
   @Get()
-  list(@CurrentUser() principal: Principal): Promise<FeedDto[]> {
-    return this.getFeedListQuery.execute({ ownerId: principal.id });
+  list(@CurrentUser() actor: Actor): Promise<FeedDto[]> {
+    return this.getFeedListQuery.execute({ ownerId: actor.id });
   }
 
   @Post()
   async create(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Body({ schema: CreateFeedDto }) body: CreateFeedDto,
   ): Promise<FeedCreatedDto> {
     const result = await this.createFeedCommand.execute({
-      ownerId: principal.id,
+      actor,
       sourceKey: body.sourceKey,
       keywords: body.keywords,
       excludeKeywords: body.excludeKeywords ?? [],
@@ -61,12 +61,12 @@ export class FeedController {
   @Patch(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   async update(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Param("id", { schema: FeedId }) id: FeedId,
     @Body({ schema: UpdateFeedDto }) { keywords, excludeKeywords }: UpdateFeedDto,
   ): Promise<void> {
     const result = await this.updateFeedCommand.execute({
-      ownerId: principal.id,
+      actor,
       feedId: id,
       keywords,
       excludeKeywords: excludeKeywords ?? [],
@@ -77,36 +77,36 @@ export class FeedController {
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Param("id", { schema: FeedId }) id: FeedId,
   ): Promise<void> {
-    unwrap(await this.deleteFeedCommand.execute({ ownerId: principal.id, feedId: id }));
+    unwrap(await this.deleteFeedCommand.execute({ actor, feedId: id }));
   }
 
   @Post(":id/activate")
   @HttpCode(HttpStatus.NO_CONTENT)
   async activate(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Param("id", { schema: FeedId }) id: FeedId,
   ): Promise<void> {
-    unwrap(await this.activateFeedCommand.execute({ ownerId: principal.id, feedId: id }));
+    unwrap(await this.activateFeedCommand.execute({ actor, feedId: id }));
   }
 
   @Post(":id/deactivate")
   @HttpCode(HttpStatus.NO_CONTENT)
   async deactivate(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Param("id", { schema: FeedId }) id: FeedId,
   ): Promise<void> {
-    unwrap(await this.deactivateFeedCommand.execute({ ownerId: principal.id, feedId: id }));
+    unwrap(await this.deactivateFeedCommand.execute({ actor, feedId: id }));
   }
 
   @Post(":id/import")
   @HttpCode(HttpStatus.OK)
   async import(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Param("id", { schema: FeedId }) id: FeedId,
   ): Promise<JobsImportedDto> {
-    return unwrap(await this.importJobsCommand.execute({ ownerId: principal.id, feedId: id }));
+    return unwrap(await this.importJobsCommand.execute({ actor, feedId: id }));
   }
 }

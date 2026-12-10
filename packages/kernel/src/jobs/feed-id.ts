@@ -1,5 +1,5 @@
-import { z } from "zod";
+import { defineId } from "../common/id.js";
 
-export const FeedId = z.uuid().brand("FeedId").meta({ id: "FeedId" });
+export const FeedId = defineId("FeedId");
 
 export type FeedId = ReturnType<typeof FeedId.parse>;

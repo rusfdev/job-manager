@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { err, ok, type Command, type Result } from "@job-manager/common";
-import type { FeedId, UserId } from "@job-manager/kernel";
+import type { Actor, FeedId } from "@job-manager/kernel";
 import { FeedRepository } from "../../domain/feed/feed.repository.js";
 import { FeedNotFoundError } from "../errors/feed-not-found.error.js";
 
 export type ActivateFeedCommandParams = {
-  ownerId: UserId;
+  actor: Actor;
   feedId: FeedId;
 };
 
@@ -18,12 +18,9 @@ export class ActivateFeedCommand implements Command<
 > {
   constructor(private readonly feedRepository: FeedRepository) {}
 
-  async execute({
-    ownerId,
-    feedId,
-  }: ActivateFeedCommandParams): Promise<ActivateFeedCommandResult> {
+  async execute({ actor, feedId }: ActivateFeedCommandParams): Promise<ActivateFeedCommandResult> {
     const feed = await this.feedRepository.findById(feedId);
-    if (!feed || !feed.isOwnedBy(ownerId)) return err(new FeedNotFoundError());
+    if (!feed || !feed.isOwnedBy(actor.id)) return err(new FeedNotFoundError());
 
     feed.activate();
     await this.feedRepository.save(feed);

@@ -4,16 +4,16 @@ import {
   SessionCookieProvider,
   type SessionRecord,
 } from "@nestjs/authentication";
-import type { Principal } from "@job-manager/kernel";
+import type { Actor } from "@job-manager/kernel";
 
 @Injectable()
-export class SessionAuth extends SessionCookieProvider<Principal> {
+export class SessionAuth extends SessionCookieProvider<Actor> {
   constructor(registry: AuthenticationRegistry) {
     super();
     registry.registerProvider(this);
   }
 
-  protected validate(session: SessionRecord): Principal | undefined {
-    return session.extra?.principal;
+  protected validate(session: SessionRecord): Actor | undefined {
+    return session.extra?.actor;
   }
 }
