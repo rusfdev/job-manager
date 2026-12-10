@@ -1,11 +1,11 @@
 import { uniq } from "lodash-es";
 import { z } from "zod";
-import { Keyword } from "../keyword.js";
+import { KeywordSchema } from "../keyword.js";
 
-export const RssSourceSettings = z
+export const RssSourceSettingsSchema = z
   .strictObject({
-    keywords: z.array(Keyword).min(1).max(20),
-    excludeKeywords: z.array(Keyword).max(20).optional(),
+    keywords: z.array(KeywordSchema).min(1).max(20),
+    excludeKeywords: z.array(KeywordSchema).max(20).optional(),
   })
   .transform(({ keywords, excludeKeywords }) => ({
     keywords: uniq(keywords).toSorted(),
@@ -15,6 +15,6 @@ export const RssSourceSettings = z
     id: "RssSourceSettings",
   });
 
-export type RssSourceSettings = z.infer<typeof RssSourceSettings>;
+export type RssSourceSettings = z.infer<typeof RssSourceSettingsSchema>;
 
-export type RssSourceSettingsInput = z.input<typeof RssSourceSettings>;
+export type RssSourceSettingsInput = z.input<typeof RssSourceSettingsSchema>;

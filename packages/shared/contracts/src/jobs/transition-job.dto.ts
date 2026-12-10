@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { JobTransition } from "@job-manager/kernel";
+import { JobTransitionSchema } from "@job-manager/kernel";
 
-export const TransitionJobDto = z
+export const TransitionJobDtoSchema = z
   .object({
-    transition: JobTransition,
+    transition: JobTransitionSchema,
   })
   .meta({
     id: "TransitionJobDto",
   });
 
-export type TransitionJobDto = z.infer<typeof TransitionJobDto>;
+export type TransitionJobDto = z.infer<typeof TransitionJobDtoSchema>;

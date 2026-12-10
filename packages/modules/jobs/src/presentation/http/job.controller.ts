@@ -1,10 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { unwrap } from "@job-manager/utils";
-import { type Actor, JobId } from "@job-manager/kernel";
+import { type Actor, JobIdSchema, type JobId } from "@job-manager/kernel";
 import {
-  CreateJobDto,
-  TransitionJobDto,
+  CreateJobDtoSchema,
+  type CreateJobDto,
+  TransitionJobDtoSchema,
+  type TransitionJobDto,
   type JobCreatedDto,
   type JobDto,
 } from "@job-manager/contracts";
@@ -28,7 +30,7 @@ export class JobController {
   @Post()
   async create(
     @CurrentUser() actor: Actor,
-    @Body({ schema: CreateJobDto }) { url, position, description }: CreateJobDto,
+    @Body({ schema: CreateJobDtoSchema }) { url, position, description }: CreateJobDto,
   ): Promise<JobCreatedDto> {
     const result = await this.createJobCommand.execute({
       actor,
@@ -43,8 +45,8 @@ export class JobController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async transition(
     @CurrentUser() actor: Actor,
-    @Param("id", { schema: JobId }) id: JobId,
-    @Body({ schema: TransitionJobDto }) { transition }: TransitionJobDto,
+    @Param("id", { schema: JobIdSchema }) id: JobId,
+    @Body({ schema: TransitionJobDtoSchema }) { transition }: TransitionJobDto,
   ): Promise<void> {
     const result = await this.transitionJobCommand.execute({
       actor,

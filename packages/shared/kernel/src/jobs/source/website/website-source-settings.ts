@@ -1,10 +1,10 @@
 import { uniq } from "lodash-es";
 import { z } from "zod";
-import { Keyword } from "../keyword.js";
+import { KeywordSchema } from "../keyword.js";
 
-export const WebsiteSourceSettings = z
+export const WebsiteSourceSettingsSchema = z
   .strictObject({
-    keywords: z.array(Keyword).min(1).max(20),
+    keywords: z.array(KeywordSchema).min(1).max(20),
   })
   .transform(({ keywords }) => ({
     keywords: uniq(keywords).toSorted(),
@@ -13,6 +13,6 @@ export const WebsiteSourceSettings = z
     id: "WebsiteSourceSettings",
   });
 
-export type WebsiteSourceSettings = z.infer<typeof WebsiteSourceSettings>;
+export type WebsiteSourceSettings = z.infer<typeof WebsiteSourceSettingsSchema>;
 
-export type WebsiteSourceSettingsInput = z.input<typeof WebsiteSourceSettings>;
+export type WebsiteSourceSettingsInput = z.input<typeof WebsiteSourceSettingsSchema>;

@@ -3,7 +3,7 @@ import { XMLParser } from "fast-xml-parser";
 import { uniqBy } from "lodash-es";
 import { z } from "zod";
 import { err, ok, type Result } from "@job-manager/utils";
-import { SourceKey } from "@job-manager/kernel";
+import { SourceKeySchema } from "@job-manager/kernel";
 import { SourceBrokenError } from "../../../application/errors/source-broken.error.js";
 import { SourceUnavailableError } from "../../../application/errors/source-unavailable.error.js";
 import type { ParseSourceResult, Source } from "../../../application/ports/source.port.js";
@@ -36,7 +36,7 @@ type RssItem = z.infer<typeof RssItem>;
 
 @Injectable()
 export class DjinniSource implements Source {
-  readonly key = SourceKey.parse("djinni");
+  readonly key = SourceKeySchema.parse("djinni");
   readonly name = "Djinni";
 
   readonly #parser = new XMLParser({

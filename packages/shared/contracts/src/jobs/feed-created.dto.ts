@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { FeedId } from "@job-manager/kernel";
+import { FeedIdSchema } from "@job-manager/kernel";
 
-export const FeedCreatedDto = z
+export const FeedCreatedDtoSchema = z
   .object({
-    id: FeedId,
+    id: FeedIdSchema,
   })
   .meta({
     id: "FeedCreatedDto",
   });
 
-export type FeedCreatedDto = z.infer<typeof FeedCreatedDto>;
+export type FeedCreatedDto = z.infer<typeof FeedCreatedDtoSchema>;

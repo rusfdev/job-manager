@@ -1,48 +1,45 @@
 import { JobStatus, JobTransition } from "@job-manager/kernel";
 
-const STATUS = JobStatus.enum;
-const TRANSITION = JobTransition.enum;
-
 export type JobTransitionRule = {
   readonly from: readonly JobStatus[];
   readonly to: JobStatus;
 };
 
 export const JOB_TRANSITION_RULES = {
-  [TRANSITION.APPLY]: {
-    from: [STATUS.NEW, STATUS.HIDDEN],
-    to: STATUS.APPLIED,
+  [JobTransition.APPLY]: {
+    from: [JobStatus.NEW, JobStatus.HIDDEN],
+    to: JobStatus.APPLIED,
   },
-  [TRANSITION.HIDE]: {
-    from: [STATUS.NEW],
-    to: STATUS.HIDDEN,
+  [JobTransition.HIDE]: {
+    from: [JobStatus.NEW],
+    to: JobStatus.HIDDEN,
   },
-  [TRANSITION.PASS_SCREENING]: {
-    from: [STATUS.APPLIED],
-    to: STATUS.SCREENING_PASSED,
+  [JobTransition.PASS_SCREENING]: {
+    from: [JobStatus.APPLIED],
+    to: JobStatus.SCREENING_PASSED,
   },
-  [TRANSITION.PASS_INTERVIEW]: {
-    from: [STATUS.APPLIED, STATUS.SCREENING_PASSED],
-    to: STATUS.INTERVIEW_PASSED,
+  [JobTransition.PASS_INTERVIEW]: {
+    from: [JobStatus.APPLIED, JobStatus.SCREENING_PASSED],
+    to: JobStatus.INTERVIEW_PASSED,
   },
-  [TRANSITION.MARK_REJECTED]: {
-    from: [STATUS.APPLIED, STATUS.SCREENING_PASSED, STATUS.INTERVIEW_PASSED],
-    to: STATUS.REJECTED,
+  [JobTransition.MARK_REJECTED]: {
+    from: [JobStatus.APPLIED, JobStatus.SCREENING_PASSED, JobStatus.INTERVIEW_PASSED],
+    to: JobStatus.REJECTED,
   },
-  [TRANSITION.RECEIVE_OFFER]: {
-    from: [STATUS.INTERVIEW_PASSED],
-    to: STATUS.OFFER,
+  [JobTransition.RECEIVE_OFFER]: {
+    from: [JobStatus.INTERVIEW_PASSED],
+    to: JobStatus.OFFER,
   },
-  [TRANSITION.ACCEPT_OFFER]: {
-    from: [STATUS.OFFER],
-    to: STATUS.ACCEPTED,
+  [JobTransition.ACCEPT_OFFER]: {
+    from: [JobStatus.OFFER],
+    to: JobStatus.ACCEPTED,
   },
-  [TRANSITION.DECLINE_OFFER]: {
-    from: [STATUS.OFFER],
-    to: STATUS.OFFER_DECLINED,
+  [JobTransition.DECLINE_OFFER]: {
+    from: [JobStatus.OFFER],
+    to: JobStatus.OFFER_DECLINED,
   },
-  [TRANSITION.REVOKE_OFFER]: {
-    from: [STATUS.OFFER],
-    to: STATUS.OFFER_REVOKED,
+  [JobTransition.REVOKE_OFFER]: {
+    from: [JobStatus.OFFER],
+    to: JobStatus.OFFER_REVOKED,
   },
 } as const satisfies Record<JobTransition, JobTransitionRule>;

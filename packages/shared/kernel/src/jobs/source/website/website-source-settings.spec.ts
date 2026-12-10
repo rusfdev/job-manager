@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Keyword } from "../keyword.js";
 import {
-  WebsiteSourceSettings,
+  WebsiteSourceSettingsSchema,
+  type WebsiteSourceSettings,
   type WebsiteSourceSettingsInput,
 } from "./website-source-settings.js";
 
@@ -15,12 +16,12 @@ const output: WebsiteSourceSettings = {
 
 describe("WebsiteSourceSettings", () => {
   it("parses settings into the canonical form", () => {
-    expect(WebsiteSourceSettings.parse(input)).toEqual(output);
+    expect(WebsiteSourceSettingsSchema.parse(input)).toEqual(output);
   });
 
   it("parses its own output to the same value", () => {
-    const first = WebsiteSourceSettings.parse(input);
-    const second = WebsiteSourceSettings.parse(first);
+    const first = WebsiteSourceSettingsSchema.parse(input);
+    const second = WebsiteSourceSettingsSchema.parse(first);
     expect(second).toEqual(first);
   });
 });

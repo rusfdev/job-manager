@@ -37,7 +37,7 @@ export class Job extends AggregateRoot<JobId> {
     return new Job({
       ...props,
       id: generateId(),
-      status: JobStatus.enum.NEW,
+      status: JobStatus.NEW,
       version: 0,
     });
   }

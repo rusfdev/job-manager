@@ -1,6 +1,6 @@
 import type { z } from "zod";
-import { defineId } from "@job-manager/utils";
+import { defineIdSchema } from "@job-manager/utils";
 
-export const FeedId = defineId("FeedId");
+export const FeedIdSchema = defineIdSchema("FeedId");
 
-export type FeedId = z.infer<typeof FeedId>;
+export type FeedId = z.infer<typeof FeedIdSchema>;
