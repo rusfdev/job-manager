@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { unwrap } from "@job-manager/common";
-import { type Principal, JobId } from "@job-manager/kernel";
+import { type Actor, JobId } from "@job-manager/kernel";
 import {
   CreateJobDto,
   TransitionJobDto,
@@ -21,17 +21,17 @@ export class JobController {
   ) {}
 
   @Get()
-  list(@CurrentUser() principal: Principal): Promise<JobDto[]> {
-    return this.getJobListQuery.execute({ ownerId: principal.id });
+  list(@CurrentUser() actor: Actor): Promise<JobDto[]> {
+    return this.getJobListQuery.execute({ ownerId: actor.id });
   }
 
   @Post()
   async create(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Body({ schema: CreateJobDto }) { url, position, description }: CreateJobDto,
   ): Promise<JobCreatedDto> {
     const result = await this.createJobCommand.execute({
-      ownerId: principal.id,
+      actor,
       url,
       position,
       description,
@@ -42,12 +42,12 @@ export class JobController {
   @Post(":id/transitions")
   @HttpCode(HttpStatus.NO_CONTENT)
   async transition(
-    @CurrentUser() principal: Principal,
+    @CurrentUser() actor: Actor,
     @Param("id", { schema: JobId }) id: JobId,
     @Body({ schema: TransitionJobDto }) { transition }: TransitionJobDto,
   ): Promise<void> {
     const result = await this.transitionJobCommand.execute({
-      ownerId: principal.id,
+      actor,
       jobId: id,
       transition,
     });

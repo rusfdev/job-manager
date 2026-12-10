@@ -1,10 +1,10 @@
-import type { Principal } from "@job-manager/kernel";
+import type { Actor } from "@job-manager/kernel";
 
 declare module "@nestjs/authentication" {
   interface AuthenticationTypes {
-    user: Principal;
+    user: Actor;
     sessionExtra: {
-      principal: Principal;
+      actor: Actor;
     };
   }
 }

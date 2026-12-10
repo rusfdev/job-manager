@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { err, ok, type Command, type Result, UniqueConstraintError } from "@job-manager/common";
-import type { FeedId, SourceKey, UserId } from "@job-manager/kernel";
+import type { Actor, FeedId, SourceKey } from "@job-manager/kernel";
 import type { InvalidFeedSettingsError } from "../../domain/feed/errors/invalid-feed-settings.error.js";
 import { FeedSettings } from "../../domain/feed/feed-settings.js";
 import { Feed } from "../../domain/feed/feed.aggregate.js";
@@ -10,7 +10,7 @@ import { UnknownSourceError } from "../errors/unknown-source.error.js";
 import { SourceRegistry } from "../source.registry.js";
 
 export type CreateFeedCommandParams = {
-  ownerId: UserId;
+  actor: Actor;
   sourceKey: SourceKey;
   keywords: string[];
   excludeKeywords: string[];
@@ -42,7 +42,7 @@ export class CreateFeedCommand implements Command<
     if (!settings.isOk) return settings;
 
     const feed = Feed.create({
-      ownerId: params.ownerId,
+      ownerId: params.actor.id,
       sourceKey: source.key,
       settings: settings.value,
     });

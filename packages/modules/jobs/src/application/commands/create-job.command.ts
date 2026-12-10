@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { err, ok, type Command, type Result, UniqueConstraintError } from "@job-manager/common";
-import type { UserId, JobId } from "@job-manager/kernel";
+import type { Actor, JobId } from "@job-manager/kernel";
 import type { InvalidJobPostError } from "../../domain/job/errors/invalid-job-post.error.js";
 import type { InvalidJobUrlError } from "../../domain/job/errors/invalid-job-url.error.js";
 import { JobPost } from "../../domain/job/job-post.js";
@@ -10,7 +10,7 @@ import { JobRepository } from "../../domain/job/job.repository.js";
 import { JobAlreadyExistsError } from "../errors/job-already-exists.error.js";
 
 export type CreateJobCommandParams = {
-  ownerId: UserId;
+  actor: Actor;
   url: string;
   position: string;
   description: string;
@@ -36,7 +36,7 @@ export class CreateJobCommand implements Command<CreateJobCommandParams, CreateJ
     });
     if (!post.isOk) return post;
 
-    const job = Job.create({ ownerId: params.ownerId, post: post.value });
+    const job = Job.create({ ownerId: params.actor.id, post: post.value });
 
     try {
       await this.jobRepository.save(job);

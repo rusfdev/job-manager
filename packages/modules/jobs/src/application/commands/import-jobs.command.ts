@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { err, ok, type Command, type Result } from "@job-manager/common";
-import type { FeedId, UserId } from "@job-manager/kernel";
+import type { Actor, FeedId } from "@job-manager/kernel";
 import { FeedRepository } from "../../domain/feed/feed.repository.js";
 import { Job } from "../../domain/job/job.aggregate.js";
 import { JobRepository } from "../../domain/job/job.repository.js";
@@ -12,7 +12,7 @@ import type { SourceUnavailableError } from "../errors/source-unavailable.error.
 import { SourceRegistry } from "../source.registry.js";
 
 export type ImportJobsCommandParams = {
-  ownerId: UserId;
+  actor: Actor;
   feedId: FeedId;
 };
 
@@ -36,9 +36,9 @@ export class ImportJobsCommand implements Command<
     private readonly sourceRegistry: SourceRegistry,
   ) {}
 
-  async execute({ ownerId, feedId }: ImportJobsCommandParams): Promise<ImportJobsCommandResult> {
+  async execute({ actor, feedId }: ImportJobsCommandParams): Promise<ImportJobsCommandResult> {
     const feed = await this.feedRepository.findById(feedId);
-    if (!feed || !feed.isOwnedBy(ownerId)) return err(new FeedNotFoundError());
+    if (!feed || !feed.isOwnedBy(actor.id)) return err(new FeedNotFoundError());
     if (!feed.active) return err(new FeedInactiveError());
 
     const source = this.sourceRegistry.get(feed.sourceKey);
@@ -47,7 +47,7 @@ export class ImportJobsCommand implements Command<
     const posts = await source.parse(feed.settings);
     if (!posts.isOk) return posts;
 
-    const jobs = posts.value.map((post) => Job.create({ ownerId, post }));
+    const jobs = posts.value.map((post) => Job.create({ ownerId: actor.id, post }));
     const created = await this.jobRepository.insertMany(jobs);
 
     return ok({ created, skipped: jobs.length - created });
