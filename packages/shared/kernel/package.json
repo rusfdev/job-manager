@@ -10,19 +10,23 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
-    "lint:fix": "oxlint --fix ."
+    "lint:fix": "oxlint --fix .",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@job-manager/utils": "workspace:*"
+    "@job-manager/utils": "workspace:*",
+    "lodash-es": "catalog:"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
+    "@types/lodash-es": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:",
+    "vitest": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {
