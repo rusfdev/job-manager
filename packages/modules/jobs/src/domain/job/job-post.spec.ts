@@ -1,45 +1,41 @@
 import { describe, expect, it } from "vitest";
 import { unwrap } from "@job-manager/utils";
-import { JobUrlSchema } from "@job-manager/kernel";
+import {
+  JOB_DESCRIPTION_MAX_LENGTH,
+  JobDescriptionSchema,
+  JobPositionSchema,
+  JobUrlSchema,
+} from "@job-manager/kernel";
 import { InvalidJobPostError } from "./errors/invalid-job-post.error.js";
 import { JobPost, type JobPostProps } from "./job-post.js";
 
-const VALID_PROPS: JobPostProps = {
-  url: JobUrlSchema.parse("https://example.com/jobs/1"),
-  position: "Rust Developer",
-  description: "<p>Remote team</p>",
-};
+type JobPostFields = Partial<Record<"position" | "description", string>>;
 
-function createPost(props: Partial<JobPostProps>): JobPost {
-  return unwrap(JobPost.create({ ...VALID_PROPS, ...props }));
+function props({
+  position = "Rust Developer",
+  description = "<p>Remote team</p>",
+}: JobPostFields): JobPostProps {
+  return {
+    url: JobUrlSchema.parse("https://example.com/jobs/1"),
+    position: JobPositionSchema.parse(position),
+    description: JobDescriptionSchema.parse(description),
+  };
 }
 
-function getCreationError(props: Partial<JobPostProps>): unknown {
-  const result = JobPost.create({ ...VALID_PROPS, ...props });
+function createPost(fields: JobPostFields): JobPost {
+  return unwrap(JobPost.create(props(fields)));
+}
+
+function getCreationError(fields: JobPostFields): unknown {
+  const result = JobPost.create(props(fields));
   return result.isOk ? null : result.error;
 }
 
 describe("JobPost", () => {
   describe("position", () => {
-    it("removes tags and keeps the text", () => {
-      const post = createPost({ position: "<b>Rust</b> Developer" });
-      expect(post.position).toBe("Rust Developer");
-    });
-
-    it("removes scripts with their code", () => {
-      const post = createPost({ position: "Rust Developer<script>alert(1)</script>" });
-      expect(post.position).toBe("Rust Developer");
-    });
-
-    it("is cut to the maximum length", () => {
-      const post = createPost({ position: "a".repeat(JobPost.MAX_POSITION_LENGTH + 1) });
-
-      expect(post.position).toHaveLength(JobPost.MAX_POSITION_LENGTH);
-    });
-
-    it("rejects a position without text", () => {
-      const error = getCreationError({ position: "<script>alert(1)</script>" });
-      expect(error).toBeInstanceOf(InvalidJobPostError);
+    it("keeps the position as given", () => {
+      const post = createPost({ position: "R&D Engineer, C++ <senior>" });
+      expect(post.position).toBe("R&D Engineer, C++ <senior>");
     });
   });
 
@@ -66,10 +62,16 @@ describe("JobPost", () => {
       expect(post.description).toBe("Salary 5 &lt; 7k &amp; bonus");
     });
 
-    it("is cut to the maximum length", () => {
-      const post = createPost({ description: "a".repeat(JobPost.MAX_DESCRIPTION_LENGTH + 1) });
+    it("accepts a description at the maximum length", () => {
+      const post = createPost({ description: "a".repeat(JOB_DESCRIPTION_MAX_LENGTH) });
+      expect(post.description).toHaveLength(JOB_DESCRIPTION_MAX_LENGTH);
+    });
 
-      expect(post.description).toHaveLength(JobPost.MAX_DESCRIPTION_LENGTH);
+    it("rejects a valid description that exceeds the maximum length after sanitizing", () => {
+      const error = getCreationError({
+        description: `${"a".repeat(JOB_DESCRIPTION_MAX_LENGTH - 1)}&`,
+      });
+      expect(error).toBeInstanceOf(InvalidJobPostError);
     });
 
     it("rejects a description without content", () => {

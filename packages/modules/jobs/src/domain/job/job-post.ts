@@ -1,84 +1,71 @@
+import { isEqual } from "lodash-es";
 import sanitizeHtml from "sanitize-html";
 import { err, ok, type Result } from "@job-manager/utils";
-import { type JobUrl, ValueObject } from "@job-manager/kernel";
+import {
+  type JobDescription,
+  JobDescriptionSchema,
+  type JobPosition,
+  type JobUrl,
+  ValueObject,
+} from "@job-manager/kernel";
 import { InvalidJobPostError } from "./errors/invalid-job-post.error.js";
 
 export type JobPostProps = {
   url: JobUrl;
-  position: string;
-  description: string;
+  position: JobPosition;
+  description: JobDescription;
 };
 
 export class JobPost extends ValueObject {
-  static readonly MAX_POSITION_LENGTH = 200;
-  static readonly MAX_DESCRIPTION_LENGTH = 50_000;
+  readonly #props: Readonly<JobPostProps>;
 
-  readonly #url: JobUrl;
-  readonly #position: string;
-  readonly #description: string;
-
-  private constructor({ url, position, description }: JobPostProps) {
+  private constructor(props: JobPostProps) {
     super();
-    this.#url = url;
-    this.#position = position;
-    this.#description = description;
+    this.#props = Object.freeze({ ...props });
   }
 
   static create(props: JobPostProps): Result<JobPost, InvalidJobPostError> {
-    const position = JobPost.sanitizePosition(props.position);
-    const description = JobPost.sanitizeDescription(props.description);
-    if (!position || !description) return err(new InvalidJobPostError());
-    return ok(new JobPost({ url: props.url, position, description }));
+    const description = JobPost.sanitizeHtml(props.description);
+
+    try {
+      const post = new JobPost({
+        url: props.url,
+        position: props.position,
+        description: JobDescriptionSchema.parse(description),
+      });
+      return ok(post);
+    } catch {
+      return err(new InvalidJobPostError());
+    }
   }
 
   static restore(props: JobPostProps): JobPost {
     return new JobPost(props);
   }
 
-  private static sanitizePosition(position: string): string {
-    return sanitizeHtml(position.slice(0, JobPost.MAX_POSITION_LENGTH), {
-      allowedTags: [],
+  private static sanitizeHtml(html: string): string {
+    return sanitizeHtml(html, {
+      // oxfmt-ignore
+      allowedTags: ["p", "br", "ul", "ol", "li", "strong", "b", "em", "i", "h1", "h2", "h3", "h4", "h5", "h6"],
       allowedAttributes: {},
-    }).trim();
-  }
-
-  private static sanitizeDescription(description: string): string {
-    return sanitizeHtml(description.slice(0, JobPost.MAX_DESCRIPTION_LENGTH), {
-      allowedTags: ["p", "br", "ul", "ol", "li", "strong", "b", "em", "i", "h3", "h4", "h5", "h6"],
-      allowedAttributes: {},
-      nonTextTags: [
-        "script",
-        "style",
-        "textarea",
-        "option",
-        "xmp",
-        "noscript",
-        "template",
-        "iframe",
-        "object",
-        "svg",
-        "math",
-      ],
-    }).trim();
+      // oxfmt-ignore
+      nonTextTags: ["script", "style", "textarea", "option", "xmp", "noscript", "template", "iframe", "object", "svg", "math"],
+    });
   }
 
   get url(): JobUrl {
-    return this.#url;
+    return this.#props.url;
   }
 
-  get position(): string {
-    return this.#position;
+  get position(): JobPosition {
+    return this.#props.position;
   }
 
-  get description(): string {
-    return this.#description;
+  get description(): JobDescription {
+    return this.#props.description;
   }
 
   equals(other: JobPost): boolean {
-    return (
-      this.#url === other.#url &&
-      this.#position === other.#position &&
-      this.#description === other.#description
-    );
+    return isEqual(this.#props, other.#props);
   }
 }

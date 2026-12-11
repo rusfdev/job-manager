@@ -4,6 +4,8 @@ import { uniqBy } from "lodash-es";
 import { z } from "zod";
 import { err, ok, type Result } from "@job-manager/utils";
 import {
+  JobDescriptionSchema,
+  JobPositionSchema,
   JobUrlSchema,
   type RssSourceSettings,
   SourceKeySchema,
@@ -121,8 +123,14 @@ export class DjinniSource implements Source<typeof SourceType.RSS> {
     if (!parsed.success) return [];
     const { title, link, description = "" } = parsed.data;
     const url = JobUrlSchema.safeParse(link);
-    if (!url.success) return [];
-    const post = JobPost.create({ url: url.data, position: title, description });
+    const position = JobPositionSchema.safeParse(title);
+    const content = JobDescriptionSchema.safeParse(description);
+    if (!url.success || !position.success || !content.success) return [];
+    const post = JobPost.create({
+      url: url.data,
+      position: position.data,
+      description: content.data,
+    });
     return post.isOk ? [post.value] : [];
   }
 }

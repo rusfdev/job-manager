@@ -1,7 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq } from "drizzle-orm";
-import { type JobId, OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/kernel";
+import {
+  type JobId,
+  type JobUrl,
+  OptimisticConcurrencyError,
+  UniqueConstraintError,
+  type UserId,
+} from "@job-manager/kernel";
 import {
   type Database,
   type InsertJob,
@@ -20,6 +26,14 @@ export class DrizzleJobRepository implements JobRepository {
   async findById(id: JobId): Promise<Job | null> {
     const [row] = await this.db.select().from(jobs).where(eq(jobs.id, id));
     return row ? this.toDomain(row) : null;
+  }
+
+  async existsByOwnerAndUrl(ownerId: UserId, url: JobUrl): Promise<boolean> {
+    const [row] = await this.db
+      .select()
+      .from(jobs)
+      .where(and(eq(jobs.ownerId, ownerId), eq(jobs.url, url)));
+    return row !== undefined;
   }
 
   async insertMany(newJobs: readonly Job[]): Promise<number> {

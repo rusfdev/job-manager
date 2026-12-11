@@ -3,7 +3,9 @@ import { err, ok, type Result } from "@job-manager/utils";
 import {
   type Command,
   type Actor,
+  type JobDescription,
   type JobId,
+  type JobPosition,
   type JobUrl,
   UniqueConstraintError,
 } from "@job-manager/kernel";
@@ -16,8 +18,8 @@ import { JobAlreadyExistsError } from "../errors/job-already-exists.error.js";
 export type CreateJobCommandParams = {
   actor: Actor;
   url: JobUrl;
-  position: string;
-  description: string;
+  position: JobPosition;
+  description: JobDescription;
 };
 
 export type CreateJobCommandResult = Result<JobId, InvalidJobPostError | JobAlreadyExistsError>;
@@ -27,6 +29,9 @@ export class CreateJobCommand implements Command<CreateJobCommandParams, CreateJ
   constructor(private readonly jobRepository: JobRepository) {}
 
   async execute(params: CreateJobCommandParams): Promise<CreateJobCommandResult> {
+    const exists = await this.jobRepository.existsByOwnerAndUrl(params.actor.id, params.url);
+    if (exists) return err(new JobAlreadyExistsError());
+
     const post = JobPost.create({
       url: params.url,
       position: params.position,

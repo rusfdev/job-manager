@@ -30,14 +30,9 @@ export class JobController {
   @Post()
   async create(
     @CurrentUser() actor: Actor,
-    @Body({ schema: CreateJobDtoSchema }) { url, position, description }: CreateJobDto,
+    @Body({ schema: CreateJobDtoSchema }) body: CreateJobDto,
   ): Promise<JobCreatedDto> {
-    const result = await this.createJobCommand.execute({
-      actor,
-      url,
-      position,
-      description,
-    });
+    const result = await this.createJobCommand.execute({ actor, ...body });
     return { id: unwrap(result) };
   }
 
