@@ -381,9 +381,9 @@ importers:
       '@job-manager/kernel':
         specifier: workspace:*
         version: link:../../shared/kernel
-      '@job-manager/user':
+      '@job-manager/users':
         specifier: workspace:*
-        version: link:../user
+        version: link:../users
       '@job-manager/utils':
         specifier: workspace:*
         version: link:../../shared/utils
@@ -507,7 +507,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.5
 
-  packages/modules/user:
+  packages/modules/users:
     dependencies:
       '@job-manager/database':
         specifier: workspace:*

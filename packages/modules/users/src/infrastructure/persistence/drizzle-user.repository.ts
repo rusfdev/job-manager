@@ -8,8 +8,8 @@ import {
   users,
   isUniqueConstraintError,
 } from "@job-manager/database";
-import { User } from "../domain/user.aggregate.js";
-import { UserRepository } from "../domain/user.repository.js";
+import { User } from "../../domain/user/user.aggregate.js";
+import { UserRepository } from "../../domain/user/user.repository.js";
 
 @Injectable()
 export class DrizzleUserRepository implements UserRepository {

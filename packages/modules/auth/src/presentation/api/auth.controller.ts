@@ -15,7 +15,7 @@ import {
   SignUpDtoSchema,
   type SignUpDto,
 } from "@job-manager/contracts";
-import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/user";
+import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/users";
 
 @Public()
 @Controller("auth")

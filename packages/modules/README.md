@@ -13,11 +13,11 @@ module for that app.
 - `src/infrastructure` — implementations that talk to the outside world: the
   database, external services. Imports `domain` and `application`.
 - `src/presentation/<entry point>` — adapters of one entry point, for example
-  `presentation/http`. Imports all other layers.
+  `presentation/api`. Imports all other layers.
 - `src/<name>.module.ts` — the core NestJS module that connects the layers
   except `presentation`.
 - `src/<name>-<entry point>.module.ts` — the entry module of one app, for
-  example `jobs-http.module.ts`, exported as a package subpath. Details:
+  example `jobs-api.module.ts`, exported as a package subpath. Details:
   [ADR 003](../../docs/adr/003-keep-entry-points-in-module-packages.md).
 
 ## Lint
