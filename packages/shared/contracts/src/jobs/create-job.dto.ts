@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { JobUrlSchema } from "@job-manager/kernel";
+import { JobDescriptionSchema, JobPositionSchema, JobUrlSchema } from "@job-manager/kernel";
 
 export const CreateJobDtoSchema = z
   .object({
     url: JobUrlSchema,
-    position: z.string().trim().nonempty(),
-    description: z.string().trim().nonempty(),
+    position: JobPositionSchema,
+    description: JobDescriptionSchema,
   })
   .meta({
     id: "CreateJobDto",

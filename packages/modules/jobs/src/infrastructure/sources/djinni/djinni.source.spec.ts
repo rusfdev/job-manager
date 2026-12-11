@@ -27,12 +27,12 @@ const JOBS = {
   rust: {
     title: "Rust Developer",
     link: "https://djinni.co/jobs/1-rust",
-    description: "Remote",
+    description: "Remote, full-time",
   },
   rustUnderAnotherLink: {
     title: "Rust Developer",
     link: "https://www.djinni.co/jobs/1-rust/?ref=rss",
-    description: "Remote",
+    description: "Remote, full-time",
   },
   rustWithHtml: {
     title: "Rust Developer",
@@ -42,28 +42,28 @@ const JOBS = {
   go: {
     title: "Go Developer",
     link: "https://djinni.co/jobs/2-go",
-    description: "Office",
+    description: "Office, full-time",
   },
 } satisfies Record<string, Job>;
 
 const INVALID_JOBS = {
   "without a link": {
     title: "Rust Developer",
-    description: "Remote",
+    description: "Remote, full-time",
   },
   "without a title": {
     link: "https://djinni.co/jobs/1-rust",
-    description: "Remote",
+    description: "Remote, full-time",
   },
   "with an invalid link": {
     title: "Rust Developer",
     link: "not a url",
-    description: "Remote",
+    description: "Remote, full-time",
   },
   "with an insecure link": {
     title: "Rust Developer",
     link: "http://djinni.co/jobs/1-rust",
-    description: "Remote",
+    description: "Remote, full-time",
   },
   "without a description": {
     title: "Rust Developer",
@@ -80,7 +80,7 @@ const POSTS = {
   rust: {
     position: "Rust Developer",
     url: "https://djinni.co/jobs/1-rust",
-    description: "Remote",
+    description: "Remote, full-time",
   },
   rustWithHtml: {
     position: "Rust Developer",
@@ -90,7 +90,7 @@ const POSTS = {
   go: {
     position: "Go Developer",
     url: "https://djinni.co/jobs/2-go",
-    description: "Office",
+    description: "Office, full-time",
   },
 } satisfies Record<string, Post>;
 
