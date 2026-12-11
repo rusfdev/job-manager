@@ -34,7 +34,7 @@ const FILES: Record<FileName, Layer> = {
     pattern: "**/src/*.module.ts",
     elements: ["domain", "queries", "application", "infrastructure", "presentation"],
     files: ["module"],
-    packages: [...BASE_PACKAGES, "@nestjs/common"],
+    packages: ["**"],
   },
 };
 

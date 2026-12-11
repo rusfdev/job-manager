@@ -5,8 +5,8 @@
   "sideEffects": false,
   "exports": {
     "./api": {
-      "types": "./dist/api/index.d.ts",
-      "default": "./dist/api/index.js"
+      "types": "./dist/auth-api.module.d.ts",
+      "default": "./dist/auth-api.module.js"
     }
   },
   "scripts": {
@@ -19,7 +19,7 @@
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/kernel": "workspace:*",
-    "@job-manager/user": "workspace:*",
+    "@job-manager/users": "workspace:*",
     "@job-manager/utils": "workspace:*"
   },
   "devDependencies": {

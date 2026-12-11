@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import { PasswordHasher } from "@nestjs/authentication";
 import { err, ok, type Result } from "@job-manager/utils";
 import type { Command, Email, UserId } from "@job-manager/kernel";
-import { InvalidCredentialsError } from "../domain/errors/invalid-credentials.error.js";
-import { UserRepository } from "../domain/user.repository.js";
+import { UserRepository } from "../../domain/user/user.repository.js";
+import { InvalidCredentialsError } from "../errors/invalid-credentials.error.js";
+import { PasswordHasher } from "../ports/password-hasher.port.js";
 
 export type VerifyCredentialsCommandParams = {
   email: Email;

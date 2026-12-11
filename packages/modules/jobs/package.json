@@ -4,9 +4,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./http": {
-      "types": "./src/jobs-http.module.ts",
-      "default": "./dist/jobs-http.module.js"
+    "./api": {
+      "types": "./dist/jobs-api.module.d.ts",
+      "default": "./dist/jobs-api.module.js"
     }
   },
   "scripts": {

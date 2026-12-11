@@ -6,6 +6,15 @@ import {
 } from "@nestjs/authentication";
 import type { Actor } from "@job-manager/kernel";
 
+declare module "@nestjs/authentication" {
+  interface AuthenticationTypes {
+    user: Actor;
+    sessionExtra: {
+      actor: Actor;
+    };
+  }
+}
+
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<Actor> {
   constructor(registry: AuthenticationRegistry) {
