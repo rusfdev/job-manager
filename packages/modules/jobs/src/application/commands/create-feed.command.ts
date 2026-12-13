@@ -13,7 +13,7 @@ import { Feed } from "../../domain/feed/feed.aggregate.js";
 import { FeedRepository } from "../../domain/feed/feed.repository.js";
 import { FeedAlreadyExistsError } from "../errors/feed-already-exists.error.js";
 import { UnknownSourceError } from "../errors/unknown-source.error.js";
-import { SourceRegistry } from "../source.registry.js";
+import { SourceRegistry } from "../source-registry.js";
 
 export type CreateFeedCommandParams = {
   actor: Actor;

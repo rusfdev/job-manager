@@ -22,6 +22,7 @@
     "@job-manager/kernel": "workspace:*",
     "@job-manager/utils": "workspace:*",
     "fast-xml-parser": "^5.12.1",
+    "fast-xml-validator": "^1.4.4",
     "lodash-es": "catalog:",
     "sanitize-html": "^2.18.2"
   },
@@ -32,6 +33,7 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
+    "@nestjs/http-client": "catalog:",
     "@types/lodash-es": "catalog:",
     "@types/node": "catalog:",
     "@types/sanitize-html": "^2.16.2",
@@ -49,6 +51,7 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
+    "@nestjs/http-client": "catalog:",
     "drizzle-orm": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
