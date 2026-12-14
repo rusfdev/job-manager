@@ -218,9 +218,6 @@ catalogs:
     rxjs:
       specifier: ^7.8.1
       version: 7.8.2
-    type-fest:
-      specifier: ^6.0.3
-      version: 6.0.3
     typescript:
       specifier: ^6.0.3
       version: 6.0.3
@@ -250,18 +247,18 @@ importers:
       '@job-manager/auth':
         specifier: workspace:*
         version: link:../../packages/modules/auth
+      '@job-manager/common':
+        specifier: workspace:*
+        version: link:../../packages/common
       '@job-manager/contracts':
         specifier: workspace:*
-        version: link:../../packages/shared/contracts
+        version: link:../../packages/contracts
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../packages/database
       '@job-manager/jobs':
         specifier: workspace:*
         version: link:../../packages/modules/jobs
-      '@job-manager/kernel':
-        specifier: workspace:*
-        version: link:../../packages/shared/kernel
       '@job-manager/platform':
         specifier: workspace:*
         version: link:../../packages/platform
@@ -342,11 +339,60 @@ importers:
         specifier: 'catalog:'
         version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
 
+  packages/common:
+    devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.95.0
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
+
+  packages/contracts:
+    dependencies:
+      '@job-manager/lib':
+        specifier: workspace:*
+        version: link:../lib
+      lodash-es:
+        specifier: 'catalog:'
+        version: 4.18.1
+    devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/lodash-es':
+        specifier: 'catalog:'
+        version: 4.17.12
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.95.0
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
+
   packages/database:
     dependencies:
-      '@job-manager/kernel':
+      '@job-manager/contracts':
         specifier: workspace:*
-        version: link:../shared/kernel
+        version: link:../contracts
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -376,23 +422,45 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  packages/lib:
+    dependencies:
+      uuid:
+        specifier: ^14.0.3
+        version: 14.0.3
+    devDependencies:
+      '@job-manager/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
+      '@job-manager/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.95.0
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
+
   packages/modules/auth:
     dependencies:
       '@job-manager/contracts':
         specifier: workspace:*
-        version: link:../../shared/contracts
+        version: link:../../contracts
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
-      '@job-manager/kernel':
+      '@job-manager/lib':
         specifier: workspace:*
-        version: link:../../shared/kernel
+        version: link:../../lib
       '@job-manager/users':
         specifier: workspace:*
         version: link:../users
-      '@job-manager/utils':
-        specifier: workspace:*
-        version: link:../../shared/utils
     devDependencies:
       '@job-manager/oxlint-config':
         specifier: workspace:*
@@ -439,18 +507,18 @@ importers:
 
   packages/modules/jobs:
     dependencies:
+      '@job-manager/common':
+        specifier: workspace:*
+        version: link:../../common
       '@job-manager/contracts':
         specifier: workspace:*
-        version: link:../../shared/contracts
+        version: link:../../contracts
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
-      '@job-manager/kernel':
+      '@job-manager/lib':
         specifier: workspace:*
-        version: link:../../shared/kernel
-      '@job-manager/utils':
-        specifier: workspace:*
-        version: link:../../shared/utils
+        version: link:../../lib
       fast-xml-parser:
         specifier: ^5.12.1
         version: 5.12.1
@@ -506,9 +574,6 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
-      type-fest:
-        specifier: 'catalog:'
-        version: 6.0.3
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -521,18 +586,21 @@ importers:
 
   packages/modules/users:
     dependencies:
+      '@job-manager/common':
+        specifier: workspace:*
+        version: link:../../common
+      '@job-manager/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
-      '@job-manager/kernel':
+      '@job-manager/lib':
         specifier: workspace:*
-        version: link:../../shared/kernel
+        version: link:../../lib
       '@job-manager/platform':
         specifier: workspace:*
         version: link:../../platform
-      '@job-manager/utils':
-        specifier: workspace:*
-        version: link:../../shared/utils
     devDependencies:
       '@job-manager/oxlint-config':
         specifier: workspace:*
@@ -594,6 +662,10 @@ importers:
         version: 6.0.3
 
   packages/platform:
+    dependencies:
+      '@job-manager/common':
+        specifier: workspace:*
+        version: link:../common
     devDependencies:
       '@job-manager/oxlint-config':
         specifier: workspace:*
@@ -622,87 +694,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
-
-  packages/shared/contracts:
-    dependencies:
-      '@job-manager/kernel':
-        specifier: workspace:*
-        version: link:../kernel
-    devDependencies:
-      '@job-manager/oxlint-config':
-        specifier: workspace:*
-        version: link:../../oxlint-config
-      '@job-manager/typescript-config':
-        specifier: workspace:*
-        version: link:../../typescript-config
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.95.0
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.5
-
-  packages/shared/kernel:
-    dependencies:
-      '@job-manager/utils':
-        specifier: workspace:*
-        version: link:../utils
-      lodash-es:
-        specifier: 'catalog:'
-        version: 4.18.1
-    devDependencies:
-      '@job-manager/oxlint-config':
-        specifier: workspace:*
-        version: link:../../oxlint-config
-      '@job-manager/typescript-config':
-        specifier: workspace:*
-        version: link:../../typescript-config
-      '@types/lodash-es':
-        specifier: 'catalog:'
-        version: 4.17.12
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.95.0
-      type-fest:
-        specifier: 'catalog:'
-        version: 6.0.3
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.5
-
-  packages/shared/utils:
-    dependencies:
-      uuid:
-        specifier: ^14.0.3
-        version: 14.0.3
-    devDependencies:
-      '@job-manager/oxlint-config':
-        specifier: workspace:*
-        version: link:../../oxlint-config
-      '@job-manager/typescript-config':
-        specifier: workspace:*
-        version: link:../../typescript-config
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.95.0
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.11(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(jiti@2.7.0))
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.5
 
   packages/typescript-config: {}
 
@@ -3289,10 +3280,6 @@ packages:
   swagger-ui-dist@5.33.0:
     resolution: {integrity: sha512-wpdK+m6BU5yj6pmUdMskZVTSWYG4DLglAx3sIhylloY37i8O37IrH+YEpqdXNfpaTGxILRBFzUqLF2jKqbfI7A==}
 
-  tagged-tag@1.0.0:
-    resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
-    engines: {node: '>=20'}
-
   tinybench@2.9.0:
     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
 
@@ -3334,10 +3321,6 @@ packages:
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
     engines: {node: '>= 0.8.0'}
-
-  type-fest@6.0.3:
-    resolution: {integrity: sha512-MOJXegkac3h+sWdVb6VY/ACclsa71z3BprNpedGV8ljIzYCo+LRWgyIkWhidKNoiNJOb6kUds1pNCyzQ2p6hJQ==}
-    engines: {node: '>=22'}
 
   type-is@1.6.18:
     resolution: {integrity: sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g==}
@@ -5571,8 +5554,6 @@ snapshots:
     dependencies:
       '@scarf/scarf': 1.4.0
 
-  tagged-tag@1.0.0: {}
-
   tinybench@2.9.0: {}
 
   tinyexec@1.3.1: {}
@@ -5614,10 +5595,6 @@ snapshots:
   type-check@0.4.0:
     dependencies:
       prelude-ls: 1.2.1
-
-  type-fest@6.0.3:
-    dependencies:
-      tagged-tag: 1.0.0
 
   type-is@1.6.18:
     dependencies:

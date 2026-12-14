@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq } from "drizzle-orm";
-import { type Email, OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/kernel";
+import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
+import type { Email } from "@job-manager/contracts";
 import {
   type Database,
   type SelectUser,

@@ -1,4 +1,4 @@
-import { ValidationError } from "@job-manager/kernel";
+import { ValidationError } from "@job-manager/common";
 
 export class InvalidJobPostError extends ValidationError {
   readonly code = "INVALID_JOB_POST";

@@ -1,5 +1,5 @@
-import type { Result } from "@job-manager/utils";
-import type { SourceKey, SourceSettingsOf } from "@job-manager/kernel";
+import type { Result } from "@job-manager/lib";
+import type { SourceKey, SourceSettingsOf } from "@job-manager/contracts/jobs";
 import type { JobPost } from "../../domain/job/job-post.js";
 import type { SourceFailedError } from "../errors/source-failed.error.js";
 

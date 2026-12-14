@@ -2,10 +2,10 @@ import type { HttpClient } from "@nestjs/http-client";
 import { XMLParser } from "fast-xml-parser";
 import { SyntaxValidator } from "fast-xml-validator";
 import { z } from "zod";
-import { err, ok, type Result } from "@job-manager/utils";
+import { err, ok, type Result } from "@job-manager/lib";
 import { SourceFailedError } from "../../../application/errors/source-failed.error.js";
 
-const RssDocumentSchema = z.object({
+const RssDocument = z.object({
   rss: z.object({
     channel: z.preprocess(
       (channel) => (channel === "" ? {} : channel),
@@ -36,7 +36,7 @@ export class RssConnector {
 
     try {
       this.#validator.validate(xml.value);
-      const document = RssDocumentSchema.parse(this.#parser.parse(xml.value));
+      const document = RssDocument.parse(this.#parser.parse(xml.value));
       return ok(document.rss.channel.item);
     } catch (error) {
       return err(new SourceFailedError({ cause: error }));

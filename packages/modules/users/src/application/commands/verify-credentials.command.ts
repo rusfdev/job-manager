@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { err, ok, type Result } from "@job-manager/utils";
-import type { Command, Email, UserId } from "@job-manager/kernel";
+import { err, ok, type Result } from "@job-manager/lib";
+import type { Command } from "@job-manager/common";
+import type { Email } from "@job-manager/contracts";
+import type { UserId } from "@job-manager/contracts/users";
 import { UserRepository } from "../../domain/user/user.repository.js";
 import { InvalidCredentialsError } from "../errors/invalid-credentials.error.js";
 import { PasswordHasher } from "../ports/password-hasher.port.js";

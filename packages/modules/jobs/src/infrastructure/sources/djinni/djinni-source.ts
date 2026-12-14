@@ -1,12 +1,11 @@
 import { z } from "zod";
-import { ok } from "@job-manager/utils";
+import { ok } from "@job-manager/lib";
 import {
   type DjinniSourceSettings,
-  JobDescriptionSchema,
-  JobPositionSchema,
-  JobUrlSchema,
-  SourceKey,
-} from "@job-manager/kernel";
+  JobDescription,
+  JobPosition,
+  JobUrl,
+} from "@job-manager/contracts/jobs";
 import type {
   CollectSourceResult,
   RejectedPost,
@@ -15,14 +14,14 @@ import type {
 import { JobPost } from "../../../domain/job/job-post.js";
 import type { RssConnector } from "../rss/rss-connector.js";
 
-const DjinniPostSchema = z.object({
-  title: JobPositionSchema,
-  link: JobUrlSchema,
-  description: JobDescriptionSchema,
+const DjinniPost = z.object({
+  title: JobPosition,
+  link: JobUrl,
+  description: JobDescription,
 });
 
-export class DjinniSource implements Source<typeof SourceKey.DJINNI> {
-  readonly key = SourceKey.DJINNI;
+export class DjinniSource implements Source<"djinni"> {
+  readonly key = "djinni";
   readonly name = "Djinni";
   readonly #rss: RssConnector;
 
@@ -52,7 +51,7 @@ export class DjinniSource implements Source<typeof SourceKey.DJINNI> {
     const rejected: RejectedPost[] = [];
 
     for (const raw of raws.value) {
-      const parsed = DjinniPostSchema.safeParse(raw);
+      const parsed = DjinniPost.safeParse(raw);
 
       if (!parsed.success) {
         rejected.push({ raw, reason: parsed.error });

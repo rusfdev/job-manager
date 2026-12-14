@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { err, ok, type Result } from "@job-manager/utils";
-import type { Command, Actor, JobId, JobTransition } from "@job-manager/kernel";
+import { err, ok, type Result } from "@job-manager/lib";
+import type { Command } from "@job-manager/common";
+import type { Actor } from "@job-manager/contracts";
+import type { JobId, JobTransition } from "@job-manager/contracts/jobs";
 import type { InvalidJobTransitionError } from "../../domain/job/errors/invalid-job-transition.error.js";
 import { JobRepository } from "../../domain/job/job.repository.js";
 import { JobNotFoundError } from "../errors/job-not-found.error.js";

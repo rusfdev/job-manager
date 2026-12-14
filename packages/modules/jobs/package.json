@@ -17,10 +17,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@job-manager/common": "workspace:*",
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
-    "@job-manager/kernel": "workspace:*",
-    "@job-manager/utils": "workspace:*",
+    "@job-manager/lib": "workspace:*",
     "fast-xml-parser": "^5.12.1",
     "fast-xml-validator": "^1.4.4",
     "lodash-es": "catalog:",
@@ -41,7 +41,6 @@
     "oxlint": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
-    "type-fest": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"

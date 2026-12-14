@@ -1,4 +1,4 @@
-import { JobStatus, JobTransition } from "@job-manager/kernel";
+import type { JobStatus, JobTransition } from "@job-manager/contracts/jobs";
 
 export type JobTransitionRule = {
   readonly from: readonly JobStatus[];
@@ -6,40 +6,40 @@ export type JobTransitionRule = {
 };
 
 export const JOB_TRANSITION_RULES = {
-  [JobTransition.APPLY]: {
-    from: [JobStatus.NEW, JobStatus.HIDDEN],
-    to: JobStatus.APPLIED,
+  apply: {
+    from: ["new", "hidden"],
+    to: "applied",
   },
-  [JobTransition.HIDE]: {
-    from: [JobStatus.NEW],
-    to: JobStatus.HIDDEN,
+  hide: {
+    from: ["new"],
+    to: "hidden",
   },
-  [JobTransition.PASS_SCREENING]: {
-    from: [JobStatus.APPLIED],
-    to: JobStatus.SCREENING_PASSED,
+  pass_screening: {
+    from: ["applied"],
+    to: "screening_passed",
   },
-  [JobTransition.PASS_INTERVIEW]: {
-    from: [JobStatus.APPLIED, JobStatus.SCREENING_PASSED],
-    to: JobStatus.INTERVIEW_PASSED,
+  pass_interview: {
+    from: ["applied", "screening_passed"],
+    to: "interview_passed",
   },
-  [JobTransition.MARK_REJECTED]: {
-    from: [JobStatus.APPLIED, JobStatus.SCREENING_PASSED, JobStatus.INTERVIEW_PASSED],
-    to: JobStatus.REJECTED,
+  mark_rejected: {
+    from: ["applied", "screening_passed", "interview_passed"],
+    to: "rejected",
   },
-  [JobTransition.RECEIVE_OFFER]: {
-    from: [JobStatus.INTERVIEW_PASSED],
-    to: JobStatus.OFFER,
+  receive_offer: {
+    from: ["interview_passed"],
+    to: "offer",
   },
-  [JobTransition.ACCEPT_OFFER]: {
-    from: [JobStatus.OFFER],
-    to: JobStatus.ACCEPTED,
+  accept_offer: {
+    from: ["offer"],
+    to: "accepted",
   },
-  [JobTransition.DECLINE_OFFER]: {
-    from: [JobStatus.OFFER],
-    to: JobStatus.OFFER_DECLINED,
+  decline_offer: {
+    from: ["offer"],
+    to: "offer_declined",
   },
-  [JobTransition.REVOKE_OFFER]: {
-    from: [JobStatus.OFFER],
-    to: JobStatus.OFFER_REVOKED,
+  revoke_offer: {
+    from: ["offer"],
+    to: "offer_revoked",
   },
 } as const satisfies Record<JobTransition, JobTransitionRule>;

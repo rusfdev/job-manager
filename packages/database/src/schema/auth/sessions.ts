@@ -1,5 +1,5 @@
 import { index, snakeCase, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import type { UserId } from "@job-manager/kernel";
+import type { UserId } from "@job-manager/contracts/users";
 import { users } from "../user/users.js";
 
 export const sessions = snakeCase.table(

@@ -30,8 +30,12 @@ Documentation and code are written in English.
 - apps/api — NestJS API; apps/api/bruno — Bruno collection
 - [packages/database](packages/database/README.md) — database
   schema and migrations
-- [packages/shared](packages/shared/README.md) — isomorphic packages shared by
-  the frontend and the backend
+- [packages/lib](packages/lib/README.md) — technical helpers without domain
+  knowledge
+- [packages/common](packages/common/README.md) — errors, DDD building blocks
+  and ports shared by all modules
+- [packages/contracts](packages/contracts/README.md) — schemas and types of
+  domain concepts and DTOs, one entry point per domain
 - [packages/platform](packages/platform/README.md) — shared NestJS
   infrastructure for apps
 - [packages/modules](packages/modules/README.md) — modules, one per bounded

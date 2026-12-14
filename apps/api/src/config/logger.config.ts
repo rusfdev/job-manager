@@ -3,7 +3,7 @@ import { registerAs } from "@nestjs/config";
 import { z } from "zod";
 import type { LoggerModuleOptions } from "@job-manager/platform";
 
-const loggerEnvSchema = z.object({
+const LoggerEnv = z.object({
   LOG_LEVELS: z
     .string()
     .transform((value) => value.split(",").map((level) => level.trim()))
@@ -12,7 +12,7 @@ const loggerEnvSchema = z.object({
 });
 
 export const loggerConfig = registerAs<LoggerModuleOptions>("logger", () => {
-  const env = loggerEnvSchema.parse(process.env);
+  const env = LoggerEnv.parse(process.env);
 
   return {
     prefix: "API",

@@ -8,13 +8,8 @@ import {
 } from "@nestjs/common";
 import { Public, SignInService } from "@nestjs/authentication";
 import { minutes, Throttle } from "@nestjs/throttler";
-import { unwrap } from "@job-manager/utils";
-import {
-  SignInDtoSchema,
-  type SignInDto,
-  SignUpDtoSchema,
-  type SignUpDto,
-} from "@job-manager/contracts";
+import { unwrap } from "@job-manager/lib";
+import { SignInDto, SignUpDto } from "@job-manager/contracts/auth";
 import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/users";
 
 @Public()
@@ -29,7 +24,7 @@ export class AuthController {
   @Post("sign-up")
   @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   @HttpCode(HttpStatus.NO_CONTENT)
-  async signUp(@Body({ schema: SignUpDtoSchema }) dto: SignUpDto): Promise<void> {
+  async signUp(@Body({ schema: SignUpDto }) dto: SignUpDto): Promise<void> {
     const userId = await this.createUser.execute(dto);
     await this.signInService.signIn(unwrap(userId), { method: "password" });
   }
@@ -37,7 +32,7 @@ export class AuthController {
   @Post("sign-in")
   @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   @HttpCode(HttpStatus.NO_CONTENT)
-  async signIn(@Body({ schema: SignInDtoSchema }) dto: SignInDto): Promise<void> {
+  async signIn(@Body({ schema: SignInDto }) dto: SignInDto): Promise<void> {
     const userId = await this.verifyCredentials.execute(dto);
     await this.signInService.signIn(unwrap(userId), { method: "password" });
   }

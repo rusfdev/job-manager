@@ -1,13 +1,8 @@
 import { isEqual } from "lodash-es";
 import sanitizeHtml from "sanitize-html";
-import { err, ok, type Result } from "@job-manager/utils";
-import {
-  type JobDescription,
-  JobDescriptionSchema,
-  type JobPosition,
-  type JobUrl,
-  ValueObject,
-} from "@job-manager/kernel";
+import { err, ok, type Result } from "@job-manager/lib";
+import { ValueObject } from "@job-manager/common";
+import { JobDescription, type JobPosition, type JobUrl } from "@job-manager/contracts/jobs";
 import { InvalidJobPostError } from "./errors/invalid-job-post.error.js";
 
 export type JobPostProps = {
@@ -31,7 +26,7 @@ export class JobPost extends ValueObject {
       const post = new JobPost({
         url: props.url,
         position: props.position,
-        description: JobDescriptionSchema.parse(description),
+        description: JobDescription.parse(description),
       });
       return ok(post);
     } catch {

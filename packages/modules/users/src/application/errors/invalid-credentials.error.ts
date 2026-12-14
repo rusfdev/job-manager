@@ -1,4 +1,4 @@
-import { UnauthenticatedError } from "@job-manager/kernel";
+import { UnauthenticatedError } from "@job-manager/common";
 
 export class InvalidCredentialsError extends UnauthenticatedError {
   readonly code = "INVALID_CREDENTIALS";

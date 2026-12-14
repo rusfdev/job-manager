@@ -1,14 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { err, ok, type Result } from "@job-manager/utils";
-import {
-  type Command,
-  type Actor,
-  type JobDescription,
-  type JobId,
-  type JobPosition,
-  type JobUrl,
-  UniqueConstraintError,
-} from "@job-manager/kernel";
+import { err, ok, type Result } from "@job-manager/lib";
+import { type Command, UniqueConstraintError } from "@job-manager/common";
+import type { Actor } from "@job-manager/contracts";
+import type { JobDescription, JobId, JobPosition, JobUrl } from "@job-manager/contracts/jobs";
 import type { InvalidJobPostError } from "../../domain/job/errors/invalid-job-post.error.js";
 import { JobPost } from "../../domain/job/job-post.js";
 import { Job } from "../../domain/job/job.aggregate.js";
