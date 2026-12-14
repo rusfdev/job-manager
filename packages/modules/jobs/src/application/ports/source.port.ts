@@ -1,13 +1,20 @@
 import type { Result } from "@job-manager/utils";
-import type { SourceKey, SourceSettingsOfType, SourceType } from "@job-manager/kernel";
+import type { SourceKey, SourceSettingsOf } from "@job-manager/kernel";
 import type { JobPost } from "../../domain/job/job-post.js";
 import type { SourceFailedError } from "../errors/source-failed.error.js";
 
-export type CollectSourceResult = Result<JobPost[], SourceFailedError>;
+export type RejectedPost = {
+  raw: unknown;
+  reason: unknown;
+};
 
-export interface Source<T extends SourceType = SourceType> {
-  readonly key: SourceKey;
-  readonly type: T;
+export type CollectSourceResult = Result<
+  { posts: JobPost[]; rejected: RejectedPost[] },
+  SourceFailedError
+>;
+
+export interface Source<K extends SourceKey = SourceKey> {
+  readonly key: K;
   readonly name: string;
-  collect(settings: SourceSettingsOfType<T>): Promise<CollectSourceResult>;
+  collect(settings: SourceSettingsOf<K>): Promise<CollectSourceResult>;
 }

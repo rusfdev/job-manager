@@ -1,10 +1,11 @@
+import type { ValueOf } from "type-fest";
 import { z } from "zod";
 
-export const SourceKeySchema = z
-  .string()
-  .min(1)
-  .max(50)
-  .brand("SourceKey")
-  .meta({ id: "SourceKey" });
+export const SourceKey = {
+  DJINNI: "djinni",
+  TELEGRAM: "telegram",
+} as const;
 
-export type SourceKey = z.infer<typeof SourceKeySchema>;
+export type SourceKey = ValueOf<typeof SourceKey>;
+
+export const SourceKeySchema = z.enum(SourceKey).meta({ id: "SourceKey" });

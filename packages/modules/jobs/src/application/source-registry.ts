@@ -13,8 +13,8 @@ export class SourceRegistry {
     this.#sources.set(source.key, source);
   }
 
-  get(key: SourceKey): Source | undefined {
-    return this.#sources.get(key);
+  get<K extends SourceKey>(key: K): Source<K> | undefined {
+    return this.#sources.get(key) as Source<K> | undefined;
   }
 
   list(): Source[] {

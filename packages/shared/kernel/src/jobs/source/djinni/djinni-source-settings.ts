@@ -2,7 +2,7 @@ import { uniq } from "lodash-es";
 import { z } from "zod";
 import { KeywordSchema } from "../keyword.js";
 
-export const RssSourceSettingsSchema = z
+export const DjinniSourceSettingsSchema = z
   .strictObject({
     keywords: z.array(KeywordSchema).min(1).max(20),
     excludeKeywords: z.array(KeywordSchema).max(20).optional(),
@@ -14,9 +14,9 @@ export const RssSourceSettingsSchema = z
     });
   })
   .meta({
-    id: "RssSourceSettings",
+    id: "DjinniSourceSettings",
   });
 
-export type RssSourceSettings = z.infer<typeof RssSourceSettingsSchema>;
+export type DjinniSourceSettings = z.infer<typeof DjinniSourceSettingsSchema>;
 
-export type RssSourceSettingsInput = z.input<typeof RssSourceSettingsSchema>;
+export type DjinniSourceSettingsInput = z.input<typeof DjinniSourceSettingsSchema>;

@@ -1,7 +1,8 @@
 import { Module, type OnModuleInit } from "@nestjs/common";
 import { HttpClient, HttpClientModule } from "@nestjs/http-client";
 import { SourceRegistry } from "../../application/source-registry.js";
-import { DjinniSource } from "./rss/djinni/djinni-source.js";
+import { DjinniSource } from "./djinni/djinni-source.js";
+import { RssConnector } from "./rss/rss-connector.js";
 
 @Module({
   imports: [HttpClientModule.register()],
@@ -15,6 +16,8 @@ export class SourcesModule implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.registry.register(new DjinniSource(this.http));
+    const rss = new RssConnector(this.http);
+
+    this.registry.register(new DjinniSource(rss));
   }
 }
