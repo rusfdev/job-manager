@@ -18,9 +18,8 @@
   "dependencies": {
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
-    "@job-manager/kernel": "workspace:*",
-    "@job-manager/users": "workspace:*",
-    "@job-manager/utils": "workspace:*"
+    "@job-manager/lib": "workspace:*",
+    "@job-manager/users": "workspace:*"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",

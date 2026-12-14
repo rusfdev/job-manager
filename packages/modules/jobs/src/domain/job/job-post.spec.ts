@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/utils";
+import { unwrap } from "@job-manager/lib";
 import {
   JOB_DESCRIPTION_MAX_LENGTH,
-  JobDescriptionSchema,
-  JobPositionSchema,
-  JobUrlSchema,
-} from "@job-manager/kernel";
+  JobDescription,
+  JobPosition,
+  JobUrl,
+} from "@job-manager/contracts/jobs";
 import { InvalidJobPostError } from "./errors/invalid-job-post.error.js";
 import { JobPost, type JobPostProps } from "./job-post.js";
 
@@ -16,9 +16,9 @@ function props({
   description = "<p>Remote team</p>",
 }: JobPostFields): JobPostProps {
   return {
-    url: JobUrlSchema.parse("https://example.com/jobs/1"),
-    position: JobPositionSchema.parse(position),
-    description: JobDescriptionSchema.parse(description),
+    url: JobUrl.parse("https://example.com/jobs/1"),
+    position: JobPosition.parse(position),
+    description: JobDescription.parse(description),
   };
 }
 

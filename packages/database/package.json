@@ -19,7 +19,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@job-manager/kernel": "workspace:*",
+    "@job-manager/contracts": "workspace:*",
     "pg": "^8.23.1"
   },
   "devDependencies": {

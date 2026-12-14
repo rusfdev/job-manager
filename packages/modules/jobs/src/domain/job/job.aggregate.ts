@@ -1,12 +1,7 @@
-import { generateId, type Result, ok, err } from "@job-manager/utils";
-import {
-  type UserId,
-  JobStatus,
-  type JobId,
-  type JobTransition,
-  AggregateRoot,
-  type AggregateRootProps,
-} from "@job-manager/kernel";
+import { generateId, type Result, ok, err } from "@job-manager/lib";
+import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
+import type { JobId, JobStatus, JobTransition } from "@job-manager/contracts/jobs";
+import type { UserId } from "@job-manager/contracts/users";
 import { InvalidJobTransitionError } from "./errors/invalid-job-transition.error.js";
 import type { JobPost } from "./job-post.js";
 import { JOB_TRANSITION_RULES, type JobTransitionRule } from "./job-transition-rules.js";
@@ -37,7 +32,7 @@ export class Job extends AggregateRoot<JobId> {
     return new Job({
       ...props,
       id: generateId(),
-      status: JobStatus.NEW,
+      status: "new",
       version: 0,
     });
   }

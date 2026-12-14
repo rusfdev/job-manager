@@ -1,12 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { ok, err, type Result } from "@job-manager/utils";
-import {
-  type Command,
-  type Email,
-  type Password,
-  type UserId,
-  UniqueConstraintError,
-} from "@job-manager/kernel";
+import { ok, err, type Result } from "@job-manager/lib";
+import { type Command, UniqueConstraintError } from "@job-manager/common";
+import type { Email } from "@job-manager/contracts";
+import type { Password, UserId } from "@job-manager/contracts/users";
 import { User } from "../../domain/user/user.aggregate.js";
 import { UserRepository } from "../../domain/user/user.repository.js";
 import { EmailAlreadyExistsError } from "../errors/email-already-exists.error.js";

@@ -1,4 +1,4 @@
-import { InternalError } from "@job-manager/kernel";
+import { InternalError } from "@job-manager/common";
 
 export class SourceFailedError extends InternalError {
   readonly code = "SOURCE_FAILED";

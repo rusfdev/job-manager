@@ -19,16 +19,16 @@ export default defineConfig({
         elementNamePattern: ["@nestjs/*", "@nestjs/*/**"],
       },
       {
-        groupName: "job-manager-utils",
-        elementNamePattern: ["@job-manager/utils"],
+        groupName: "job-manager-lib",
+        elementNamePattern: ["@job-manager/lib"],
       },
       {
-        groupName: "job-manager-kernel",
-        elementNamePattern: ["@job-manager/kernel"],
+        groupName: "job-manager-common",
+        elementNamePattern: ["@job-manager/common"],
       },
       {
         groupName: "job-manager-contracts",
-        elementNamePattern: ["@job-manager/contracts"],
+        elementNamePattern: ["@job-manager/contracts", "@job-manager/contracts/**"],
       },
       {
         groupName: "job-manager-database",
@@ -57,8 +57,8 @@ export default defineConfig({
       "nestjs-core",
       "nestjs",
       "external",
-      "job-manager-utils",
-      "job-manager-kernel",
+      "job-manager-lib",
+      "job-manager-common",
       "job-manager-contracts",
       "job-manager-database",
       "job-manager-platform",

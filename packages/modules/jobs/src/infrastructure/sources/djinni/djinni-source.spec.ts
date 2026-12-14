@@ -1,7 +1,7 @@
 import { HttpClient } from "@nestjs/http-client";
 import { describe, expect, it } from "vitest";
-import { err, unwrap } from "@job-manager/utils";
-import { DjinniSourceSettingsSchema } from "@job-manager/kernel";
+import { err, unwrap } from "@job-manager/lib";
+import { DjinniSourceSettings } from "@job-manager/contracts/jobs";
 import { SourceFailedError } from "../../../application/errors/source-failed.error.js";
 import type { JobPost } from "../../../domain/job/job-post.js";
 import { RssConnector } from "../rss/rss-connector.js";
@@ -9,11 +9,11 @@ import { DjinniSource } from "./djinni-source.js";
 
 type RssItem = Record<string, string>;
 
-const SETTINGS = DjinniSourceSettingsSchema.parse({
+const SETTINGS = DjinniSourceSettings.parse({
   keywords: ["rust", "go"],
 });
 
-const SETTINGS_WITH_EXCLUDE = DjinniSourceSettingsSchema.parse({
+const SETTINGS_WITH_EXCLUDE = DjinniSourceSettings.parse({
   keywords: ["rust"],
   excludeKeywords: ["php", "crypto"],
 });

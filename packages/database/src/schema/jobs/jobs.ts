@@ -1,12 +1,12 @@
 import { index, integer, snakeCase, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import type {
-  UserId,
   JobDescription,
   JobId,
   JobPosition,
   JobStatus,
   JobUrl,
-} from "@job-manager/kernel";
+} from "@job-manager/contracts/jobs";
+import type { UserId } from "@job-manager/contracts/users";
 import { users } from "../user/users.js";
 
 export const jobs = snakeCase.table(

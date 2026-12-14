@@ -18,9 +18,10 @@ interface Layer {
 const BASE_PACKAGES: Layer["packages"] = [
   "node:*",
   "lodash-es",
-  "type-fest",
-  "@job-manager/utils",
-  "@job-manager/kernel",
+  "@job-manager/lib",
+  "@job-manager/common",
+  "@job-manager/contracts",
+  "@job-manager/contracts/**",
 ];
 
 const DATABASE_PACKAGES: Layer["packages"] = [
@@ -49,13 +50,7 @@ const ELEMENTS: Record<ElementName, Layer> = {
     pattern: "src/application/queries",
     files: [],
     elements: ["domain"],
-    packages: [
-      ...BASE_PACKAGES,
-      ...DATABASE_PACKAGES,
-      "@nestjs/common",
-      "@job-manager/contracts",
-      "@job-manager/platform",
-    ],
+    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
   },
   application: {
     pattern: "src/application",

@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { desc, eq } from "drizzle-orm";
-import type { QueryHandler, UserId } from "@job-manager/kernel";
-import type { JobDto } from "@job-manager/contracts";
+import type { QueryHandler } from "@job-manager/common";
+import type { JobDto } from "@job-manager/contracts/jobs";
+import type { UserId } from "@job-manager/contracts/users";
 import { type Database, jobs } from "@job-manager/database";
 
 export type GetJobListQueryParams = {

@@ -1,6 +1,6 @@
 import { HttpClient } from "@nestjs/http-client";
 import { describe, expect, it } from "vitest";
-import { ok } from "@job-manager/utils";
+import { ok } from "@job-manager/lib";
 import { RssConnector } from "./rss-connector.js";
 
 type RssItem = Record<string, string | string[]>;
