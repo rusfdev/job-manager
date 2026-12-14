@@ -1,4 +1,3 @@
-import { Injectable } from "@nestjs/common";
 import { err, ok, type Result } from "@job-manager/lib";
 import { type Command, UniqueConstraintError } from "@job-manager/common";
 import type { Actor } from "@job-manager/contracts";
@@ -6,7 +5,7 @@ import type { JobDescription, JobId, JobPosition, JobUrl } from "@job-manager/co
 import type { InvalidJobPostError } from "../../domain/job/errors/invalid-job-post.error.js";
 import { JobPost } from "../../domain/job/job-post.js";
 import { Job } from "../../domain/job/job.aggregate.js";
-import { JobRepository } from "../../domain/job/job.repository.js";
+import type { JobRepository } from "../../domain/job/job.repository.js";
 import { JobAlreadyExistsError } from "../errors/job-already-exists.error.js";
 
 export type CreateJobCommandParams = {
@@ -18,7 +17,6 @@ export type CreateJobCommandParams = {
 
 export type CreateJobCommandResult = Result<JobId, InvalidJobPostError | JobAlreadyExistsError>;
 
-@Injectable()
 export class CreateJobCommand implements Command<CreateJobCommandParams, CreateJobCommandResult> {
   constructor(private readonly jobRepository: JobRepository) {}
 

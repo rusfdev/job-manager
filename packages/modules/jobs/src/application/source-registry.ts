@@ -1,8 +1,6 @@
-import { Injectable } from "@nestjs/common";
 import type { SourceKey } from "@job-manager/contracts/jobs";
 import type { Source } from "./ports/source.port.js";
 
-@Injectable()
 export class SourceRegistry {
   readonly #sources = new Map<SourceKey, Source>();
 

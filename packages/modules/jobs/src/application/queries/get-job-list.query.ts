@@ -1,5 +1,3 @@
-import { Injectable } from "@nestjs/common";
-import { InjectDrizzle } from "@nestjs/drizzle";
 import { desc, eq } from "drizzle-orm";
 import type { QueryHandler } from "@job-manager/common";
 import type { JobDto } from "@job-manager/contracts/jobs";
@@ -12,9 +10,8 @@ export type GetJobListQueryParams = {
 
 export type GetJobListQueryResult = JobDto[];
 
-@Injectable()
 export class GetJobListQuery implements QueryHandler<GetJobListQueryParams, GetJobListQueryResult> {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(private readonly db: Database) {}
 
   async execute({ ownerId }: GetJobListQueryParams): Promise<GetJobListQueryResult> {
     const records = await this.db

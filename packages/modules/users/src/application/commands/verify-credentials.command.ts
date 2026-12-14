@@ -1,11 +1,10 @@
-import { Injectable } from "@nestjs/common";
 import { err, ok, type Result } from "@job-manager/lib";
 import type { Command } from "@job-manager/common";
 import type { Email } from "@job-manager/contracts";
 import type { UserId } from "@job-manager/contracts/users";
-import { UserRepository } from "../../domain/user/user.repository.js";
+import type { UserRepository } from "../../domain/user.repository.js";
 import { InvalidCredentialsError } from "../errors/invalid-credentials.error.js";
-import { PasswordHasher } from "../ports/password-hasher.port.js";
+import type { PasswordHasher } from "../ports/password-hasher.port.js";
 
 export type VerifyCredentialsCommandParams = {
   email: Email;
@@ -14,7 +13,6 @@ export type VerifyCredentialsCommandParams = {
 
 export type VerifyCredentialsCommandResult = Result<UserId, InvalidCredentialsError>;
 
-@Injectable()
 export class VerifyCredentialsCommand implements Command<
   VerifyCredentialsCommandParams,
   VerifyCredentialsCommandResult

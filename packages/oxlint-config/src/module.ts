@@ -24,11 +24,7 @@ const BASE_PACKAGES: Layer["packages"] = [
   "@job-manager/contracts/**",
 ];
 
-const DATABASE_PACKAGES: Layer["packages"] = [
-  "drizzle-orm",
-  "@nestjs/drizzle",
-  "@job-manager/database",
-];
+const DATABASE_PACKAGES: Layer["packages"] = ["drizzle-orm", "@job-manager/database"];
 
 const FILES: Record<FileName, Layer> = {
   module: {
@@ -50,13 +46,13 @@ const ELEMENTS: Record<ElementName, Layer> = {
     pattern: "src/application/queries",
     files: [],
     elements: ["domain"],
-    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
+    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES],
   },
   application: {
     pattern: "src/application",
     files: [],
     elements: ["domain"],
-    packages: [...BASE_PACKAGES, "@nestjs/common", "@job-manager/platform"],
+    packages: BASE_PACKAGES,
   },
   infrastructure: {
     pattern: "src/infrastructure",
@@ -121,10 +117,8 @@ export const module = defineConfig({
   },
   overrides: [
     {
-      files: [`${ELEMENTS.domain.pattern}/**/*.ts`],
-      rules: {
-        "typescript/consistent-type-imports": "error",
-      },
+      files: [`${ELEMENTS.domain.pattern}/**/*.ts`, `${ELEMENTS.application.pattern}/**/*.ts`],
+      rules: { "typescript/consistent-type-imports": "error" },
     },
   ],
 });

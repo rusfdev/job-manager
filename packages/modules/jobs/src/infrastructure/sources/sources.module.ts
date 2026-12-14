@@ -6,7 +6,12 @@ import { RssConnector } from "./rss/rss-connector.js";
 
 @Module({
   imports: [HttpClientModule.register()],
-  providers: [SourceRegistry],
+  providers: [
+    {
+      provide: SourceRegistry,
+      useFactory: () => new SourceRegistry(),
+    },
+  ],
   exports: [SourceRegistry],
 })
 export class SourcesModule implements OnModuleInit {

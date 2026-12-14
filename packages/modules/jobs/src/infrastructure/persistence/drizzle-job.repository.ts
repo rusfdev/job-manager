@@ -13,7 +13,7 @@ import {
 } from "@job-manager/database";
 import { JobPost } from "../../domain/job/job-post.js";
 import { Job } from "../../domain/job/job.aggregate.js";
-import { JobRepository } from "../../domain/job/job.repository.js";
+import type { JobRepository } from "../../domain/job/job.repository.js";
 
 @Injectable()
 export class DrizzleJobRepository implements JobRepository {
