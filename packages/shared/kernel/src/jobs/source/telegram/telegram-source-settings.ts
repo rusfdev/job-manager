@@ -2,7 +2,7 @@ import { uniq } from "lodash-es";
 import { z } from "zod";
 import { KeywordSchema } from "../keyword.js";
 
-export const WebsiteSourceSettingsSchema = z
+export const TelegramSourceSettingsSchema = z
   .strictObject({
     keywords: z.array(KeywordSchema).min(1).max(20),
   })
@@ -11,8 +11,8 @@ export const WebsiteSourceSettingsSchema = z
       keywords: Object.freeze(uniq(keywords).toSorted()),
     });
   })
-  .meta({ id: "WebsiteSourceSettings" });
+  .meta({ id: "TelegramSourceSettings" });
 
-export type WebsiteSourceSettings = z.infer<typeof WebsiteSourceSettingsSchema>;
+export type TelegramSourceSettings = z.infer<typeof TelegramSourceSettingsSchema>;
 
-export type WebsiteSourceSettingsInput = z.input<typeof WebsiteSourceSettingsSchema>;
+export type TelegramSourceSettingsInput = z.input<typeof TelegramSourceSettingsSchema>;

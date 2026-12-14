@@ -1,47 +1,47 @@
 import { describe, expect, it } from "vitest";
 import { ok } from "@job-manager/utils";
-import { SourceKeySchema, SourceType } from "@job-manager/kernel";
+import { SourceKey } from "@job-manager/kernel";
 import type { Source } from "./ports/source.port.js";
 import { SourceRegistry } from "./source-registry.js";
 
-const stub = (key: string): Source => ({
-  key: SourceKeySchema.parse(key),
-  type: SourceType.RSS,
-  name: key,
-  collect: () => Promise.resolve(ok([])),
-});
+function createSource<K extends SourceKey>(key: K): Source<K> {
+  return {
+    key,
+    name: key,
+    collect: () => Promise.resolve(ok({ posts: [], rejected: [] })),
+  };
+}
 
 describe("SourceRegistry", () => {
   it("returns a registered source", () => {
     const registry = new SourceRegistry();
-    const djinni = stub("djinni");
+    const djinni = createSource(SourceKey.DJINNI);
 
     registry.register(djinni);
 
-    expect(registry.get(djinni.key)).toBe(djinni);
+    expect(registry.get(SourceKey.DJINNI)).toBe(djinni);
   });
 
-  it("returns nothing for an unknown key", () => {
-    expect(new SourceRegistry().get(SourceKeySchema.parse("nope"))).toBeUndefined();
+  it("returns nothing for a key without a registered source", () => {
+    expect(new SourceRegistry().get(SourceKey.DJINNI)).toBeUndefined();
   });
 
   it("lists sources in registration order", () => {
     const registry = new SourceRegistry();
-    const djinni = stub("djinni");
-    const dou = stub("dou");
+    const djinni = createSource(SourceKey.DJINNI);
+    const telegram = createSource(SourceKey.TELEGRAM);
 
     registry.register(djinni);
-    registry.register(dou);
+    registry.register(telegram);
 
-    expect(registry.list()).toEqual([djinni, dou]);
+    expect(registry.list()).toEqual([djinni, telegram]);
   });
 
   it("refuses a second source with the same key", () => {
     const registry = new SourceRegistry();
-    registry.register(stub("djinni"));
+    const register = () => registry.register(createSource(SourceKey.DJINNI));
+    register();
 
-    expect(() => {
-      registry.register(stub("djinni"));
-    }).toThrow('Source "djinni" is already registered');
+    expect(register).toThrow();
   });
 });

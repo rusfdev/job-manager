@@ -1,0 +1,57 @@
+import type { HttpClient } from "@nestjs/http-client";
+import { XMLParser } from "fast-xml-parser";
+import { SyntaxValidator } from "fast-xml-validator";
+import { z } from "zod";
+import { err, ok, type Result } from "@job-manager/utils";
+import { SourceFailedError } from "../../../application/errors/source-failed.error.js";
+
+const RssDocumentSchema = z.object({
+  rss: z.object({
+    channel: z.preprocess(
+      (channel) => (channel === "" ? {} : channel),
+      z.object({
+        item: z.array(z.unknown()).default([]),
+      }),
+    ),
+  }),
+});
+
+export class RssConnector {
+  readonly #http: HttpClient;
+  readonly #parser: XMLParser;
+  readonly #validator: SyntaxValidator;
+
+  constructor(http: HttpClient) {
+    this.#http = http;
+    this.#parser = new XMLParser({
+      parseTagValue: false,
+      isArray: (_name, path) => path === "rss.channel.item",
+    });
+    this.#validator = new SyntaxValidator();
+  }
+
+  async fetch(url: URL): Promise<Result<unknown[], SourceFailedError>> {
+    const xml = await this.download(url);
+    if (!xml.isOk) return xml;
+
+    try {
+      this.#validator.validate(xml.value);
+      const document = RssDocumentSchema.parse(this.#parser.parse(xml.value));
+      return ok(document.rss.channel.item);
+    } catch (error) {
+      return err(new SourceFailedError({ cause: error }));
+    }
+  }
+
+  private async download(url: URL): Promise<Result<string, SourceFailedError>> {
+    try {
+      const response = await this.#http.get(url.href, {
+        responseType: "text",
+        throwOnHttpError: true,
+      });
+      return ok(response.data);
+    } catch (error) {
+      return err(new SourceFailedError({ cause: error }));
+    }
+  }
+}
