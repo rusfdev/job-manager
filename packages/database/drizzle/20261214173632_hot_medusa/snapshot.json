@@ -2,7 +2,7 @@
   "type": "base",
   "version": "9",
   "dialect": "postgres",
-  "id": "13b492f7-de36-4101-8319-f216541680ea",
+  "id": "6453c4eb-7269-49fd-9e17-3ded9a197c5f",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -41,6 +41,26 @@
         "n|type|public.users",
         "n|rel|public.users_pkey",
         "n|rel|public.users_email_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "feeds"
+      ],
+      "writes": [
+        "s|tbl|public.feeds",
+        "n|tbl|public.feeds",
+        "e|tbl|public.feeds",
+        "n|rel|public.feeds",
+        "n|type|public.feeds",
+        "n|rel|public.feeds_pkey",
+        "n|rel|public.feeds_owner_id_source_key_settings_hash_unique"
       ],
       "reads": [
         "n|sch|public"
@@ -111,6 +131,27 @@
       "statementTarget": [
         "index",
         "public",
+        "feeds",
+        "feeds_owner_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.feeds_owner_id_created_at_idx",
+        "n|idx|public.feeds_owner_id_created_at_idx",
+        "e|idx|public.feeds_owner_id_created_at_idx",
+        "n|rel|public.feeds_owner_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public",
+        "n|col|public.feeds.owner_id",
+        "n|col|public.feeds.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
         "jobs",
         "jobs_owner_id_created_at_idx"
       ],
@@ -155,6 +196,29 @@
       "statementTarget": [
         "table",
         "public",
+        "feeds"
+      ],
+      "writes": [
+        "s|fk|public.feeds.feeds_owner_id_users_id_fkey",
+        "n|fk|public.feeds.feeds_owner_id_users_id_fkey",
+        "e|fk|public.feeds.feeds_owner_id_users_id_fkey",
+        "n|con|public.feeds.feeds_owner_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.feeds.owner_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
         "jobs"
       ],
       "writes": [
@@ -184,6 +248,12 @@
     {
       "schema": "public",
       "name": "users",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "feeds",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -326,6 +396,126 @@
     {
       "schema": "public",
       "table": "users",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "owner_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "source_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "settings",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "settings_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": {
+        "as": "md5(settings::text)",
+        "type": "stored"
+      },
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "version",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
       "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -497,6 +687,34 @@
     },
     {
       "schema": "public",
+      "table": "feeds",
+      "name": "feeds_owner_id_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "owner_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
       "table": "jobs",
       "name": "jobs_owner_id_created_at_idx",
       "nameExplicit": true,
@@ -530,6 +748,23 @@
       "nameExplicit": false,
       "columns": [
         "user_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "feeds_owner_id_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "owner_id"
       ],
       "schemaTo": "public",
       "tableTo": "users",
@@ -579,6 +814,16 @@
     },
     {
       "schema": "public",
+      "table": "feeds",
+      "name": "feeds_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
       "table": "jobs",
       "name": "jobs_pkey",
       "columns": [
@@ -586,6 +831,19 @@
       ],
       "nameExplicit": false,
       "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "feeds",
+      "name": "feeds_owner_id_source_key_settings_hash_unique",
+      "nameExplicit": true,
+      "columns": [
+        "owner_id",
+        "source_key",
+        "settings_hash"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
     },
     {
       "schema": "public",
