@@ -18,5 +18,5 @@ src/
 ├── index.ts      the only entry point; re-exports everything below
 ├── errors/       AppError, ErrorKind and the base error per kind
 ├── logger/       Logger port
-└── *.ts          AggregateRoot, Entity, ValueObject, Command, QueryHandler
+└── *.ts          AggregateRoot, Entity, ValueObject, CommandHandler, QueryHandler
 ```

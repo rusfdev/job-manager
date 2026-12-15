@@ -14,9 +14,9 @@ Documentation and code are written in English.
 - `pnpm test` — run unit tests in all workspaces.
 - `pnpm lint` / `pnpm lint:fix` — lint with oxlint; fix what it can.
 - `pnpm format` / `pnpm format:fix` — check formatting with oxfmt; fix it.
-- `pnpm db:up` — start Postgres in Docker.
-- `pnpm db:down` — stop Postgres; data is kept.
-- `pnpm db:reset` — delete all local data, start Postgres and apply
+- `pnpm db:up` — start Postgres and Redis in Docker.
+- `pnpm db:down` — stop Postgres and Redis; data is kept.
+- `pnpm db:reset` — delete all local data, start Postgres and Redis and apply
   migrations.
 - `pnpm db:migrate` — apply pending migrations; needs `pnpm db:up` first.
 - `pnpm db:studio` — browse the local database in Drizzle Studio.
@@ -28,6 +28,7 @@ Documentation and code are written in English.
 - [docs/product.md](docs/product.md) — product description
 - [docs/adr/](docs/adr/) — architecture decisions
 - apps/api — NestJS API; apps/api/bruno — Bruno collection
+- apps/worker — NestJS worker: feed scheduler tick and collector
 - [packages/database](packages/database/README.md) — database
   schema and migrations
 - [packages/lib](packages/lib/README.md) — technical helpers without domain

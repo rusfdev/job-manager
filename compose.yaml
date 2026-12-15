@@ -1,4 +1,4 @@
-# Local development database. Credentials are for this container only.
+# Local development database and queue. Credentials are for these containers only.
 services:
   postgres:
     image: postgres:18.6
@@ -18,5 +18,20 @@ services:
       # Postgres 18+ keeps data under /var/lib/postgresql/18/docker.
       - postgres-data:/var/lib/postgresql
 
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:16379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
+    volumes:
+      - redis-data:/data
+
 volumes:
   postgres-data:
+  redis-data:

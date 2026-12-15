@@ -9,15 +9,15 @@ import {
   JobId,
   TransitionJobDto,
 } from "@job-manager/contracts/jobs";
-import { CreateJobCommand } from "../../application/commands/create-job.command.js";
-import { TransitionJobCommand } from "../../application/commands/transition-job.command.js";
+import { CreateJobHandler } from "../../application/commands/create-job.js";
+import { TransitionJobHandler } from "../../application/commands/transition-job.js";
 import { GetJobListQuery } from "../../application/queries/get-job-list.query.js";
 
 @Controller("jobs")
 export class JobController {
   constructor(
-    private readonly createJobCommand: CreateJobCommand,
-    private readonly transitionJobCommand: TransitionJobCommand,
+    private readonly createJob: CreateJobHandler,
+    private readonly transitionJob: TransitionJobHandler,
     private readonly getJobListQuery: GetJobListQuery,
   ) {}
 
@@ -31,7 +31,7 @@ export class JobController {
     @CurrentUser() actor: Actor,
     @Body({ schema: CreateJobDto }) body: CreateJobDto,
   ): Promise<JobCreatedDto> {
-    const result = await this.createJobCommand.execute({ actor, ...body });
+    const result = await this.createJob.execute({ actor, ...body });
     return { id: unwrap(result) };
   }
 
@@ -42,7 +42,7 @@ export class JobController {
     @Param("id", { schema: JobId }) id: JobId,
     @Body({ schema: TransitionJobDto }) { transition }: TransitionJobDto,
   ): Promise<void> {
-    const result = await this.transitionJobCommand.execute({
+    const result = await this.transitionJob.execute({
       actor,
       jobId: id,
       transition,

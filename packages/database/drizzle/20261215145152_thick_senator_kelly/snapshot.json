@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "016872cf-29ba-4228-aae4-22de6ab64aa0",
+  "prevIds": [
+    "6453c4eb-7269-49fd-9e17-3ded9a197c5f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "feeds",
+        "interval"
+      ],
+      "writes": [
+        "s|col|public.feeds.interval",
+        "n|col|public.feeds.interval",
+        "e|col|public.feeds.interval"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "feeds",
+        "last_collected_at"
+      ],
+      "writes": [
+        "s|col|public.feeds.last_collected_at",
+        "n|col|public.feeds.last_collected_at",
+        "e|col|public.feeds.last_collected_at"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "feeds",
+        "name": "interval",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "feeds",
+        "name": "last_collected_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
