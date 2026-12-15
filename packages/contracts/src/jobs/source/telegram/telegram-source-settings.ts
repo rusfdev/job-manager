@@ -11,7 +11,9 @@ export const TelegramSourceSettings = z
       keywords: Object.freeze(uniq(keywords).toSorted()),
     });
   })
-  .meta({ id: "TelegramSourceSettings" });
+  .meta({
+    id: "TelegramSourceSettings",
+  });
 
 export type TelegramSourceSettings = z.infer<typeof TelegramSourceSettings>;
 
