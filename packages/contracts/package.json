@@ -16,6 +16,10 @@
       "types": "./src/users/index.ts",
       "default": "./dist/users/index.js"
     },
+    "./feeds": {
+      "types": "./src/feeds/index.ts",
+      "default": "./dist/feeds/index.js"
+    },
     "./jobs": {
       "types": "./src/jobs/index.ts",
       "default": "./dist/jobs/index.js"

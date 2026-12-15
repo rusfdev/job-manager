@@ -1,3 +1,3 @@
-export interface Command<TParams = void, TResult = void> {
-  execute(params: TParams): Promise<TResult>;
+export interface CommandHandler<TCommand, TResult> {
+  execute(command: TCommand): Promise<TResult>;
 }

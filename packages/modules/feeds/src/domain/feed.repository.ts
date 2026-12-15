@@ -1,0 +1,11 @@
+import type { FeedId } from "@job-manager/contracts/feeds";
+import type { Feed } from "./feed.aggregate.js";
+
+export const FEED_REPOSITORY = Symbol("FeedRepository");
+
+export interface FeedRepository {
+  findById(id: FeedId): Promise<Feed | null>;
+  save(feed: Feed): Promise<void>;
+  delete(id: FeedId): Promise<void>;
+  recordCollection(id: FeedId, at: Date): Promise<void>;
+}

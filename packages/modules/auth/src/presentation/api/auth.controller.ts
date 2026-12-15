@@ -10,14 +10,14 @@ import { Public, SignInService } from "@nestjs/authentication";
 import { minutes, Throttle } from "@nestjs/throttler";
 import { unwrap } from "@job-manager/lib";
 import { SignInDto, SignUpDto } from "@job-manager/contracts/auth";
-import { CreateUserCommand, VerifyCredentialsCommand } from "@job-manager/users";
+import { CreateUserHandler, VerifyCredentialsHandler } from "@job-manager/users";
 
 @Public()
 @Controller("auth")
 export class AuthController {
   constructor(
-    private readonly createUser: CreateUserCommand,
-    private readonly verifyCredentials: VerifyCredentialsCommand,
+    private readonly createUser: CreateUserHandler,
+    private readonly verifyCredentials: VerifyCredentialsHandler,
     private readonly signInService: SignInService,
   ) {}
 

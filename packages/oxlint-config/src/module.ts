@@ -18,6 +18,7 @@ interface Layer {
 const BASE_PACKAGES: Layer["packages"] = [
   "node:*",
   "lodash-es",
+  "type-fest",
   "@job-manager/lib",
   "@job-manager/common",
   "@job-manager/contracts",
@@ -82,7 +83,7 @@ export const module = defineConfig({
   ],
   settings: {
     "boundaries/include": ["**/src/**/*.ts"],
-    "boundaries/ignore": ["**/*.spec.ts"],
+    "boundaries/ignore": ["**/*.spec.ts", "**/__tests__/**"],
     "boundaries/elements": Object.entries(ELEMENTS).map(toElementDescriptor),
     "boundaries/files": Object.entries(FILES).map(toFileDescriptor),
     "boundaries/flag-as-external": {

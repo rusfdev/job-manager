@@ -16,7 +16,9 @@ http:
         "settings": {
           "keywords": ["Node", "TypeScript", "Node"],
           "excludeKeywords": ["PHP"]
-        }
+        },
+        "interval": 60,
+        "active": true
       }
 
 settings:
