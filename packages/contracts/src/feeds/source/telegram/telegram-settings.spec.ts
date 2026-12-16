@@ -3,11 +3,13 @@ import type { z } from "zod";
 import { TelegramSettings } from "./telegram-settings.js";
 
 const FROM = {
-  keywords: ["kotlin", "go", "Go", "javascript", "go"],
+  foo: "foo",
+  bar: "bar",
 } satisfies z.input<typeof TelegramSettings>;
 
 const TO = {
-  keywords: ["Go", "go", "javascript", "kotlin"],
+  foo: "foo",
+  bar: "bar",
 } satisfies z.input<typeof TelegramSettings>;
 
 describe("TelegramSettings", () => {

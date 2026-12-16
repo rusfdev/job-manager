@@ -1,7 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq } from "drizzle-orm";
-import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
+import {
+  AggregateVersion,
+  OptimisticConcurrencyError,
+  UniqueConstraintError,
+} from "@job-manager/common";
 import type { Email } from "@job-manager/contracts";
 import {
   type Database,
@@ -46,7 +50,7 @@ export class DrizzleUserRepository implements UserRepository {
       id: user.id,
       email: user.email,
       passwordHash: user.passwordHash,
-      version: 1,
+      version: AggregateVersion.decode(1),
     });
   }
 
@@ -56,7 +60,7 @@ export class DrizzleUserRepository implements UserRepository {
       .set({
         email: user.email,
         passwordHash: user.passwordHash,
-        version: user.version + 1,
+        version: AggregateVersion.decode(user.version + 1),
       })
       .where(and(eq(users.id, user.id), eq(users.version, user.version)))
       .returning();

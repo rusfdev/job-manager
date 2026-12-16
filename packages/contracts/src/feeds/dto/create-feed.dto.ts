@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { FeedInterval } from "../feed/feed-interval.js";
 import { SourceKey } from "../source/source-key.js";
-import { SOURCE_SETTINGS_SCHEMAS } from "../source/source-settings.js";
+import { SOURCE_SETTINGS } from "../source/source-settings.js";
 
 function createFeedVariant<K extends SourceKey>(sourceKey: K) {
   return z.object({
     sourceKey: z.literal(sourceKey),
-    settings: SOURCE_SETTINGS_SCHEMAS[sourceKey].raw as (typeof SOURCE_SETTINGS_SCHEMAS)[K]["raw"],
+    settings: SOURCE_SETTINGS[sourceKey].raw as (typeof SOURCE_SETTINGS)[K]["raw"],
     interval: FeedInterval.optional(),
     active: z.boolean().optional(),
   });

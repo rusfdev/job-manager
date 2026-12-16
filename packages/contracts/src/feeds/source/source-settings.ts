@@ -3,7 +3,7 @@ import { DjinniSettings, RawDjinniSettings } from "./djinni/djinni-settings.js";
 import type { SourceKey } from "./source-key.js";
 import { RawTelegramSettings, TelegramSettings } from "./telegram/telegram-settings.js";
 
-export const SOURCE_SETTINGS_SCHEMAS = {
+export const SOURCE_SETTINGS = {
   djinni: {
     raw: RawDjinniSettings,
     settings: DjinniSettings,
@@ -15,16 +15,14 @@ export const SOURCE_SETTINGS_SCHEMAS = {
 } satisfies Record<SourceKey, { raw: z.ZodType; settings: z.ZodType }>;
 
 export type RawSourceSettingsOf<K extends SourceKey> = {
-  [P in SourceKey]: z.infer<(typeof SOURCE_SETTINGS_SCHEMAS)[P]["raw"]>;
+  [P in SourceKey]: z.infer<(typeof SOURCE_SETTINGS)[P]["raw"]>;
 }[K];
 
 export type SourceSettingsOf<K extends SourceKey> = {
-  [P in SourceKey]: z.infer<(typeof SOURCE_SETTINGS_SCHEMAS)[P]["settings"]>;
+  [P in SourceKey]: z.infer<(typeof SOURCE_SETTINGS)[P]["settings"]>;
 }[K];
 
-export const RawSourceSettings = z.union(
-  Object.values(SOURCE_SETTINGS_SCHEMAS).map(({ raw }) => raw),
-);
+export const RawSourceSettings = z.union(Object.values(SOURCE_SETTINGS).map(({ raw }) => raw));
 
 export type RawSourceSettings = z.infer<typeof RawSourceSettings>;
 

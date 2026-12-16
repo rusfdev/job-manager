@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ok } from "@job-manager/lib";
-import type { SourceKey } from "@job-manager/contracts/feeds";
-import type { Source } from "./ports/source.port.js";
+import { createSource } from "../__tests__/source.fixture.js";
 import { SourceRegistry } from "./source-registry.js";
-
-function createSource<K extends SourceKey>(key: K): Source<K> {
-  return {
-    key,
-    name: key,
-    collect: () => Promise.resolve(ok({ posts: [], rejected: [] })),
-  };
-}
 
 describe("SourceRegistry", () => {
   it("returns a registered source", () => {

@@ -7,32 +7,24 @@ import { EnqueueDueFeedsHandler } from "./enqueue-due-feeds.js";
 
 const NOW = new Date("2026-12-15T12:00:00Z");
 
-class FakeDueFeedIds implements DueFeedIds {
-  constructor(
-    private readonly dueAt: Date,
-    private readonly ids: FeedId[],
-  ) {}
-
-  execute({ now }: { now: Date }): Promise<FeedId[]> {
-    return Promise.resolve(now.getTime() === this.dueAt.getTime() ? this.ids : []);
-  }
-}
-
-function setup(ids: FeedId[]) {
+function setup(dueIds: FeedId[]) {
+  const dueFeedIds: DueFeedIds = {
+    execute: ({ now }) => Promise.resolve(now.getTime() === NOW.getTime() ? dueIds : []),
+  };
   const queue = new InMemoryFeedCollectionQueue();
-  const handler = new EnqueueDueFeedsHandler(new FakeDueFeedIds(NOW, ids), queue);
+  const handler = new EnqueueDueFeedsHandler(dueFeedIds, queue);
   return { queue, handler };
 }
 
 describe("EnqueueDueFeedsHandler", () => {
   it("enqueues the feeds due at the given time and returns their count", async () => {
-    const ids: FeedId[] = [generateId<FeedId>(), generateId<FeedId>()];
-    const { queue, handler } = setup(ids);
+    const dueIds = [generateId<FeedId>(), generateId<FeedId>()];
+    const { queue, handler } = setup(dueIds);
 
     const count = await handler.execute({ now: NOW });
 
     expect(count).toBe(2);
-    expect(queue.enqueued).toEqual(ids);
+    expect(queue.enqueued).toEqual(dueIds);
   });
 
   it("enqueues nothing and returns zero when no feed is due", async () => {

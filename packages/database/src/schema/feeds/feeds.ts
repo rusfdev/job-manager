@@ -10,6 +10,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { AggregateVersion } from "@job-manager/common";
 import type { FeedId, FeedInterval, SourceKey, SourceSettings } from "@job-manager/contracts/feeds";
 import type { UserId } from "@job-manager/contracts/users";
 import { users } from "../user/users.js";
@@ -30,7 +31,7 @@ export const feeds = snakeCase.table(
     interval: integer().$type<FeedInterval>().notNull(),
     active: boolean().notNull(),
     lastCollectedAt: timestamp({ withTimezone: true }),
-    version: integer().notNull(),
+    version: integer().$type<AggregateVersion>().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
       .notNull()

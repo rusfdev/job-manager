@@ -1,16 +1,16 @@
-import { uniq } from "lodash-es";
 import { z } from "zod";
-import { Keyword } from "../keyword.js";
 
 export const RawTelegramSettings = z.strictObject({
-  keywords: z.array(Keyword).min(1).max(20),
+  foo: z.string(),
+  bar: z.string(),
 });
 
 export type RawTelegramSettings = z.infer<typeof RawTelegramSettings>;
 
-export const TelegramSettings = RawTelegramSettings.transform(({ keywords }) => {
+export const TelegramSettings = RawTelegramSettings.transform(({ foo, bar }) => {
   return Object.freeze({
-    keywords: Object.freeze(uniq(keywords).toSorted()),
+    foo,
+    bar,
   });
 });
 

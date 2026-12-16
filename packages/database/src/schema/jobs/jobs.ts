@@ -1,4 +1,5 @@
 import { index, integer, snakeCase, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import type { AggregateVersion } from "@job-manager/common";
 import type {
   JobDescription,
   JobId,
@@ -21,7 +22,7 @@ export const jobs = snakeCase.table(
     position: text().$type<JobPosition>().notNull(),
     description: text().$type<JobDescription>().notNull(),
     status: text().$type<JobStatus>().notNull(),
-    version: integer().notNull(),
+    version: integer().$type<AggregateVersion>().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
       .notNull()

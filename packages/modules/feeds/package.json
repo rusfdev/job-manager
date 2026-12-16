@@ -28,7 +28,8 @@
     "@job-manager/platform": "workspace:*",
     "fast-xml-parser": "^5.12.1",
     "fast-xml-validator": "^1.4.4",
-    "type-fest": "^6.0.3"
+    "lodash-es": "catalog:",
+    "type-fest": "catalog:"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
@@ -39,6 +40,7 @@
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "@nestjs/http-client": "catalog:",
+    "@types/lodash-es": "catalog:",
     "@types/node": "catalog:",
     "bullmq": "catalog:",
     "drizzle-orm": "catalog:",

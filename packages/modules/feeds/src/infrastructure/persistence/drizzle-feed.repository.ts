@@ -1,7 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, sql } from "drizzle-orm";
-import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
+import {
+  AggregateVersion,
+  OptimisticConcurrencyError,
+  UniqueConstraintError,
+} from "@job-manager/common";
 import type { FeedId } from "@job-manager/contracts/feeds";
 import {
   type Database,
@@ -56,8 +60,7 @@ export class DrizzleFeedRepository implements FeedRepository {
       settings: snapshot.settings,
       interval: snapshot.interval,
       active: snapshot.active,
-      lastCollectedAt: snapshot.lastCollectedAt,
-      version: 1,
+      version: AggregateVersion.decode(1),
     });
   }
 
@@ -69,7 +72,7 @@ export class DrizzleFeedRepository implements FeedRepository {
         settings: snapshot.settings,
         interval: snapshot.interval,
         active: snapshot.active,
-        version: snapshot.version + 1,
+        version: AggregateVersion.decode(snapshot.version + 1),
       })
       .where(and(eq(feeds.id, snapshot.id), eq(feeds.version, snapshot.version)))
       .returning({ version: feeds.version });
@@ -87,7 +90,6 @@ export class DrizzleFeedRepository implements FeedRepository {
       settings: row.settings,
       interval: row.interval,
       active: row.active,
-      lastCollectedAt: row.lastCollectedAt,
       version: row.version,
     });
   }
