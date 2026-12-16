@@ -15,9 +15,9 @@ export type DeleteFeedResult = Result<void, FeedNotFoundError>;
 export class DeleteFeedHandler implements CommandHandler<DeleteFeedCommand, DeleteFeedResult> {
   constructor(private readonly feeds: FeedRepository) {}
 
-  async execute({ actor, feedId }: DeleteFeedCommand): Promise<DeleteFeedResult> {
-    const feed = await this.feeds.findById(feedId);
-    if (!feed || !feed.isOwnedBy(actor.id)) return err(new FeedNotFoundError());
+  async execute(cmd: DeleteFeedCommand): Promise<DeleteFeedResult> {
+    const feed = await this.feeds.findById(cmd.feedId);
+    if (!feed || !feed.isOwnedBy(cmd.actor.id)) return err(new FeedNotFoundError());
 
     await this.feeds.delete(feed.id);
 

@@ -1,11 +1,16 @@
 import { isDeepStrictEqual } from "node:util";
-import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
+import {
+  AggregateVersion,
+  OptimisticConcurrencyError,
+  UniqueConstraintError,
+} from "@job-manager/common";
 import type { FeedId } from "@job-manager/contracts/feeds";
 import { Feed, type FeedSnapshot } from "../domain/feed.aggregate.js";
 import type { FeedRepository } from "../domain/feed.repository.js";
 
 export class InMemoryFeedRepository implements FeedRepository {
   readonly #rows = new Map<FeedId, FeedSnapshot>();
+  readonly #lastCollectedAt = new Map<FeedId, Date>();
 
   findById(id: FeedId): Promise<Feed | null> {
     const row = this.#rows.get(id);
@@ -25,21 +30,24 @@ export class InMemoryFeedRepository implements FeedRepository {
 
     this.#rows.set(snapshot.id, {
       ...snapshot,
-      lastCollectedAt: stored ? stored.lastCollectedAt : snapshot.lastCollectedAt,
-      version: snapshot.version + 1,
+      version: AggregateVersion.decode(snapshot.version + 1),
     });
     return Promise.resolve();
   }
 
   delete(id: FeedId): Promise<void> {
     this.#rows.delete(id);
+    this.#lastCollectedAt.delete(id);
     return Promise.resolve();
   }
 
   recordCollection(id: FeedId, at: Date): Promise<void> {
-    const row = this.#rows.get(id);
-    if (row) this.#rows.set(id, { ...row, lastCollectedAt: at });
+    if (this.#rows.has(id)) this.#lastCollectedAt.set(id, at);
     return Promise.resolve();
+  }
+
+  lastCollectedAtOf(id: FeedId): Date | null {
+    return this.#lastCollectedAt.get(id) ?? null;
   }
 
   #hasDuplicateOf(snapshot: FeedSnapshot): boolean {

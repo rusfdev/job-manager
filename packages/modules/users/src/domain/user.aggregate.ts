@@ -1,5 +1,5 @@
 import { generateId } from "@job-manager/lib";
-import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
+import { AggregateRoot, type AggregateRootProps, AggregateVersion } from "@job-manager/common";
 import type { Email } from "@job-manager/contracts";
 import type { UserId } from "@job-manager/contracts/users";
 
@@ -26,7 +26,7 @@ export class User extends AggregateRoot<UserId> {
     return new User({
       ...props,
       id: generateId(),
-      version: 0,
+      version: AggregateVersion.decode(0),
     });
   }
 

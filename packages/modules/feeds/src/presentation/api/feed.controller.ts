@@ -27,8 +27,8 @@ export class FeedController {
     @CurrentUser() actor: Actor,
     @Body({ schema: CreateFeedDto }) body: CreateFeedDto,
   ): Promise<FeedCreatedDto> {
-    const result = await this.createFeed.execute({ actor, ...body });
-    return { id: unwrap(result) };
+    const id = unwrap(await this.createFeed.execute({ ...body, actor }));
+    return { id };
   }
 
   @Patch(":id")
@@ -38,8 +38,7 @@ export class FeedController {
     @Param("id", { schema: FeedId }) id: FeedId,
     @Body({ schema: UpdateFeedDto }) body: UpdateFeedDto,
   ): Promise<void> {
-    const result = await this.updateFeed.execute({ actor, feedId: id, ...body });
-    unwrap(result);
+    unwrap(await this.updateFeed.execute({ ...body, actor, feedId: id }));
   }
 
   @Delete(":id")
@@ -48,8 +47,7 @@ export class FeedController {
     @CurrentUser() actor: Actor,
     @Param("id", { schema: FeedId }) id: FeedId,
   ): Promise<void> {
-    const result = await this.deleteFeed.execute({ actor, feedId: id });
-    unwrap(result);
+    unwrap(await this.deleteFeed.execute({ actor, feedId: id }));
   }
 
   @Post(":id/collect")
@@ -58,7 +56,6 @@ export class FeedController {
     @CurrentUser() actor: Actor,
     @Param("id", { schema: FeedId }) id: FeedId,
   ): Promise<void> {
-    const result = await this.requestFeedCollection.execute({ actor, feedId: id });
-    unwrap(result);
+    unwrap(await this.requestFeedCollection.execute({ actor, feedId: id }));
   }
 }

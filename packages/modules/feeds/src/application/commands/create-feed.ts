@@ -1,25 +1,23 @@
-import { err, ok, type Result } from "@job-manager/lib";
+import { err, generateId, ok, type Result } from "@job-manager/lib";
 import { type CommandHandler, UniqueConstraintError } from "@job-manager/common";
 import type { Actor } from "@job-manager/contracts";
-import {
-  type FeedId,
-  type FeedInterval,
-  type RawSourceSettingsOf,
-  SOURCE_SETTINGS_SCHEMAS,
-  type SourceKey,
-  type SourceSettingsOf,
+import type {
+  FeedId,
+  FeedInterval,
+  RawSourceSettingsOf,
+  SourceKey,
 } from "@job-manager/contracts/feeds";
+import type { InvalidFeedSettingsError } from "../../domain/errors/invalid-feed-settings.error.js";
 import { Feed } from "../../domain/feed.aggregate.js";
 import type { FeedRepository } from "../../domain/feed.repository.js";
 import { FeedAlreadyExistsError } from "../errors/feed-already-exists.error.js";
-import { InvalidFeedSettingsError } from "../errors/invalid-feed-settings.error.js";
 import { UnknownSourceError } from "../errors/unknown-source.error.js";
 import type { SourceRegistry } from "../source-registry.js";
 
-export type CreateFeedCommand<TSourceKey extends SourceKey = SourceKey> = {
+export type CreateFeedCommand<K extends SourceKey = SourceKey> = {
   actor: Actor;
-  sourceKey: TSourceKey;
-  settings: RawSourceSettingsOf<TSourceKey>;
+  sourceKey: K;
+  settings: RawSourceSettingsOf<K>;
   interval?: FeedInterval | undefined;
   active?: boolean | undefined;
 };
@@ -38,24 +36,20 @@ export class CreateFeedHandler implements CommandHandler<CreateFeedCommand, Crea
   async execute<K extends SourceKey = SourceKey>(
     cmd: CreateFeedCommand<K>,
   ): Promise<CreateFeedResult> {
-    const { actor, sourceKey, interval, active } = cmd;
+    const { actor, ...rest } = cmd;
 
-    const source = this.sources.get(sourceKey);
+    const source = this.sources.get(rest.sourceKey);
     if (!source) return err(new UnknownSourceError());
 
-    const settings = SOURCE_SETTINGS_SCHEMAS[sourceKey].settings.safeParse(cmd.settings);
-    if (!settings.success) return err(new InvalidFeedSettingsError({ cause: settings.error }));
-
-    const feed = Feed.create<K>({
+    const created = Feed.create<K>({
+      ...rest,
+      id: generateId(),
       ownerId: actor.id,
-      sourceKey,
-      settings: settings.data as SourceSettingsOf<K>,
-      interval,
-      active,
     });
+    if (!created.isOk) return created;
 
     try {
-      await this.feeds.save(feed);
+      await this.feeds.save(created.value);
     } catch (e) {
       if (e instanceof UniqueConstraintError) {
         return err(new FeedAlreadyExistsError());
@@ -63,6 +57,6 @@ export class CreateFeedHandler implements CommandHandler<CreateFeedCommand, Crea
       throw e;
     }
 
-    return ok(feed.id);
+    return ok(created.value.id);
   }
 }

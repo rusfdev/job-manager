@@ -1,7 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq } from "drizzle-orm";
-import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
+import {
+  AggregateVersion,
+  OptimisticConcurrencyError,
+  UniqueConstraintError,
+} from "@job-manager/common";
 import type { JobId, JobUrl } from "@job-manager/contracts/jobs";
 import type { UserId } from "@job-manager/contracts/users";
 import {
@@ -71,7 +75,7 @@ export class DrizzleJobRepository implements JobRepository {
         position: job.post.position,
         description: job.post.description,
         status: job.status,
-        version: job.version + 1,
+        version: AggregateVersion.decode(job.version + 1),
       })
       .where(and(eq(jobs.id, job.id), eq(jobs.version, job.version)))
       .returning({ version: jobs.version });
@@ -89,7 +93,7 @@ export class DrizzleJobRepository implements JobRepository {
       position: job.post.position,
       description: job.post.description,
       status: job.status,
-      version: 1,
+      version: AggregateVersion.decode(1),
     };
   }
 
