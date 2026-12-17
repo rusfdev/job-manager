@@ -5,12 +5,12 @@
   "sideEffects": false,
   "exports": {
     "./api": {
-      "types": "./dist/feeds-api.module.d.ts",
-      "default": "./dist/feeds-api.module.js"
+      "types": "./dist/api/index.d.ts",
+      "default": "./dist/api/index.js"
     },
     "./worker": {
-      "types": "./dist/feeds-worker.module.d.ts",
-      "default": "./dist/feeds-worker.module.js"
+      "types": "./dist/worker/index.d.ts",
+      "default": "./dist/worker/index.js"
     }
   },
   "scripts": {

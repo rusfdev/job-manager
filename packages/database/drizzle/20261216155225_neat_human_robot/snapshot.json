@@ -1,0 +1,91 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a227b073-3fe9-4e1a-a0cb-fd257b06dd16",
+  "prevIds": [
+    "016872cf-29ba-4228-aae4-22de6ab64aa0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "feeds",
+        "next_collection_at"
+      ],
+      "writes": [
+        "s|col|public.feeds.next_collection_at",
+        "n|col|public.feeds.next_collection_at",
+        "e|col|public.feeds.next_collection_at"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "feeds",
+        "feeds_next_collection_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.feeds_next_collection_at_idx",
+        "n|idx|public.feeds_next_collection_at_idx",
+        "e|idx|public.feeds_next_collection_at_idx",
+        "n|rel|public.feeds_next_collection_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public",
+        "n|col|public.feeds.next_collection_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "feeds",
+        "name": "next_collection_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "feeds",
+        "name": "feeds_next_collection_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "next_collection_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

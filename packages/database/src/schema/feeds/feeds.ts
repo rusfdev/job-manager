@@ -31,6 +31,7 @@ export const feeds = snakeCase.table(
     interval: integer().$type<FeedInterval>().notNull(),
     active: boolean().notNull(),
     lastCollectedAt: timestamp({ withTimezone: true }),
+    nextCollectionAt: timestamp({ withTimezone: true }).notNull(),
     version: integer().$type<AggregateVersion>().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
@@ -45,6 +46,7 @@ export const feeds = snakeCase.table(
       table.settingsHash,
     ),
     index("feeds_owner_id_created_at_idx").on(table.ownerId, table.createdAt),
+    index("feeds_next_collection_at_idx").on(table.nextCollectionAt),
   ],
 );
 
