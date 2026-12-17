@@ -5,8 +5,15 @@ import type {
 } from "eslint-plugin-boundaries";
 import { defineConfig } from "oxlint";
 
-type FileName = "module";
-type ElementName = "domain" | "queries" | "application" | "infrastructure" | "presentation";
+type FileName = "coreModule" | "coreIndex";
+type ElementName =
+  | "domain"
+  | "queries"
+  | "application"
+  | "infrastructure"
+  | "api"
+  | "worker"
+  | "mcp";
 
 interface Layer {
   pattern: string;
@@ -27,46 +34,57 @@ const BASE_PACKAGES: Layer["packages"] = [
 
 const DATABASE_PACKAGES: Layer["packages"] = ["drizzle-orm", "@job-manager/database"];
 
+const CORE_LAYERS: ElementName[] = ["domain", "queries", "application", "infrastructure"];
+
+const ENTRY_POINT: Omit<Layer, "pattern"> = {
+  files: ["coreIndex"],
+  elements: [],
+  packages: ["**"],
+};
+
 const FILES: Record<FileName, Layer> = {
-  module: {
-    pattern: "**/src/*.module.ts",
-    elements: ["domain", "queries", "application", "infrastructure", "presentation"],
-    files: ["module"],
+  coreModule: {
+    pattern: "**/src/core/*.module.ts",
+    elements: CORE_LAYERS,
+    files: [],
     packages: ["**"],
+  },
+  coreIndex: {
+    pattern: "**/src/core/index.ts",
+    elements: CORE_LAYERS,
+    files: ["coreModule"],
+    packages: [],
   },
 };
 
 const ELEMENTS: Record<ElementName, Layer> = {
   domain: {
-    pattern: "src/domain",
+    pattern: "src/core/domain",
     files: [],
     elements: [],
     packages: [...BASE_PACKAGES, "sanitize-html"],
   },
   queries: {
-    pattern: "src/application/queries",
+    pattern: "src/core/application/queries",
     files: [],
     elements: ["domain"],
     packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES],
   },
   application: {
-    pattern: "src/application",
+    pattern: "src/core/application",
     files: [],
     elements: ["domain"],
-    packages: BASE_PACKAGES,
+    packages: [...BASE_PACKAGES, "zod"],
   },
   infrastructure: {
-    pattern: "src/infrastructure",
+    pattern: "src/core/infrastructure",
     files: [],
     elements: ["domain", "application"],
     packages: ["**"],
   },
-  presentation: {
-    pattern: "src/presentation",
-    files: [],
-    elements: ["domain", "queries", "application", "infrastructure"],
-    packages: ["**"],
-  },
+  api: { pattern: "src/api", ...ENTRY_POINT },
+  worker: { pattern: "src/worker", ...ENTRY_POINT },
+  mcp: { pattern: "src/mcp", ...ENTRY_POINT },
 };
 
 export const module = defineConfig({
