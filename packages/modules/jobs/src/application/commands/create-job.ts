@@ -1,12 +1,13 @@
+import { Inject, Injectable } from "@nestjs/common";
 import { err, ok, type Result } from "@job-manager/lib";
 import { type CommandHandler, UniqueConstraintError } from "@job-manager/common";
 import type { Actor } from "@job-manager/contracts";
 import type { JobDescription, JobId, JobPosition, JobUrl } from "@job-manager/contracts/jobs";
-import type { InvalidJobPostError } from "../../domain/job/errors/invalid-job-post.error.js";
-import { JobPost } from "../../domain/job/job-post.js";
-import { Job } from "../../domain/job/job.aggregate.js";
-import type { JobRepository } from "../../domain/job/job.repository.js";
-import { JobAlreadyExistsError } from "../errors/job-already-exists.error.js";
+import type { InvalidJobPostError } from "../../domain/errors/invalid-job-post-error.js";
+import { JobPost } from "../../domain/job-post.js";
+import { Job } from "../../domain/job.js";
+import { JobAlreadyExistsError } from "../errors/job-already-exists-error.js";
+import { JOB_REPOSITORY, type JobRepository } from "../ports/job-repository.js";
 
 export type CreateJobCommand = {
   actor: Actor;
@@ -17,8 +18,9 @@ export type CreateJobCommand = {
 
 export type CreateJobResult = Result<JobId, InvalidJobPostError | JobAlreadyExistsError>;
 
+@Injectable()
 export class CreateJobHandler implements CommandHandler<CreateJobCommand, CreateJobResult> {
-  constructor(private readonly jobRepository: JobRepository) {}
+  constructor(@Inject(JOB_REPOSITORY) private readonly jobRepository: JobRepository) {}
 
   async execute(cmd: CreateJobCommand): Promise<CreateJobResult> {
     const exists = await this.jobRepository.existsByOwnerAndUrl(cmd.actor.id, cmd.url);

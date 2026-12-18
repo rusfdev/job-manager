@@ -5,12 +5,12 @@
   "sideEffects": false,
   "exports": {
     "./api": {
-      "types": "./dist/api/index.d.ts",
-      "default": "./dist/api/index.js"
+      "types": "./dist/api.d.ts",
+      "default": "./dist/api.js"
     },
     "./worker": {
-      "types": "./dist/worker/index.d.ts",
-      "default": "./dist/worker/index.js"
+      "types": "./dist/worker.d.ts",
+      "default": "./dist/worker.js"
     }
   },
   "scripts": {
@@ -24,6 +24,7 @@
     "@job-manager/common": "workspace:*",
     "@job-manager/contracts": "workspace:*",
     "@job-manager/database": "workspace:*",
+    "@job-manager/jobs": "workspace:*",
     "@job-manager/lib": "workspace:*",
     "@job-manager/platform": "workspace:*",
     "fast-xml-parser": "^5.12.1",

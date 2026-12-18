@@ -4,9 +4,13 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./api": {
-      "types": "./dist/jobs-api.module.d.ts",
-      "default": "./dist/jobs-api.module.js"
+      "types": "./dist/api.d.ts",
+      "default": "./dist/api.js"
     }
   },
   "scripts": {

@@ -616,6 +616,9 @@ importers:
       '@job-manager/database':
         specifier: workspace:*
         version: link:../../database
+      '@job-manager/jobs':
+        specifier: workspace:*
+        version: link:../jobs
       '@job-manager/lib':
         specifier: workspace:*
         version: link:../../lib
