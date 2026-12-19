@@ -12,7 +12,9 @@ function createFeedVariant<K extends SourceKey>(sourceKey: K) {
   });
 }
 
-type CreateFeedVariant = { [K in SourceKey]: ReturnType<typeof createFeedVariant<K>> }[SourceKey];
+type CreateFeedVariant = {
+  [K in SourceKey]: ReturnType<typeof createFeedVariant<K>>;
+}[SourceKey];
 
 export const CreateFeedDto = z
   .discriminatedUnion(

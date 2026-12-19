@@ -32,7 +32,7 @@ export default defineConfig({
       },
       {
         groupName: "job-manager-database",
-        elementNamePattern: ["@job-manager/database"],
+        elementNamePattern: ["@job-manager/database", "@job-manager/database/**"],
       },
       {
         groupName: "job-manager-platform",

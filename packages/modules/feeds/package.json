@@ -5,12 +5,12 @@
   "sideEffects": false,
   "exports": {
     "./api": {
-      "types": "./dist/api.d.ts",
-      "default": "./dist/api.js"
+      "types": "./dist/api/index.d.ts",
+      "default": "./dist/api/index.js"
     },
     "./worker": {
-      "types": "./dist/worker.d.ts",
-      "default": "./dist/worker.js"
+      "types": "./dist/worker/index.d.ts",
+      "default": "./dist/worker/index.js"
     }
   },
   "scripts": {
@@ -33,6 +33,7 @@
     "type-fest": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
     "@nestjs/authentication": "catalog:",
