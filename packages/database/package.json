@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./src/testing/index.ts",
+      "default": "./dist/testing/index.js"
     }
   },
   "scripts": {
@@ -24,6 +28,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
     "@types/node": "catalog:",
@@ -34,6 +39,12 @@
     "typescript": "catalog:"
   },
   "peerDependencies": {
+    "@electric-sql/pglite": "catalog:",
     "drizzle-orm": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@electric-sql/pglite": {
+      "optional": true
+    }
   }
 }

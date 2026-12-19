@@ -3,7 +3,7 @@ import { FeedInterval } from "../feed/feed-interval.js";
 import { RawSourceSettings } from "../source/source-settings.js";
 
 export const UpdateFeedDto = z
-  .strictObject({
+  .object({
     settings: RawSourceSettings.optional(),
     interval: FeedInterval.optional(),
     active: z.boolean().optional(),

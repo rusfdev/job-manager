@@ -1,4 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
+import type { PgAsyncDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { relations } from "./relations.js";
 
 export type DatabaseConfig = {
@@ -11,4 +12,4 @@ export const createDatabase = (config: DatabaseConfig) =>
     relations,
   });
 
-export type Database = ReturnType<typeof createDatabase>;
+export type Database = PgAsyncDatabase<PgQueryResultHKT, typeof relations>;

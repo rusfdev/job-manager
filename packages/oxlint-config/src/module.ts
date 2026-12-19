@@ -5,68 +5,24 @@ import type {
 } from "eslint-plugin-boundaries";
 import { defineConfig } from "oxlint";
 
-type FileName = "module";
-type ElementName = "domain" | "queries" | "application" | "infrastructure" | "presentation";
+type FileName = "core-index";
+type ElementName = "core" | "api" | "worker" | "mcp";
 
-interface Layer {
+interface Boundary {
   pattern: string;
-  files: FileName[];
   elements: ElementName[];
-  packages: string[];
+  files: FileName[];
 }
 
-const BASE_PACKAGES: Layer["packages"] = [
-  "node:*",
-  "lodash-es",
-  "type-fest",
-  "@job-manager/lib",
-  "@job-manager/common",
-  "@job-manager/contracts",
-  "@job-manager/contracts/**",
-];
-
-const DATABASE_PACKAGES: Layer["packages"] = ["drizzle-orm", "@job-manager/database"];
-
-const FILES: Record<FileName, Layer> = {
-  module: {
-    pattern: "**/src/*.module.ts",
-    elements: ["domain", "queries", "application", "infrastructure", "presentation"],
-    files: ["module"],
-    packages: ["**"],
-  },
+const FILES: Record<FileName, Pick<Boundary, "pattern">> = {
+  "core-index": { pattern: "**/src/core/index.ts" },
 };
 
-const ELEMENTS: Record<ElementName, Layer> = {
-  domain: {
-    pattern: "src/domain",
-    files: [],
-    elements: [],
-    packages: [...BASE_PACKAGES, "sanitize-html"],
-  },
-  queries: {
-    pattern: "src/application/queries",
-    files: [],
-    elements: ["domain"],
-    packages: [...BASE_PACKAGES, ...DATABASE_PACKAGES],
-  },
-  application: {
-    pattern: "src/application",
-    files: [],
-    elements: ["domain"],
-    packages: [...BASE_PACKAGES, "@job-manager/**"],
-  },
-  infrastructure: {
-    pattern: "src/infrastructure",
-    files: [],
-    elements: ["domain", "application"],
-    packages: ["**"],
-  },
-  presentation: {
-    pattern: "src/presentation",
-    files: [],
-    elements: ["domain", "queries", "application", "infrastructure"],
-    packages: ["**"],
-  },
+const ELEMENTS: Record<ElementName, Boundary> = {
+  core: { pattern: "src/core", elements: ["core"], files: [] },
+  api: { pattern: "src/api", elements: ["api"], files: ["core-index"] },
+  worker: { pattern: "src/worker", elements: ["worker"], files: ["core-index"] },
+  mcp: { pattern: "src/mcp", elements: ["mcp"], files: ["core-index"] },
 };
 
 export const module = defineConfig({
@@ -107,53 +63,32 @@ export const module = defineConfig({
         checkAllOrigins: true,
         checkUnknownLocals: true,
         message:
-          '"{{from.element.types.[0]}}{{from.file.categories.[0]}}" must not import "{{dependency.source}}". ' +
-          "Allowed imports are defined in ELEMENTS and FILES in @job-manager/oxlint-config module config.",
-        policies: [
-          ...Object.entries(ELEMENTS).map(toElementPolicy),
-          ...Object.entries(FILES).map(toFilePolicy),
-        ],
+          '"{{from.element.types.[0]}}" must not import "{{dependency.source}}". ' +
+          "Allowed imports are defined in ELEMENTS in @job-manager/oxlint-config module config.",
+        policies: Object.entries(ELEMENTS).map(toElementPolicy),
       },
     ],
   },
-  overrides: [
-    {
-      files: [`${ELEMENTS.domain.pattern}/**/*.ts`, `${ELEMENTS.application.pattern}/**/*.ts`],
-      rules: { "typescript/consistent-type-imports": "error" },
-    },
-  ],
 });
 
-function toElementDescriptor([type, { pattern }]: [string, Layer]): ElementDescriptor {
+function toElementDescriptor([type, { pattern }]: [string, Boundary]): ElementDescriptor {
   return { type, pattern };
 }
 
-function toFileDescriptor([category, { pattern }]: [string, Layer]): FileDescriptor {
+function toFileDescriptor([category, { pattern }]: [
+  string,
+  Pick<Boundary, "pattern">,
+]): FileDescriptor {
   return { category, pattern };
 }
 
-function toElementPolicy([type, layer]: [string, Layer]): DependenciesPolicy {
+function toElementPolicy([type, { elements, files }]: [string, Boundary]): DependenciesPolicy {
   return {
     from: { element: { type } },
-    allow: allowedImports(layer),
+    allow: [
+      { to: { element: { type: elements } } },
+      { to: { file: { categories: files } } },
+      { to: { module: { origin: ["external", "core"], source: ["**"] } } },
+    ],
   };
-}
-
-function toFilePolicy([category, layer]: [string, Layer]): DependenciesPolicy {
-  return {
-    from: { file: { categories: category } },
-    allow: allowedImports(layer),
-  };
-}
-
-function allowedImports({
-  elements,
-  files,
-  packages,
-}: Layer): NonNullable<DependenciesPolicy["allow"]> {
-  return [
-    { to: { element: { type: elements } } },
-    { to: { file: { categories: files } } },
-    { to: { module: { origin: ["external", "core"], source: packages } } },
-  ];
 }

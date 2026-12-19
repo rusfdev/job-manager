@@ -19,6 +19,7 @@
     "format:fix": "oxfmt ."
   },
   "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
     "oxfmt": "^0.71.0",
     "turbo": "^2.11.10"
   },
