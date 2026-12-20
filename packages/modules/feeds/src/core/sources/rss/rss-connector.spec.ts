@@ -1,6 +1,6 @@
 import { HttpClient } from "@nestjs/http-client";
 import { assert, describe, expect, it } from "vitest";
-import { SourceFailedError } from "../errors/source-failed-error.js";
+import { SourceFailedError } from "../../errors/source-failed-error.js";
 import { RssConnector } from "./rss-connector.js";
 
 type RssItem = Record<string, string | string[]>;

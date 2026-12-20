@@ -4,93 +4,68 @@ import {
   DEFAULT_FEED_INTERVAL,
   type FeedId,
   type FeedInterval,
-  type RawSourceSettingsOf,
-  SOURCE_SETTINGS,
-  type SourceKey,
-  type SourceSettingsOf,
+  FeedSource,
+  type SourceSettings,
 } from "@job-manager/contracts/feeds";
 import type { UserId } from "@job-manager/contracts/users";
 import { InvalidFeedSettingsError } from "./errors/invalid-feed-settings-error.js";
 
-export interface FeedProps<K extends SourceKey = SourceKey> extends AggregateRootProps<FeedId> {
+export interface FeedProps extends AggregateRootProps<FeedId> {
   ownerId: UserId;
-  sourceKey: K;
-  settings: SourceSettingsOf<K>;
+  source: FeedSource;
   interval: FeedInterval;
   active: boolean;
   lastCollectedAt: Date | null;
   nextCollectionAt: Date;
 }
 
-export type CreateFeedProps<K extends SourceKey = SourceKey> = Pick<
-  FeedProps<K>,
-  "id" | "ownerId" | "sourceKey"
-> & {
-  settings: RawSourceSettingsOf<K>;
+export type CreateFeedProps = Pick<FeedProps, "id" | "ownerId"> & {
+  source: FeedSource;
   interval?: FeedInterval | undefined;
   active?: boolean | undefined;
   now: Date;
 };
 
-export type UpdateFeedProps<K extends SourceKey = SourceKey> = {
-  settings?: RawSourceSettingsOf<K> | undefined;
+export type UpdateFeedProps = {
+  settings?: SourceSettings | undefined;
   interval?: FeedInterval | undefined;
   active?: boolean | undefined;
 };
 
-export type FeedSnapshot<K extends SourceKey = SourceKey> = Readonly<FeedProps<K>>;
+export type FeedSnapshot = Readonly<FeedProps>;
 
-export class Feed<K extends SourceKey = SourceKey> extends AggregateRoot<FeedId> {
+export class Feed extends AggregateRoot<FeedId> {
   readonly #ownerId: UserId;
-  readonly #sourceKey: K;
-  #settings: SourceSettingsOf<K>;
+  #source: FeedSource;
   #interval: FeedInterval;
   #active: boolean;
   #lastCollectedAt: Date | null;
   #nextCollectionAt: Date;
 
-  private constructor(props: FeedProps<K>) {
+  private constructor(props: FeedProps) {
     super(props);
     this.#ownerId = props.ownerId;
-    this.#sourceKey = props.sourceKey;
-    this.#settings = props.settings;
+    this.#source = props.source;
     this.#interval = props.interval;
     this.#active = props.active;
     this.#lastCollectedAt = props.lastCollectedAt;
     this.#nextCollectionAt = props.nextCollectionAt;
   }
 
-  static parseSettings<K extends SourceKey>(
-    sourceKey: K,
-    raw: RawSourceSettingsOf<K>,
-  ): Result<SourceSettingsOf<K>, InvalidFeedSettingsError> {
-    const parsed = SOURCE_SETTINGS[sourceKey].settings.safeParse(raw);
-    if (!parsed.success) return err(new InvalidFeedSettingsError({ cause: parsed.error }));
-    return ok(parsed.data as SourceSettingsOf<K>);
-  }
-
-  static create<K extends SourceKey>(
-    props: CreateFeedProps<K>,
-  ): Result<Feed<K>, InvalidFeedSettingsError> {
-    const settings = Feed.parseSettings(props.sourceKey, props.settings);
-    if (!settings.isOk) return settings;
-
-    const feed = new Feed({
+  static create(props: CreateFeedProps): Feed {
+    return new Feed({
       id: props.id,
       ownerId: props.ownerId,
-      sourceKey: props.sourceKey,
-      settings: settings.value,
+      source: props.source,
       interval: props.interval ?? DEFAULT_FEED_INTERVAL,
       active: props.active ?? true,
       lastCollectedAt: null,
       nextCollectionAt: props.now,
       version: AggregateVersion.decode(0),
     });
-
-    return ok(feed);
   }
 
-  static restore<K extends SourceKey>(snapshot: FeedSnapshot<K>): Feed<K> {
+  static restore(snapshot: FeedSnapshot): Feed {
     return new Feed(snapshot);
   }
 
@@ -98,12 +73,8 @@ export class Feed<K extends SourceKey = SourceKey> extends AggregateRoot<FeedId>
     return this.#ownerId;
   }
 
-  get sourceKey(): K {
-    return this.#sourceKey;
-  }
-
-  get settings(): SourceSettingsOf<K> {
-    return this.#settings;
+  get source(): FeedSource {
+    return this.#source;
   }
 
   get interval(): FeedInterval {
@@ -126,16 +97,17 @@ export class Feed<K extends SourceKey = SourceKey> extends AggregateRoot<FeedId>
     return this.#ownerId === userId;
   }
 
-  update(props: UpdateFeedProps<K>): Result<void, InvalidFeedSettingsError> {
+  update(props: UpdateFeedProps): Result<void, InvalidFeedSettingsError> {
     if (props.settings !== undefined) {
-      const settings = Feed.parseSettings(this.#sourceKey, props.settings);
-      if (!settings.isOk) return settings;
-      this.#settings = settings.value;
+      const source = FeedSource.safeParse({ key: this.#source.key, settings: props.settings });
+      if (!source.success) return err(new InvalidFeedSettingsError({ cause: source.error }));
+      this.#source = source.data;
     }
     if (props.interval !== undefined) {
       this.#interval = props.interval;
-      if (this.#lastCollectedAt)
-        this.#nextCollectionAt = this.#nextCollectionAfter(this.#lastCollectedAt);
+      if (this.#lastCollectedAt) {
+        this.#nextCollectionAt = this.#calcNextCollectionAfter(this.#lastCollectedAt);
+      }
     }
     if (props.active !== undefined) {
       this.#active = props.active;
@@ -145,15 +117,14 @@ export class Feed<K extends SourceKey = SourceKey> extends AggregateRoot<FeedId>
 
   recordCollection(at: Date): void {
     this.#lastCollectedAt = at;
-    this.#nextCollectionAt = this.#nextCollectionAfter(at);
+    this.#nextCollectionAt = this.#calcNextCollectionAfter(at);
   }
 
-  toSnapshot(): FeedSnapshot<K> {
+  toSnapshot(): FeedSnapshot {
     return Object.freeze({
       id: this.id,
       ownerId: this.#ownerId,
-      sourceKey: this.#sourceKey,
-      settings: this.#settings,
+      source: this.#source,
       interval: this.#interval,
       active: this.#active,
       lastCollectedAt: this.#lastCollectedAt,
@@ -162,7 +133,7 @@ export class Feed<K extends SourceKey = SourceKey> extends AggregateRoot<FeedId>
     });
   }
 
-  #nextCollectionAfter(at: Date): Date {
+  #calcNextCollectionAfter(at: Date): Date {
     return new Date(at.getTime() + this.#interval * 60_000);
   }
 }

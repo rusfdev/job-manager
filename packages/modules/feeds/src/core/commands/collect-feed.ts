@@ -1,14 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import { err, ok, type Result } from "@job-manager/lib";
+import { ok, type Result } from "@job-manager/lib";
 import type { CommandHandler } from "@job-manager/common";
 import type { FeedId } from "@job-manager/contracts/feeds";
 import type { UserId } from "@job-manager/contracts/users";
 import { ImportJobsHandler } from "@job-manager/jobs";
 import type { SourceFailedError } from "../errors/source-failed-error.js";
-import { UnknownSourceError } from "../errors/unknown-source-error.js";
+import type { UnknownSourceError } from "../errors/unknown-source-error.js";
 import { FeedRepository } from "../repositories/feed-repository.js";
-import { SourceRegistry } from "../sources/source-registry.js";
-import type { RejectedPost, ParsedPost } from "../sources/source.js";
+import { SourceCollectorRegistry } from "../sources/source-collector-registry.js";
+import type { CollectedPosts } from "../sources/source-collector.js";
 
 export type CollectFeedCommand = {
   feedId: FeedId;
@@ -16,8 +16,6 @@ export type CollectFeedCommand = {
 };
 
 type CollectFeedError = SourceFailedError | UnknownSourceError;
-
-type CollectedPosts = { posts: ParsedPost[]; rejected: RejectedPost[] };
 
 type CollectFeedStats = {
   found: number;
@@ -35,7 +33,7 @@ export type CollectFeedResult = Result<
 export class CollectFeedHandler implements CommandHandler<CollectFeedCommand, CollectFeedResult> {
   constructor(
     private readonly feeds: FeedRepository,
-    private readonly sources: SourceRegistry,
+    private readonly sources: SourceCollectorRegistry,
     private readonly importJobs: ImportJobsHandler,
   ) {}
 
@@ -43,15 +41,9 @@ export class CollectFeedHandler implements CommandHandler<CollectFeedCommand, Co
     const feed = await this.feeds.findById(feedId);
     if (!feed) return ok({ skipped: true });
 
-    const source = this.sources.get(feed.sourceKey);
-    if (!source) {
-      await this.recordCollection(feedId, new Date());
-      return err(new UnknownSourceError());
-    }
-
-    let collected: Result<CollectFeedStats, SourceFailedError>;
+    let collected: Result<CollectFeedStats, CollectFeedError>;
     try {
-      const result = await source.collect(feed.settings, signal);
+      const result = await this.sources.collect(feed.source, signal);
       collected = result.isOk ? ok(await this.importPosts(feed.ownerId, result.value)) : result;
     } finally {
       await this.recordCollection(feedId, new Date());

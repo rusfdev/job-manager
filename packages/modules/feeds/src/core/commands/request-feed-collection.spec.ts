@@ -1,6 +1,6 @@
 import { assert, beforeAll, describe, expect, it, vi } from "vitest";
-import { generateId, unwrap } from "@job-manager/lib";
-import { type FeedId, SOURCE_SETTINGS } from "@job-manager/contracts/feeds";
+import { generateId } from "@job-manager/lib";
+import { type FeedId, FeedSource } from "@job-manager/contracts/feeds";
 import type { Database } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";
 import { createTestUser } from "../__tests__/create-test-user.js";
@@ -10,7 +10,7 @@ import type { CollectFeedQueue } from "../queues/collect-feed-queue.js";
 import { FeedRepository } from "../repositories/feed-repository.js";
 import { RequestFeedCollectionHandler } from "./request-feed-collection.js";
 
-const GO_SETTINGS = SOURCE_SETTINGS["djinni"].raw.decode({ keywords: ["go"] });
+const GO_SOURCE = FeedSource.decode({ key: "djinni", settings: { keywords: ["go"] } });
 
 let db: Database;
 
@@ -29,15 +29,12 @@ async function setup() {
 describe("RequestFeedCollectionHandler", () => {
   it("adds the feed of the actor to the collection queue", async () => {
     const { ownerId, feeds, queue, handler } = await setup();
-    const feed = unwrap(
-      Feed.create({
-        now: new Date(),
-        id: generateId(),
-        ownerId,
-        sourceKey: "djinni",
-        settings: GO_SETTINGS,
-      }),
-    );
+    const feed = Feed.create({
+      now: new Date(),
+      id: generateId(),
+      ownerId,
+      source: GO_SOURCE,
+    });
     await feeds.save(feed);
 
     const result = await handler.execute({ ownerId, feedId: feed.id });
@@ -60,15 +57,12 @@ describe("RequestFeedCollectionHandler", () => {
 
   it("returns FeedNotFoundError for a feed of another actor and adds nothing", async () => {
     const { ownerId, feeds, queue, handler } = await setup();
-    const feed = unwrap(
-      Feed.create({
-        now: new Date(),
-        id: generateId(),
-        ownerId: await createTestUser(db),
-        sourceKey: "djinni",
-        settings: GO_SETTINGS,
-      }),
-    );
+    const feed = Feed.create({
+      now: new Date(),
+      id: generateId(),
+      ownerId: await createTestUser(db),
+      source: GO_SOURCE,
+    });
     await feeds.save(feed);
 
     const result = await handler.execute({ ownerId, feedId: feed.id });

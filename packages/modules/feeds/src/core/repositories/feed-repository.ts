@@ -1,18 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, lte } from "drizzle-orm";
-import {
-  AggregateVersion,
-  OptimisticConcurrencyError,
-  UniqueConstraintError,
-} from "@job-manager/common";
-import type { FeedId } from "@job-manager/contracts/feeds";
-import {
-  type Database,
-  type SelectFeed,
-  feeds,
-  isUniqueConstraintError,
-} from "@job-manager/database";
+import { AggregateVersion, OptimisticConcurrencyError } from "@job-manager/common";
+import { FeedSource, type FeedId } from "@job-manager/contracts/feeds";
+import { type Database, type SelectFeed, feeds } from "@job-manager/database";
 import { Feed } from "../domain/feed.js";
 
 @Injectable()
@@ -25,17 +16,10 @@ export class FeedRepository {
   }
 
   async save(feed: Feed): Promise<void> {
-    try {
-      if (feed.isNew) {
-        await this.insert(feed);
-      } else {
-        await this.update(feed);
-      }
-    } catch (error) {
-      if (isUniqueConstraintError(error)) {
-        throw new UniqueConstraintError({ cause: error });
-      }
-      throw error;
+    if (feed.isNew) {
+      await this.insert(feed);
+    } else {
+      await this.update(feed);
     }
   }
 
@@ -57,8 +41,8 @@ export class FeedRepository {
     await this.db.insert(feeds).values({
       id: snapshot.id,
       ownerId: snapshot.ownerId,
-      sourceKey: snapshot.sourceKey,
-      settings: snapshot.settings,
+      sourceKey: snapshot.source.key,
+      settings: snapshot.source.settings,
       interval: snapshot.interval,
       active: snapshot.active,
       lastCollectedAt: snapshot.lastCollectedAt,
@@ -72,7 +56,7 @@ export class FeedRepository {
     const [updated] = await this.db
       .update(feeds)
       .set({
-        settings: snapshot.settings,
+        settings: snapshot.source.settings,
         interval: snapshot.interval,
         active: snapshot.active,
         lastCollectedAt: snapshot.lastCollectedAt,
@@ -91,8 +75,10 @@ export class FeedRepository {
     return Feed.restore({
       id: row.id,
       ownerId: row.ownerId,
-      sourceKey: row.sourceKey,
-      settings: row.settings,
+      source: FeedSource.parse({
+        key: row.sourceKey,
+        settings: row.settings,
+      }),
       interval: row.interval,
       active: row.active,
       lastCollectedAt: row.lastCollectedAt,

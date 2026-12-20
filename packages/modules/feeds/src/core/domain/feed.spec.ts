@@ -1,49 +1,50 @@
 import { assert, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib";
 import { AggregateVersion } from "@job-manager/common";
-import { type FeedId, FeedInterval, SOURCE_SETTINGS } from "@job-manager/contracts/feeds";
+import { type FeedId, FeedInterval, SOURCES, FeedSource } from "@job-manager/contracts/feeds";
 import type { UserId } from "@job-manager/contracts/users";
 import { InvalidFeedSettingsError } from "./errors/invalid-feed-settings-error.js";
 import { Feed, type FeedSnapshot } from "./feed.js";
 
 const NOW = new Date("2026-12-15T12:00:00Z");
 
-function createFeed(interval: FeedInterval = FeedInterval.enum["1h"]): Feed<"djinni"> {
-  const created = Feed.create({
+const GO_SOURCE = FeedSource.decode({
+  key: "djinni",
+  settings: { keywords: ["go"] },
+});
+
+function createFeed(interval: FeedInterval = FeedInterval.enum["1h"]): Feed {
+  return Feed.create({
     now: NOW,
     id: generateId(),
     ownerId: generateId(),
-    sourceKey: "djinni",
-    settings: SOURCE_SETTINGS["djinni"].raw.decode({ keywords: ["go"] }),
+    source: GO_SOURCE,
     interval,
   });
-  assert(created.isOk);
-  return created.value;
 }
 
 describe("Feed", () => {
-  it("creates the feed with the settings parsed by the schema of its source", () => {
+  it("creates the feed with the given source", () => {
     const id = generateId<FeedId>();
     const ownerId = generateId<UserId>();
-    const settings = SOURCE_SETTINGS["djinni"].raw.decode({ keywords: ["kotlin", "java", "java"] });
+    const source = FeedSource.decode({
+      key: "djinni",
+      settings: { keywords: ["kotlin", "java", "java"] },
+    });
 
-    const created = Feed.create({
+    const feed = Feed.create({
       now: NOW,
       id,
       ownerId,
-      sourceKey: "djinni",
-      settings,
+      source,
       interval: FeedInterval.enum["6h"],
       active: false,
     });
 
-    assert(created.isOk);
-
-    const expected: FeedSnapshot<"djinni"> = {
+    const expected: FeedSnapshot = {
       id,
       ownerId,
-      sourceKey: "djinni",
-      settings: SOURCE_SETTINGS["djinni"].settings.decode(settings),
+      source,
       interval: FeedInterval.enum["6h"],
       active: false,
       lastCollectedAt: null,
@@ -51,36 +52,25 @@ describe("Feed", () => {
       version: AggregateVersion.decode(0),
     };
 
-    expect(created.value.toSnapshot()).toEqual(expected);
-  });
-
-  it("returns InvalidFeedSettingsError for settings of another source on creation", () => {
-    const created = Feed.create<"djinni" | "telegram">({
-      now: NOW,
-      id: generateId(),
-      ownerId: generateId(),
-      sourceKey: "telegram",
-      settings: SOURCE_SETTINGS["djinni"].raw.decode({ keywords: ["go"] }),
-    });
-
-    assert(!created.isOk);
-    expect(created.error).toBeInstanceOf(InvalidFeedSettingsError);
+    expect(feed.toSnapshot()).toEqual(expected);
   });
 
   it("changes only the given fields", () => {
     const feed = createFeed(FeedInterval.enum["6h"]);
 
     const snapshot = feed.toSnapshot();
-    const settings = SOURCE_SETTINGS["djinni"].raw.decode({ keywords: ["kotlin", "java", "java"] });
+    const settings = SOURCES["djinni"].settingsSchema.decode({
+      keywords: ["kotlin", "java", "java"],
+    });
 
     const updated = feed.update({
       settings,
       interval: FeedInterval.enum["15m"],
     });
 
-    const expected: FeedSnapshot<"djinni"> = {
+    const expected: FeedSnapshot = {
       ...snapshot,
-      settings: SOURCE_SETTINGS["djinni"].settings.decode(settings),
+      source: { key: "djinni", settings },
       interval: FeedInterval.enum["15m"],
     };
 
@@ -89,29 +79,26 @@ describe("Feed", () => {
   });
 
   it("returns InvalidFeedSettingsError for settings of another source and changes nothing", () => {
-    const created = Feed.create<"djinni" | "telegram">({
+    const feed = Feed.create({
       now: NOW,
       id: generateId(),
       ownerId: generateId(),
-      sourceKey: "djinni",
-      settings: SOURCE_SETTINGS["djinni"].raw.decode({ keywords: ["foo", "bar"] }),
+      source: FeedSource.decode({ key: "djinni", settings: { keywords: ["foo", "bar"] } }),
       interval: FeedInterval.enum["15m"],
       active: true,
     });
 
-    assert(created.isOk);
+    const snapshot = feed.toSnapshot();
 
-    const snapshot = created.value.toSnapshot();
-
-    const updated = created.value.update({
-      settings: SOURCE_SETTINGS["telegram"].raw.decode({ foo: "foo", bar: "bar" }),
+    const updated = feed.update({
+      settings: SOURCES["telegram"].settingsSchema.decode({ foo: "foo", bar: "bar" }),
       interval: FeedInterval.enum["1h"],
       active: false,
     });
 
     assert(!updated.isOk);
     expect(updated.error).toBeInstanceOf(InvalidFeedSettingsError);
-    expect(created.value.toSnapshot()).toEqual(snapshot);
+    expect(feed.toSnapshot()).toEqual(snapshot);
   });
 });
 

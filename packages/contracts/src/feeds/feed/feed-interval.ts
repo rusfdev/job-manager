@@ -10,7 +10,9 @@ export const FeedInterval = z
     "12h": 720,
     "24h": 1440,
   })
-  .meta({ id: "FeedInterval" });
+  .meta({
+    id: "FeedInterval",
+  });
 
 export type FeedInterval = z.infer<typeof FeedInterval>;
 

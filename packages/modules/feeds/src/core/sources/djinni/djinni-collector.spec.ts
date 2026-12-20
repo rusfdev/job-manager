@@ -1,21 +1,21 @@
 import { HttpClient } from "@nestjs/http-client";
 import { assert, describe, expect, it } from "vitest";
-import { SOURCE_SETTINGS } from "@job-manager/contracts/feeds";
+import { SOURCES } from "@job-manager/contracts/feeds";
 import { JOB_DESCRIPTION_MIN_LENGTH } from "@job-manager/contracts/jobs";
-import { SourceFailedError } from "../errors/source-failed-error.js";
-import { DjinniSource } from "./djinni-source.js";
-import { RssConnector } from "./rss-connector.js";
-import { SourceRegistry } from "./source-registry.js";
-import type { ParsedPost } from "./source.js";
+import { SourceFailedError } from "../../errors/source-failed-error.js";
+import { RssConnector } from "../rss/rss-connector.js";
+import { SourceCollectorRegistry } from "../source-collector-registry.js";
+import type { ParsedPost } from "../source-collector.js";
+import { DjinniCollector } from "./djinni-collector.js";
 
 type RssItem = Record<string, string>;
 
-const SETTINGS = SOURCE_SETTINGS["djinni"].settings.decode({
+const SETTINGS = SOURCES["djinni"].settingsSchema.decode({
   keywords: ["rust", "go"],
   excludeKeywords: [],
 });
 
-const SETTINGS_WITH_EXCLUDE = SOURCE_SETTINGS["djinni"].settings.decode({
+const SETTINGS_WITH_EXCLUDE = SOURCES["djinni"].settingsSchema.decode({
   keywords: ["rust"],
   excludeKeywords: ["php", "crypto"],
 });
@@ -74,47 +74,50 @@ const fetchUntilAborted: typeof globalThis.fetch = (_input, init) =>
     init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
   });
 
-function createSource(body: string, status = 200): { source: DjinniSource; requested: string[] } {
+function createCollector(
+  body: string,
+  status = 200,
+): { collector: DjinniCollector; requested: string[] } {
   const requested: string[] = [];
   const fetch: typeof globalThis.fetch = (input) => {
     requested.push(input instanceof Request ? input.url : input.toString());
     return Promise.resolve(new Response(body, { status }));
   };
   const rss = new RssConnector(new HttpClient({ fetch, retry: false }));
-  return { source: new DjinniSource(rss, new SourceRegistry()), requested };
+  return { collector: new DjinniCollector(rss, new SourceCollectorRegistry()), requested };
 }
 
-describe("DjinniSource", () => {
+describe("DjinniCollector", () => {
   it("registers itself in the registry", () => {
-    const registry = new SourceRegistry();
+    const registry = new SourceCollectorRegistry();
     const rss = new RssConnector(new HttpClient({ retry: false }));
-    const source = new DjinniSource(rss, registry);
+    const collector = new DjinniCollector(rss, registry);
 
-    expect(registry.get("djinni")).toBe(source);
+    expect(registry.get("djinni")).toBe(collector);
   });
 
   it("requests jobs by keywords", async () => {
-    const { source, requested } = createSource(createRss([]));
+    const { collector, requested } = createCollector(createRss([]));
 
-    await source.collect(SETTINGS);
+    await collector.collect(SETTINGS);
 
-    expect(requested).toEqual(["https://djinni.co/jobs/rss/?any_of_keywords=go+rust"]);
+    expect(requested).toEqual(["https://djinni.co/jobs/rss/?any_of_keywords=rust+go"]);
   });
 
   it("excludes keywords when they are given", async () => {
-    const { source, requested } = createSource(createRss([]));
+    const { collector, requested } = createCollector(createRss([]));
 
-    await source.collect(SETTINGS_WITH_EXCLUDE);
+    await collector.collect(SETTINGS_WITH_EXCLUDE);
 
     expect(requested).toEqual([
-      "https://djinni.co/jobs/rss/?any_of_keywords=rust&exclude_keywords=crypto+php",
+      "https://djinni.co/jobs/rss/?any_of_keywords=rust&exclude_keywords=php+crypto",
     ]);
   });
 
   it("returns valid posts and rejects the invalid ones", async () => {
-    const { source } = createSource(createRss(RSS_ITEMS));
+    const { collector } = createCollector(createRss(RSS_ITEMS));
 
-    const result = await source.collect(SETTINGS);
+    const result = await collector.collect(SETTINGS);
 
     assert(result.isOk);
     expect(result.value.posts.map((post) => toItem(post))).toEqual(VALID_ITEMS);
@@ -122,9 +125,9 @@ describe("DjinniSource", () => {
   });
 
   it("fails when the connector fails", async () => {
-    const { source } = createSource(createRss(RSS_ITEMS), 503);
+    const { collector } = createCollector(createRss(RSS_ITEMS), 503);
 
-    const result = await source.collect(SETTINGS);
+    const result = await collector.collect(SETTINGS);
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(SourceFailedError);
@@ -132,10 +135,10 @@ describe("DjinniSource", () => {
 
   it("aborts the request with the given signal", async () => {
     const rss = new RssConnector(new HttpClient({ fetch: fetchUntilAborted, retry: false }));
-    const source = new DjinniSource(rss, new SourceRegistry());
+    const collector = new DjinniCollector(rss, new SourceCollectorRegistry());
     const controller = new AbortController();
 
-    const pending = source.collect(SETTINGS, controller.signal);
+    const pending = collector.collect(SETTINGS, controller.signal);
     controller.abort();
     const result = await pending;
 

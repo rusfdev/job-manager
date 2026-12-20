@@ -12,10 +12,12 @@ http:
     type: json
     data: |-
       {
-        "sourceKey": "djinni",
-        "settings": {
-          "keywords": ["Node", "TypeScript", "Node"],
-          "excludeKeywords": ["PHP"]
+        "source": {
+          "key": "djinni",
+          "settings": {
+            "keywords": ["Node", "TypeScript", "Node"],
+            "excludeKeywords": ["PHP"]
+          }
         },
         "interval": 60,
         "active": true

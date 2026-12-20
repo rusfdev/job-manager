@@ -4,7 +4,7 @@ import { XMLParser } from "fast-xml-parser";
 import { SyntaxValidator } from "fast-xml-validator";
 import { z } from "zod";
 import { err, ok, type Result } from "@job-manager/lib";
-import { SourceFailedError } from "../errors/source-failed-error.js";
+import { SourceFailedError } from "../../errors/source-failed-error.js";
 
 const RssDocument = z.object({
   rss: z.object({

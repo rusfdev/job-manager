@@ -14,16 +14,14 @@ export type RejectedPost = {
   reason: unknown;
 };
 
-export type CollectSourceResult = Result<
-  {
-    posts: ParsedPost[];
-    rejected: RejectedPost[];
-  },
-  SourceFailedError
->;
+export type CollectedPosts = {
+  posts: ParsedPost[];
+  rejected: RejectedPost[];
+};
 
-export interface Source<K extends SourceKey = SourceKey> {
+export type CollectSourceResult = Result<CollectedPosts, SourceFailedError>;
+
+export interface SourceCollector<K extends SourceKey = SourceKey> {
   readonly key: K;
-  readonly name: string;
   collect(settings: SourceSettingsOf<K>, signal?: AbortSignal): Promise<CollectSourceResult>;
 }
