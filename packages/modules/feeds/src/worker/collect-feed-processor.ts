@@ -16,13 +16,7 @@ export class CollectFeedProcessor extends WorkerHost {
   }
 
   async process(job: Job): Promise<void> {
-    const parsed = CollectFeedJobData.safeParse(job.data);
-    if (!parsed.success) {
-      this.logger.error({ jobId: job.id, issues: parsed.error.issues });
-      return;
-    }
-
-    const { feedId } = parsed.data;
+    const { feedId } = CollectFeedJobData.parse(job.data);
 
     const result = await this.collectFeed.execute({
       feedId,
