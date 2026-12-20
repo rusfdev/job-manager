@@ -1,25 +1,21 @@
 import { Injectable } from "@nestjs/common";
 import { err, ok, type Result } from "@job-manager/lib";
-import { type CommandHandler, UniqueConstraintError } from "@job-manager/common";
-import type { FeedId, FeedInterval, RawSourceSettings } from "@job-manager/contracts/feeds";
+import type { CommandHandler } from "@job-manager/common";
+import type { FeedId, FeedInterval, SourceSettings } from "@job-manager/contracts/feeds";
 import type { UserId } from "@job-manager/contracts/users";
 import type { InvalidFeedSettingsError } from "../domain/errors/invalid-feed-settings-error.js";
-import { FeedAlreadyExistsError } from "../errors/feed-already-exists-error.js";
 import { FeedNotFoundError } from "../errors/feed-not-found-error.js";
 import { FeedRepository } from "../repositories/feed-repository.js";
 
 export type UpdateFeedCommand = {
   ownerId: UserId;
   feedId: FeedId;
-  settings?: RawSourceSettings | undefined;
+  settings?: SourceSettings | undefined;
   interval?: FeedInterval | undefined;
   active?: boolean | undefined;
 };
 
-export type UpdateFeedResult = Result<
-  void,
-  FeedNotFoundError | InvalidFeedSettingsError | FeedAlreadyExistsError
->;
+export type UpdateFeedResult = Result<void, FeedNotFoundError | InvalidFeedSettingsError>;
 
 @Injectable()
 export class UpdateFeedHandler implements CommandHandler<UpdateFeedCommand, UpdateFeedResult> {
@@ -34,14 +30,7 @@ export class UpdateFeedHandler implements CommandHandler<UpdateFeedCommand, Upda
     const updated = feed.update(rest);
     if (!updated.isOk) return updated;
 
-    try {
-      await this.feeds.save(feed);
-    } catch (e) {
-      if (e instanceof UniqueConstraintError) {
-        return err(new FeedAlreadyExistsError());
-      }
-      throw e;
-    }
+    await this.feeds.save(feed);
 
     return ok();
   }

@@ -5,4 +5,6 @@ export { DeleteFeedHandler } from "./commands/delete-feed.js";
 export { RequestDueFeedCollectionsHandler } from "./commands/request-due-feed-collections.js";
 export { RequestFeedCollectionHandler } from "./commands/request-feed-collection.js";
 export { UpdateFeedHandler } from "./commands/update-feed.js";
+export { GetFeedHandler } from "./queries/get-feed.js";
+export { GetFeedListHandler } from "./queries/get-feed-list.js";
 export { COLLECT_FEED_QUEUE_NAME, CollectFeedJobData } from "./queues/collect-feed-queue.js";

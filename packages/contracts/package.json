@@ -34,7 +34,8 @@
   },
   "dependencies": {
     "@job-manager/lib": "workspace:*",
-    "lodash-es": "catalog:"
+    "lodash-es": "catalog:",
+    "type-fest": "catalog:"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",

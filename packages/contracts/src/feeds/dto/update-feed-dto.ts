@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { FeedInterval } from "../feed/feed-interval.js";
-import { RawSourceSettings } from "../source/source-settings.js";
+import { SourceSettings } from "../source/source.js";
 
 export const UpdateFeedDto = z
   .object({
-    settings: RawSourceSettings.optional(),
+    settings: SourceSettings.optional(),
     interval: FeedInterval.optional(),
     active: z.boolean().optional(),
   })

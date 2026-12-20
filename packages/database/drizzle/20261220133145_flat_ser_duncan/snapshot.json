@@ -1,0 +1,64 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "8078eb17-d613-4f39-861a-03a30146b66e",
+  "prevIds": [
+    "a227b073-3fe9-4e1a-a0cb-fd257b06dd16"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "feeds"
+      ],
+      "writes": [
+        "s|uq|public.feeds.feeds_owner_id_source_key_settings_hash_unique",
+        "n|uq|public.feeds.feeds_owner_id_source_key_settings_hash_unique",
+        "e|uq|public.feeds.feeds_owner_id_source_key_settings_hash_unique",
+        "n|con|public.feeds.feeds_owner_id_source_key_settings_hash_unique",
+        "n|rel|public.feeds_owner_id_source_key_settings_hash_unique"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public",
+        "e|col|public.feeds.owner_id",
+        "e|col|public.feeds.source_key",
+        "e|col|public.feeds.settings_hash"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.feeds.owner_id.settings_hash.source_key"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "feeds",
+        "settings_hash"
+      ],
+      "writes": [
+        "s|col|public.feeds.settings_hash",
+        "n|col|public.feeds.settings_hash",
+        "e|col|public.feeds.settings_hash"
+      ],
+      "reads": [
+        "n|tbl|public.feeds",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"feeds\",\"settings_hash\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"feeds\",\"feeds_owner_id_source_key_settings_hash_unique\"]"
+    }
+  ]
+}

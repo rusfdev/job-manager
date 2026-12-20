@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { generateId, unwrap } from "@job-manager/lib";
-import { SOURCE_SETTINGS } from "@job-manager/contracts/feeds";
+import { generateId } from "@job-manager/lib";
+import { FeedSource } from "@job-manager/contracts/feeds";
 import type { UserId } from "@job-manager/contracts/users";
 import { type Database, feeds as feedsTable } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";
@@ -30,15 +30,12 @@ function setup() {
 }
 
 function createFeed(ownerId: UserId, keyword: string): Feed {
-  return unwrap(
-    Feed.create({
-      now: NOW,
-      id: generateId(),
-      ownerId,
-      sourceKey: "djinni",
-      settings: SOURCE_SETTINGS["djinni"].raw.decode({ keywords: [keyword] }),
-    }),
-  );
+  return Feed.create({
+    now: NOW,
+    id: generateId(),
+    ownerId,
+    source: FeedSource.decode({ key: "djinni", settings: { keywords: [keyword] } }),
+  });
 }
 
 describe("RequestDueFeedCollectionsHandler", () => {

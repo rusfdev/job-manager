@@ -3,9 +3,14 @@ import { z } from "zod";
 import { ok } from "@job-manager/lib";
 import type { DjinniSettings } from "@job-manager/contracts/feeds";
 import { JobDescription, JobPosition, JobUrl } from "@job-manager/contracts/jobs";
-import { RssConnector } from "./rss-connector.js";
-import { SourceRegistry } from "./source-registry.js";
-import type { CollectSourceResult, RejectedPost, Source, ParsedPost } from "./source.js";
+import { RssConnector } from "../rss/rss-connector.js";
+import { SourceCollectorRegistry } from "../source-collector-registry.js";
+import type {
+  CollectSourceResult,
+  ParsedPost,
+  RejectedPost,
+  SourceCollector,
+} from "../source-collector.js";
 
 const DjinniPost = z.object({
   title: JobPosition,
@@ -14,25 +19,25 @@ const DjinniPost = z.object({
 });
 
 @Injectable()
-export class DjinniSource implements Source<"djinni"> {
+export class DjinniCollector implements SourceCollector<"djinni"> {
   readonly key = "djinni";
-  readonly name = "Djinni";
   readonly #rss: RssConnector;
 
-  constructor(rss: RssConnector, registry: SourceRegistry) {
+  constructor(rss: RssConnector, registry: SourceCollectorRegistry) {
     this.#rss = rss;
     registry.register(this);
   }
 
   private url(settings: DjinniSettings): URL {
     const url = new URL("https://djinni.co/jobs/rss/");
+    const { keywords, excludeKeywords = [] } = settings;
 
-    if (settings.keywords.length > 0) {
-      url.searchParams.set("any_of_keywords", settings.keywords.join(" "));
+    if (keywords.length > 0) {
+      url.searchParams.set("any_of_keywords", keywords.join(" "));
     }
 
-    if (settings.excludeKeywords.length > 0) {
-      url.searchParams.set("exclude_keywords", settings.excludeKeywords.join(" "));
+    if (excludeKeywords.length > 0) {
+      url.searchParams.set("exclude_keywords", excludeKeywords.join(" "));
     }
 
     return url;

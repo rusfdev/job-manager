@@ -18,22 +18,19 @@ export class CollectFeedProcessor extends WorkerHost {
   async process(job: Job): Promise<void> {
     const parsed = CollectFeedJobData.safeParse(job.data);
     if (!parsed.success) {
-      this.logger.error({
-        queue: COLLECT_FEED_QUEUE_NAME,
-        jobId: job.id,
-        name: job.name,
-        issues: parsed.error.issues,
-      });
+      this.logger.error({ jobId: job.id, issues: parsed.error.issues });
       return;
     }
 
     const { feedId } = parsed.data;
+
     const result = await this.collectFeed.execute({
       feedId,
       signal: AbortSignal.timeout(COLLECT_FEED_TIMEOUT_MS),
     });
-    if (!result.isOk) throw result.error;
 
-    this.logger.debug({ feedId, ...result.value });
+    if (!result.isOk) {
+      this.logger.warn({ feedId, error: result.error });
+    }
   }
 }

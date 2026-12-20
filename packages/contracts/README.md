@@ -21,8 +21,8 @@ place, HTTP API requests and responses, and contracts between modules.
 - A runtime enum is a `z.enum` of its values; code uses the string literals:
 
   ```ts
-  export const SourceKey = z.enum(["djinni", "telegram"]).meta({ id: "SourceKey" });
-  export type SourceKey = z.infer<typeof SourceKey>;
+  export const JobStatus = z.enum(["new", "applied", "rejected"]).meta({ id: "JobStatus" });
+  export type JobStatus = z.infer<typeof JobStatus>;
   ```
 
 ## Structure
@@ -37,7 +37,7 @@ src/
 │   └── dto/
 └── <module>/     entry point "./<module>", for example jobs/
     ├── index.ts
-    └── dto/      requests and responses: <name>.dto.ts
+    └── dto/      requests and responses: <name>-dto.ts
 ```
 
 Every DTO lives in the `dto/` folder of its domain.

@@ -8,11 +8,13 @@ import { DeleteFeedHandler } from "./commands/delete-feed.js";
 import { RequestDueFeedCollectionsHandler } from "./commands/request-due-feed-collections.js";
 import { RequestFeedCollectionHandler } from "./commands/request-feed-collection.js";
 import { UpdateFeedHandler } from "./commands/update-feed.js";
+import { GetFeedListHandler } from "./queries/get-feed-list.js";
+import { GetFeedHandler } from "./queries/get-feed.js";
 import { COLLECT_FEED_QUEUE_NAME, CollectFeedQueue } from "./queues/collect-feed-queue.js";
 import { FeedRepository } from "./repositories/feed-repository.js";
-import { DjinniSource } from "./sources/djinni-source.js";
-import { RssConnector } from "./sources/rss-connector.js";
-import { SourceRegistry } from "./sources/source-registry.js";
+import { DjinniCollector } from "./sources/djinni/djinni-collector.js";
+import { RssConnector } from "./sources/rss/rss-connector.js";
+import { SourceCollectorRegistry } from "./sources/source-collector-registry.js";
 
 const COMMANDS = [
   CreateFeedHandler,
@@ -23,7 +25,9 @@ const COMMANDS = [
   CollectFeedHandler,
 ];
 
-const SOURCES = [DjinniSource];
+const QUERIES = [GetFeedHandler, GetFeedListHandler];
+
+const COLLECTORS = [DjinniCollector];
 
 @Module({
   imports: [
@@ -34,11 +38,12 @@ const SOURCES = [DjinniSource];
   providers: [
     FeedRepository,
     CollectFeedQueue,
-    SourceRegistry,
+    SourceCollectorRegistry,
     RssConnector,
-    ...SOURCES,
+    ...COLLECTORS,
     ...COMMANDS,
+    ...QUERIES,
   ],
-  exports: COMMANDS,
+  exports: [...COMMANDS, ...QUERIES],
 })
 export class FeedsCoreModule {}

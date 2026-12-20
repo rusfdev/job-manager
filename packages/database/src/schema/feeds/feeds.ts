@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -7,7 +6,6 @@ import {
   snakeCase,
   text,
   timestamp,
-  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import type { AggregateVersion } from "@job-manager/common";
@@ -25,9 +23,6 @@ export const feeds = snakeCase.table(
       .references(() => users.id, { onDelete: "cascade" }),
     sourceKey: text().$type<SourceKey>().notNull(),
     settings: jsonb().$type<SourceSettings>().notNull(),
-    settingsHash: text()
-      .notNull()
-      .generatedAlwaysAs(sql`md5(settings::text)`),
     interval: integer().$type<FeedInterval>().notNull(),
     active: boolean().notNull(),
     lastCollectedAt: timestamp({ withTimezone: true }),
@@ -40,11 +35,6 @@ export const feeds = snakeCase.table(
       .$onUpdate(() => new Date()),
   },
   (table) => [
-    unique("feeds_owner_id_source_key_settings_hash_unique").on(
-      table.ownerId,
-      table.sourceKey,
-      table.settingsHash,
-    ),
     index("feeds_owner_id_created_at_idx").on(table.ownerId, table.createdAt),
     index("feeds_next_collection_at_idx").on(table.nextCollectionAt),
   ],
