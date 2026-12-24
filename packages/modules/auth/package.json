@@ -5,23 +5,26 @@
   "sideEffects": false,
   "exports": {
     "./api": {
-      "types": "./dist/auth-api.module.d.ts",
-      "default": "./dist/auth-api.module.js"
+      "types": "./dist/api/index.d.ts",
+      "default": "./dist/api/index.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
-    "lint:fix": "oxlint --fix ."
+    "lint:fix": "oxlint --fix .",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@job-manager/contracts": "workspace:*",
+    "@job-manager/common": "workspace:*",
+    "@job-manager/contract": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/lib": "workspace:*",
-    "@job-manager/users": "workspace:*"
+    "@job-manager/user": "workspace:*"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
     "@nestjs/authentication": "catalog:",
@@ -29,13 +32,15 @@
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "@nestjs/throttler": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
     "@types/node": "catalog:",
     "drizzle-orm": "catalog:",
     "oxlint": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
     "typescript": "catalog:",
-    "zod": "catalog:"
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "@nestjs/authentication": "catalog:",
@@ -43,13 +48,20 @@
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "@nestjs/throttler": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
     "drizzle-orm": "catalog:",
     "reflect-metadata": "catalog:",
-    "rxjs": "catalog:",
-    "zod": "catalog:"
+    "rxjs": "catalog:"
   },
   "peerDependenciesMeta": {
     "@nestjs/throttler": {
+      "optional": true
+    },
+    "@orpc/nest": {
+      "optional": true
+    },
+    "@orpc/server": {
       "optional": true
     }
   }

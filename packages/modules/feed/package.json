@@ -1,0 +1,82 @@
+{
+  "name": "@job-manager/feed",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "default": "./dist/api/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker/index.d.ts",
+      "default": "./dist/worker/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check-types": "tsc --noEmit",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@job-manager/common": "workspace:*",
+    "@job-manager/contract": "workspace:*",
+    "@job-manager/database": "workspace:*",
+    "@job-manager/lib": "workspace:*",
+    "@job-manager/vacancy": "workspace:*",
+    "fast-xml-parser": "^5.12.1",
+    "fast-xml-validator": "^1.4.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/typescript-config": "workspace:*",
+    "@nestjs/authentication": "catalog:",
+    "@nestjs/bullmq": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/drizzle": "catalog:",
+    "@nestjs/http-client": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
+    "@types/node": "catalog:",
+    "bullmq": "catalog:",
+    "drizzle-orm": "catalog:",
+    "ioredis": "catalog:",
+    "oxlint": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@nestjs/authentication": "catalog:",
+    "@nestjs/bullmq": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/drizzle": "catalog:",
+    "@nestjs/http-client": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
+    "bullmq": "catalog:",
+    "drizzle-orm": "catalog:",
+    "ioredis": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/authentication": {
+      "optional": true
+    },
+    "@orpc/nest": {
+      "optional": true
+    },
+    "@orpc/server": {
+      "optional": true
+    }
+  }
+}

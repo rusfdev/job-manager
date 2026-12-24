@@ -27,18 +27,16 @@ Documentation and code are written in English.
 
 - [docs/product.md](docs/product.md) — product description
 - [docs/adr/](docs/adr/) — architecture decisions
-- apps/api — NestJS API; apps/api/bruno — Bruno collection
+- apps/api — NestJS HTTP API on oRPC; apps/api/bruno — Bruno collection
 - apps/worker — NestJS worker: feed scheduler tick and collector
 - [packages/database](packages/database/README.md) — database
   schema and migrations
 - [packages/lib](packages/lib/README.md) — technical helpers without domain
   knowledge
-- [packages/common](packages/common/README.md) — errors, DDD building blocks
-  and ports shared by all modules
-- [packages/contracts](packages/contracts/README.md) — schemas and types of
-  domain concepts and DTOs, one entry point per domain
-- [packages/platform](packages/platform/README.md) — shared NestJS
-  infrastructure for apps
+- [packages/common](packages/common/README.md) — backend code shared by modules
+  and apps: errors, DDD building blocks, logger, oRPC exception filter
+- [packages/contract](packages/contract/README.md) — schemas and types of
+  domain concepts and the HTTP API contract, one entry point
 - [packages/modules](packages/modules/README.md) — modules, one per bounded
   context: what a module is, its folders and how it is linted
 - packages/oxlint-config, packages/typescript-config — shared lint

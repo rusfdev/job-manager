@@ -1,23 +1,19 @@
-import { z } from "zod";
+import type { Version } from "@job-manager/contract";
 import { Entity, type EntityProps } from "./entity.js";
 
-export const AggregateVersion = z.number().int().nonnegative().brand("AggregateVersion");
-
-export type AggregateVersion = z.infer<typeof AggregateVersion>;
-
 export interface AggregateRootProps<Id extends string = string> extends EntityProps<Id> {
-  version: AggregateVersion;
+  version: Version;
 }
 
 export abstract class AggregateRoot<Id extends string = string> extends Entity<Id> {
-  readonly #version: AggregateVersion;
+  readonly #version: Version;
 
   protected constructor(props: AggregateRootProps<Id>) {
     super(props);
     this.#version = props.version;
   }
 
-  get version(): AggregateVersion {
+  get version(): Version {
     return this.#version;
   }
 

@@ -12,14 +12,13 @@ Technical helpers without domain knowledge.
 
 ## Structure
 
-Code is grouped by purpose: one folder per concept, for example `id/` holds
-everything about identifiers. Small helpers that fit no single concept go to
-`utils/`.
+Code is grouped by purpose: one folder per concept, for example `result/`
+holds everything about `Result`. Small helpers that fit no single concept go
+to `utils/`.
 
 ```text
 src/
 ├── index.ts      the only entry point; re-exports every folder below
-├── id/           identifiers: defineId, generateId
 ├── result/       Result, ok, err, unwrap
 └── utils/        primitive helpers without a concept of their own
 ```

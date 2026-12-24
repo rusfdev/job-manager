@@ -1,6 +1,6 @@
-import { InternalError } from "./internal-error.js";
+import { BaseError } from "./base-error.js";
 
-export class UniqueConstraintError extends InternalError {
+export class UniqueConstraintError extends BaseError {
   readonly code = "UNIQUE_CONSTRAINT_VIOLATED";
 
   constructor(options?: ErrorOptions) {

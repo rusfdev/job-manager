@@ -1,7 +1,8 @@
-import { base } from "@job-manager/oxlint-config";
+import { base, nest } from "@job-manager/oxlint-config";
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
-  extends: [base],
-  env: base.env,
+  extends: [base, nest],
+  settings: nest.settings,
+  env: nest.env,
 });

@@ -11,9 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@job-manager/common": "workspace:*",
     "@job-manager/database": "workspace:*",
-    "@job-manager/feeds": "workspace:*",
-    "@job-manager/platform": "workspace:*",
+    "@job-manager/feed": "workspace:*",
     "@nestjs/bullmq": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",

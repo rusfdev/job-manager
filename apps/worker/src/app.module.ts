@@ -3,8 +3,8 @@ import { BullModule } from "@nestjs/bullmq";
 import { ConfigModule } from "@nestjs/config";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { HttpClientModule } from "@nestjs/http-client";
-import { LoggerModule } from "@job-manager/platform";
-import { FeedsWorkerModule } from "@job-manager/feeds/worker";
+import { LoggerModule } from "@job-manager/common";
+import { FeedWorkerModule } from "@job-manager/feed/worker";
 import { drizzleConfig } from "./config/drizzle.config.js";
 import { httpClientConfig } from "./config/http-client.config.js";
 import { loggerConfig } from "./config/logger.config.js";
@@ -17,7 +17,7 @@ import { redisConfig } from "./config/redis.config.js";
     DrizzleModule.forRootAsync(drizzleConfig.asProvider()),
     HttpClientModule.forRootAsync(httpClientConfig.asProvider()),
     BullModule.forRootAsync(redisConfig.asProvider()),
-    FeedsWorkerModule,
+    FeedWorkerModule,
   ],
 })
 export class AppModule {}
