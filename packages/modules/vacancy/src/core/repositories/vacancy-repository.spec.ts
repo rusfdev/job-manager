@@ -1,6 +1,6 @@
 import { assert, beforeAll, describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/lib";
-import { OptimisticConcurrencyError, UniqueConstraintError, generateId } from "@job-manager/common";
+import { generateId, unwrap } from "@job-manager/lib";
+import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
 import {
   type UserId,
   VacancyDescription,

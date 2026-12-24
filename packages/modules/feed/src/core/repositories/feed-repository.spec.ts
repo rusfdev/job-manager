@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { assert, beforeAll, describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/lib";
-import { OptimisticConcurrencyError, generateId } from "@job-manager/common";
+import { generateId, unwrap } from "@job-manager/lib";
+import { OptimisticConcurrencyError } from "@job-manager/common";
 import { DjinniSettings, FeedInterval, type UserId } from "@job-manager/contract";
 import { type Database, feeds as feedsTable } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";

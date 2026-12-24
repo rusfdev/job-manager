@@ -1,6 +1,5 @@
 import { assert, describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/lib";
-import { generateId } from "@job-manager/common";
+import { generateId, unwrap } from "@job-manager/lib";
 import {
   type UserId,
   VacancyDescription,

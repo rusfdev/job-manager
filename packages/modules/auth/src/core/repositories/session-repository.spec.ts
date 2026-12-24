@@ -1,6 +1,6 @@
 import { AuthenticationStorage, type SessionRecord } from "@nestjs/authentication";
 import { beforeAll, describe, expect, it } from "vitest";
-import { generateId } from "@job-manager/common";
+import { generateId } from "@job-manager/lib";
 import type { Database } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";
 import { createTestUser } from "../__tests__/create-test-user.js";
