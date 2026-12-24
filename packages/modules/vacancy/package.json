@@ -1,0 +1,75 @@
+{
+  "name": "@job-manager/vacancy",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "default": "./dist/api/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check-types": "tsc --noEmit",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@job-manager/common": "workspace:*",
+    "@job-manager/contract": "workspace:*",
+    "@job-manager/database": "workspace:*",
+    "@job-manager/lib": "workspace:*",
+    "lodash-es": "catalog:",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/typescript-config": "workspace:*",
+    "@nestjs/authentication": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/drizzle": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
+    "@types/lodash-es": "catalog:",
+    "@types/node": "catalog:",
+    "@types/sanitize-html": "^2.16.2",
+    "drizzle-orm": "catalog:",
+    "oxlint": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@nestjs/authentication": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/drizzle": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
+    "drizzle-orm": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/authentication": {
+      "optional": true
+    },
+    "@orpc/nest": {
+      "optional": true
+    },
+    "@orpc/server": {
+      "optional": true
+    }
+  }
+}

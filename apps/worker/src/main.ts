@@ -1,5 +1,5 @@
 import { NestFactory } from "@nestjs/core";
-import { Logger } from "@job-manager/platform";
+import { Logger } from "@job-manager/common";
 import { AppModule } from "./app.module.js";
 
 async function bootstrap() {

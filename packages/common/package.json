@@ -13,16 +13,44 @@
     "build": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
-    "lint:fix": "oxlint --fix ."
+    "lint:fix": "oxlint --fix .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@job-manager/contract": "workspace:*",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
+    "@types/node": "catalog:",
     "oxlint": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
     "typescript": "catalog:",
+    "vitest": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@orpc/nest": "catalog:",
+    "@orpc/server": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
     "zod": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@orpc/nest": {
+      "optional": true
+    },
+    "@orpc/server": {
+      "optional": true
+    }
   }
 }

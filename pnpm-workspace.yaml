@@ -15,6 +15,13 @@ catalog:
   "@nestjs/drizzle": "^0.0.2"
   "@nestjs/http-client": "^1.0.0"
   "@nestjs/throttler": "^6.8.0"
+  "@orpc/client": "2.0.0-beta.55"
+  "@orpc/contract": "2.0.0-beta.55"
+  "@orpc/json-schema": "2.0.0-beta.55"
+  "@orpc/nest": "2.0.0-beta.55"
+  "@orpc/openapi": "2.0.0-beta.55"
+  "@orpc/server": "2.0.0-beta.55"
+  "@orpc/zod": "2.0.0-beta.55"
   "@types/node": "^24.0.0"
   "bullmq": "^6.7.14"
   "ioredis": "^6.1.1"
@@ -34,7 +41,6 @@ catalog:
 engineStrict: true
 
 allowBuilds:
-  "@scarf/scarf": true
   "esbuild": true
   "msgpackr-extract": false
 

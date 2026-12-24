@@ -1,9 +1,12 @@
-import { ConflictError } from "./conflict-error.js";
+import { BaseError } from "./base-error.js";
 
-export class OptimisticConcurrencyError extends ConflictError {
+export class OptimisticConcurrencyError extends BaseError {
   readonly code = "OPTIMISTIC_CONCURRENCY_ERROR";
 
-  constructor(options?: ErrorOptions) {
-    super("Optimistic concurrency error", options);
+  constructor(
+    readonly entityId: string,
+    options?: ErrorOptions,
+  ) {
+    super(`Optimistic concurrency error: ${entityId}`, options);
   }
 }

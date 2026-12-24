@@ -6,17 +6,12 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
-import { AppError, type ErrorKind } from "@job-manager/common";
-import type { ApiErrorDto } from "@job-manager/contracts";
-import { Logger } from "@job-manager/platform";
+import { Logger } from "@job-manager/common";
 
-const HTTP_STATUS_BY_ERROR_KIND: Record<ErrorKind, HttpStatus> = {
-  validation: HttpStatus.BAD_REQUEST,
-  unauthenticated: HttpStatus.UNAUTHORIZED,
-  forbidden: HttpStatus.FORBIDDEN,
-  not_found: HttpStatus.NOT_FOUND,
-  conflict: HttpStatus.CONFLICT,
-  internal: HttpStatus.INTERNAL_SERVER_ERROR,
+type ApiError = {
+  statusCode: number;
+  errorCode?: string | undefined;
+  message: string;
 };
 
 @Catch()
@@ -34,11 +29,7 @@ export class CatchAllFilter implements ExceptionFilter {
     httpAdapter.reply(ctx.getResponse(), response, response.statusCode);
   }
 
-  private toApiError(exception: unknown): ApiErrorDto {
-    if (exception instanceof AppError && exception.kind !== "internal") {
-      return this.fromAppError(exception);
-    }
-
+  private toApiError(exception: unknown): ApiError {
     if (exception instanceof HttpException) {
       return this.fromHttpException(exception);
     }
@@ -51,15 +42,7 @@ export class CatchAllFilter implements ExceptionFilter {
     };
   }
 
-  private fromAppError(error: AppError): ApiErrorDto {
-    return {
-      statusCode: HTTP_STATUS_BY_ERROR_KIND[error.kind],
-      errorCode: error.code,
-      message: error.message,
-    };
-  }
-
-  private fromHttpException(exception: HttpException): ApiErrorDto {
+  private fromHttpException(exception: HttpException): ApiError {
     return {
       statusCode: exception.getStatus(),
       errorCode: exception.errorCode,
