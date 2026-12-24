@@ -17,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@job-manager/lib": "workspace:*",
     "@orpc/contract": "catalog:",
     "@orpc/openapi": "catalog:",
     "type-fest": "catalog:"

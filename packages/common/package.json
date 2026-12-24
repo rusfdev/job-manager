@@ -17,8 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@job-manager/contract": "workspace:*",
-    "uuid": "^14.0.3"
+    "@job-manager/contract": "workspace:*"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",

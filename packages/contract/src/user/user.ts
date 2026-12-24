@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineId } from "../common/define-id.js";
+import { defineId } from "@job-manager/lib";
 import { Email } from "../common/email.js";
 import { IsoDateTime } from "../common/time.js";
 

@@ -1,8 +1,7 @@
 import { PasswordHasher } from "@nestjs/authentication";
 import { eq } from "drizzle-orm";
 import { assert, beforeAll, describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/lib";
-import { generateId } from "@job-manager/common";
+import { generateId, unwrap } from "@job-manager/lib";
 import { Email, IsoDateTime, Password } from "@job-manager/contract";
 import { type Database, users } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";

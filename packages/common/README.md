@@ -25,7 +25,7 @@ src/
 ├── logger/       Logger, LoggerModule
 ├── pagination/   toPage
 └── *.ts          AggregateRoot, Entity, ValueObject, CommandHandler, QueryHandler,
-                  queue schemas, generateId
+                  queue schemas
 ```
 
 `OrpcExceptionFilter` answers in the oRPC error format to errors raised outside

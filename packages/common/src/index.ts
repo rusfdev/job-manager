@@ -4,7 +4,6 @@ export * from "./date/to-iso-date-time.js";
 export * from "./entity.js";
 export * from "./errors/index.js";
 export * from "./filters/orpc-exception-filter.js";
-export * from "./generate-id.js";
 export * from "./logger/index.js";
 export * from "./pagination/to-page.js";
 export * from "./query.js";

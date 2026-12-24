@@ -19,6 +19,7 @@ to `utils/`.
 ```text
 src/
 ├── index.ts      the only entry point; re-exports every folder below
+├── id/           defineId, generateId: an id is a UUID v7
 ├── result/       Result, ok, err, unwrap
 └── utils/        primitive helpers without a concept of their own
 ```

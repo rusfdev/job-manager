@@ -1,5 +1,6 @@
 import { assert, beforeAll, describe, expect, it } from "vitest";
-import { OptimisticConcurrencyError, UniqueConstraintError, generateId } from "@job-manager/common";
+import { generateId } from "@job-manager/lib";
+import { OptimisticConcurrencyError, UniqueConstraintError } from "@job-manager/common";
 import { Email } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";

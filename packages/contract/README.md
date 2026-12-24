@@ -10,7 +10,7 @@ description of the HTTP API.
 - What nothing outside its module uses stays in the module. Move it here only
   when it is needed outside the module.
 - Business rules stay in modules.
-- Depends on no other package of the repo.
+- Depends only on `@job-manager/lib`.
 - A schema and its type share one name, without a `Schema` suffix:
 
   ```ts
@@ -60,7 +60,7 @@ src/
   folder decides what is public; the root one only exports the folders.
 - In the `index.ts` of a folder, `export *` a file that is public as a whole, list
   the names of a file that also has internal ones, for example `pagination.ts`,
-  and leave out an internal file, for example `define-id.ts` or `*-contract.ts`.
+  and leave out an internal file, for example `*-contract.ts`.
 - Inside the package import the file, never `index.ts`.
 
 ## REST API
@@ -120,7 +120,7 @@ The HTTP API is strictly REST. oRPC only describes it.
 | Constant                      | kind of the value first       | `MIN_PASSWORD_LENGTH`    |
 | Limit of source settings      | `<SOURCE>_<LIMIT>`            | `DJINNI_MAX_KEYWORDS`    |
 | Business error code           | the `code` of the error class | `EMAIL_ALREADY_EXISTS`   |
-| Schema factory                | `define<What>`                | `defineId`, `definePage` |
+| Schema factory                | `define<What>`                | `definePage`             |
 | API description of a resource | `<resource>`                  | `feed`                   |
 | Whole API                     | `contract`                    | `contract.feed.list`     |
 

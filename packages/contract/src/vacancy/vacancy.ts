@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineId } from "../common/define-id.js";
+import { defineId } from "@job-manager/lib";
 import { definePage, definePageInput } from "../common/pagination.js";
 import { IsoDateTime } from "../common/time.js";
 import { VacancyUrl } from "./vacancy-url.js";

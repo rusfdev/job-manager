@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { err, ok, type Result } from "@job-manager/lib";
-import { type CommandHandler, generateId } from "@job-manager/common";
+import { err, generateId, ok, type Result } from "@job-manager/lib";
+import type { CommandHandler } from "@job-manager/common";
 import type { FeedId, FeedInterval, FeedSource, UserId } from "@job-manager/contract";
 import { Feed } from "../domain/feed.js";
 import { UnknownSourceError } from "../errors/unknown-source-error.js";

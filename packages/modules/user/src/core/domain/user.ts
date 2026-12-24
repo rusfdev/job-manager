@@ -1,4 +1,5 @@
-import { AggregateRoot, type AggregateRootProps, generateId } from "@job-manager/common";
+import { generateId } from "@job-manager/lib";
+import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
 import { type Email, type UserId, Version } from "@job-manager/contract";
 
 interface UserProps extends AggregateRootProps<UserId> {
