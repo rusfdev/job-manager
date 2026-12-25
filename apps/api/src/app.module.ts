@@ -10,7 +10,7 @@ import { onError, toORPCError } from "@orpc/server";
 import { RequestLimitHandlerPlugin } from "@orpc/server/plugins";
 import { ZodToJsonSchemaConverter } from "@orpc/zod";
 import { Logger, LoggerModule } from "@job-manager/common";
-import { createDatabase } from "@job-manager/database";
+import { database } from "@job-manager/database";
 import { AuthApiModule } from "@job-manager/auth/api";
 import { UserApiModule } from "@job-manager/user/api";
 import { FeedApiModule } from "@job-manager/feed/api";
@@ -26,7 +26,7 @@ const MAX_BODY_SIZE = 100 * 1024;
       logLevels: env.LOG_LEVELS,
     }),
     DrizzleModule.forRoot({
-      db: createDatabase({ url: env.DATABASE_URL }),
+      db: database({ url: env.DATABASE_URL }),
       autoCloseConnection: true,
     }),
     ThrottlerModule.forRoot({
