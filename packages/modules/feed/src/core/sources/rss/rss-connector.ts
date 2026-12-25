@@ -3,7 +3,7 @@ import { HttpClient } from "@nestjs/http-client";
 import { XMLParser } from "fast-xml-parser";
 import { SyntaxValidator } from "fast-xml-validator";
 import { z } from "zod";
-import { err, ok, type Result } from "@job-manager/lib";
+import { err, ok, type Result } from "@job-manager/lib/result";
 import { SourceFailedError } from "../../errors/source-failed-error.js";
 
 const RssDocument = z.object({

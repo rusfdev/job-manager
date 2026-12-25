@@ -1,10 +1,11 @@
 import { Injectable, type OnApplicationBootstrap } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
 import type { Queue } from "bullmq";
+import { minutesToMs } from "@job-manager/lib/time";
 
 export const COLLECT_DUE_FEEDS_QUEUE_NAME = "collect-due-feeds";
 
-const COLLECT_DUE_FEEDS_EVERY_MS = 60_000;
+const COLLECT_DUE_FEEDS_EVERY_MS = minutesToMs(1);
 
 @Injectable()
 export class CollectDueFeedsSchedule implements OnApplicationBootstrap {

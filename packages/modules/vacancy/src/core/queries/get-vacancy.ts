@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq } from "drizzle-orm";
-import { err, ok, type Result } from "@job-manager/lib";
+import { err, ok, type Result } from "@job-manager/lib/result";
 import type { QueryHandler } from "@job-manager/common";
 import type { UserId, Vacancy, VacancyId } from "@job-manager/contract";
 import { type Database, vacancies } from "@job-manager/database";

@@ -1,4 +1,5 @@
-import { err, generateId, ok, type Result } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
+import { err, ok, type Result } from "@job-manager/lib/result";
 import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
 import {
   type UserId,

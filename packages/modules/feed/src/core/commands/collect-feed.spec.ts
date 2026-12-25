@@ -1,5 +1,6 @@
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { err, generateId, ok } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
+import { err, ok } from "@job-manager/lib/result";
 import {
   DjinniSettings,
   type FeedId,

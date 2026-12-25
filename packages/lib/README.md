@@ -12,17 +12,16 @@ Technical helpers without domain knowledge.
 
 ## Structure
 
-Code is grouped by purpose: one folder per concept, for example `result/`
-holds everything about `Result`. Small helpers that fit no single concept go
-to `utils/`.
+A set of small libraries, one folder and one entry point per topic, for example
+`@job-manager/lib/result`. There is no common entry point and no folder for
+helpers without a topic.
 
 ```text
 src/
-├── index.ts      the only entry point; re-exports every folder below
-├── id/           defineId, generateId: an id is a UUID v7
-├── result/       Result, ok, err, unwrap
-└── utils/        primitive helpers without a concept of their own
+├── assert/   guards against cases that must not happen
+├── id/       identifiers: an id is a UUID v7
+├── result/   success or error as a value
+└── time/     durations in milliseconds
 ```
 
-Every folder has its own `index.ts`. A new folder also needs a re-export in
-`src/index.ts`.
+A new topic also needs an entry in `exports` of `package.json`.

@@ -1,6 +1,6 @@
 import { isEqual } from "lodash-es";
 import sanitizeHtml from "sanitize-html";
-import { err, ok, type Result } from "@job-manager/lib";
+import { err, ok, type Result } from "@job-manager/lib/result";
 import { ValueObject } from "@job-manager/common";
 import { VacancyDescription, type VacancyPosition, type VacancyUrl } from "@job-manager/contract";
 import { InvalidVacancyPostError } from "./errors/invalid-vacancy-post-error.js";

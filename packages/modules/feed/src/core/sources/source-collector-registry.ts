@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { err, type Result } from "@job-manager/lib";
+import { err, type Result } from "@job-manager/lib/result";
 import type { FeedSource, SourceKey } from "@job-manager/contract";
 import type { SourceFailedError } from "../errors/source-failed-error.js";
 import { UnknownSourceError } from "../errors/unknown-source-error.js";

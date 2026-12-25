@@ -1,5 +1,5 @@
 import { assert, describe, expect, it, vi } from "vitest";
-import { ok } from "@job-manager/lib";
+import { ok } from "@job-manager/lib/result";
 import { FeedSource } from "@job-manager/contract";
 import { createCollector } from "../__tests__/create-collector.js";
 import { UnknownSourceError } from "../errors/unknown-source-error.js";

@@ -3,12 +3,13 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { reset } from "drizzle-seed";
 import { inject } from "vitest";
 import type { TestProject } from "vitest/node";
+import { daysToMs } from "@job-manager/lib/time";
 import { database, type Database, MIGRATIONS_FOLDER, schema } from "@job-manager/database";
 import { env } from "../env.js";
 
 const TEMPLATE_DATABASE_KEY = "template_database";
 const DATABASE_PREFIX = "test";
-const DAY_MS = 24 * 60 * 60 * 1000;
+const DATABASE_LIFETIME_MS = daysToMs(1);
 
 declare module "vitest" {
   export interface ProvidedContext {
@@ -54,7 +55,7 @@ async function createTemplateDatabase(): Promise<string> {
 
 async function dropOldDatabases(): Promise<void> {
   const format = `^${DATABASE_PREFIX}_[0-9]{13}(_[0-9a-f]{8}){1,2}$`;
-  const oldest = `${DATABASE_PREFIX}_${Date.now() - DAY_MS}`;
+  const oldest = `${DATABASE_PREFIX}_${Date.now() - DATABASE_LIFETIME_MS}`;
   await dropDatabasesWhere(`datname ~ '${format}' and datname < '${oldest}'`);
 }
 

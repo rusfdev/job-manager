@@ -1,4 +1,4 @@
-import type { Result } from "@job-manager/lib";
+import type { Result } from "@job-manager/lib/result";
 import type {
   SourceKey,
   SourceSettingsOf,

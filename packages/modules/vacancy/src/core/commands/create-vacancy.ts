@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { err, ok, type Result } from "@job-manager/lib";
+import { err, ok, type Result } from "@job-manager/lib/result";
 import { type CommandHandler, UniqueConstraintError } from "@job-manager/common";
 import type {
   UserId,

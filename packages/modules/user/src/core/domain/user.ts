@@ -1,4 +1,4 @@
-import { generateId } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
 import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
 import { type Email, type UserId, Version } from "@job-manager/contract";
 

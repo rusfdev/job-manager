@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PasswordHasher } from "@nestjs/authentication";
-import { ok, err, type Result } from "@job-manager/lib";
+import { ok, err, type Result } from "@job-manager/lib/result";
 import { type CommandHandler, UniqueConstraintError } from "@job-manager/common";
 import type { Email, Password, UserId } from "@job-manager/contract";
 import { User } from "../domain/user.js";

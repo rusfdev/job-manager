@@ -4,9 +4,21 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "default": "./dist/index.js"
+    "./assert": {
+      "types": "./src/assert/index.ts",
+      "default": "./dist/assert/index.js"
+    },
+    "./id": {
+      "types": "./src/id/index.ts",
+      "default": "./dist/id/index.js"
+    },
+    "./result": {
+      "types": "./src/result/index.ts",
+      "default": "./dist/result/index.js"
+    },
+    "./time": {
+      "types": "./src/time/index.ts",
+      "default": "./dist/time/index.js"
     }
   },
   "scripts": {
