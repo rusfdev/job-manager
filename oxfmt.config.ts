@@ -35,6 +35,10 @@ export default defineConfig({
         elementNamePattern: ["@job-manager/database", "@job-manager/database/**"],
       },
       {
+        groupName: "job-manager-testing",
+        elementNamePattern: ["@job-manager/testing", "@job-manager/testing/**"],
+      },
+      {
         groupName: "job-manager-auth",
         elementNamePattern: ["@job-manager/auth", "@job-manager/auth/**"],
       },
@@ -61,6 +65,7 @@ export default defineConfig({
       "job-manager-common",
       "job-manager-contract",
       "job-manager-database",
+      "job-manager-testing",
       "job-manager-auth",
       "job-manager-user",
       "job-manager-feed",

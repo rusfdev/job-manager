@@ -1,4 +1,6 @@
-# Local development database and queue. Credentials are for these containers only.
+# Local databases and queues for development and tests. Credentials are for these containers only.
+name: job-manager
+
 services:
   postgres:
     image: postgres:18.6
@@ -31,6 +33,37 @@ services:
       start_period: 5s
     volumes:
       - redis-data:/data
+
+  postgres-test:
+    image: postgres:18.6
+    command: ["postgres", "-c", "fsync=off", "-c", "max_connections=300"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:15433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+    tmpfs:
+      - /var/lib/postgresql
+
+  redis-test:
+    image: redis:8
+    command: ["redis-server", "--save", "", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:16380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
+    tmpfs:
+      - /data
 
 volumes:
   postgres-data:

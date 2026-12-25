@@ -15,10 +15,12 @@ Documentation and code are written in English.
 - `pnpm test` — run unit tests in all workspaces.
 - `pnpm lint` / `pnpm lint:fix` — lint with oxlint; fix what it can.
 - `pnpm format` / `pnpm format:fix` — check formatting with oxfmt; fix it.
-- `pnpm db:up` — start Postgres and Redis in Docker.
-- `pnpm db:down` — stop Postgres and Redis; data is kept.
-- `pnpm db:reset` — delete all local data, start Postgres and Redis and apply
-  migrations.
+- `pnpm db:up` — start Postgres and Redis in Docker, for development and for
+  tests. All worktrees share them.
+- `pnpm db:down` — stop Postgres and Redis for all worktrees; development data
+  is kept.
+- `pnpm db:reset` — delete the local data of all worktrees, start Postgres and
+  Redis and apply migrations.
 - `pnpm db:migrate` — apply pending migrations; needs `pnpm db:up` first.
 - `pnpm db:studio` — browse the local database in Drizzle Studio.
 - `pnpm db:generate` — write a migration from schema changes in
@@ -38,6 +40,7 @@ Documentation and code are written in English.
   and apps: errors, DDD building blocks, logger, oRPC exception filter
 - [packages/contract](packages/contract/README.md) — schemas and types of
   domain concepts and the HTTP API contract, one entry point
+- [packages/testing](packages/testing/README.md) — shared code for backend tests
 - [packages/modules](packages/modules/README.md) — modules, one per bounded
   context: what a module is, its folders and how it is linted
 - packages/oxlint-config, packages/typescript-config — shared lint

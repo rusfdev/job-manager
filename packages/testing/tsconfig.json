@@ -1,0 +1,9 @@
+{
+  "extends": "@job-manager/typescript-config/node.json",
+  "compilerOptions": {
+    "declaration": true,
+    "rootDir": "./src",
+    "outDir": "./dist"
+  },
+  "include": ["src"]
+}
