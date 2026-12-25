@@ -1,6 +1,14 @@
 {
   "$schema": "https://v2-11-10.turborepo.dev/schema.json",
   "agentGuidance": false,
+  "globalPassThroughEnv": [
+    "API_PORT",
+    "DATABASE_URL",
+    "LOG_LEVELS",
+    "REDIS_URL",
+    "THROTTLER_LIMIT",
+    "THROTTLER_TTL_MS"
+  ],
   "tasks": {
     "dev": {
       "cache": false,

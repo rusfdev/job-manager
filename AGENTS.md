@@ -7,7 +7,8 @@ Documentation and code are written in English.
 
 ## Commands
 
-- First run: copy every `.env.example` in the repo to `.env` next to it.
+- First run: copy `.env.example` to `.env` in the repository root. The apps and
+  drizzle-kit read this file. Bruno has its own in apps/api/bruno.
 - `pnpm dev` — build packages once and run the apps in watch mode.
 - `pnpm build` — build all apps and packages.
 - `pnpm check-types` — type-check all workspaces.
