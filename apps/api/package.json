@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nest start --watch",
+    "dev": "dotenv -e ../../.env -- nest start --watch",
     "build": "nest build",
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "dotenv -e ../../.env -- vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
     "@job-manager/auth": "workspace:*",
@@ -23,7 +23,6 @@
     "@nestjs/authentication": "catalog:",
     "@nestjs/bullmq": "catalog:",
     "@nestjs/common": "catalog:",
-    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "@nestjs/http-client": "catalog:",
@@ -54,6 +53,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "catalog:",
     "@types/supertest": "^7.0.0",
+    "dotenv-cli": "catalog:",
     "oxlint": "catalog:",
     "supertest": "^7.0.0",
     "typescript": "catalog:",
