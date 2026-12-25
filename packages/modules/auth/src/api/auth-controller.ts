@@ -3,7 +3,7 @@ import { Public, SignInService } from "@nestjs/authentication";
 import { minutes, Throttle } from "@nestjs/throttler";
 import { Implement } from "@orpc/nest";
 import { implement, ORPCError } from "@orpc/server";
-import { assertNever } from "@job-manager/lib";
+import { assertNever } from "@job-manager/lib/assert";
 import { OrpcExceptionFilter } from "@job-manager/common";
 import { contract, type UserId } from "@job-manager/contract";
 import { CreateUserHandler, VerifyCredentialsHandler } from "@job-manager/user";

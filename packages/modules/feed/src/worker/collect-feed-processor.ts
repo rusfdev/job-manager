@@ -1,10 +1,11 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import type { Job } from "bullmq";
+import { minutesToMs } from "@job-manager/lib/time";
 import { Logger } from "@job-manager/common";
 import { COLLECT_FEED_QUEUE_NAME, CollectFeedHandler, CollectFeedJobData } from "../core/index.js";
 
 const CONCURRENCY = 5;
-const COLLECT_FEED_TIMEOUT_MS = 300_000;
+const COLLECT_FEED_TIMEOUT_MS = minutesToMs(5);
 
 @Processor(COLLECT_FEED_QUEUE_NAME, { concurrency: CONCURRENCY })
 export class CollectFeedProcessor extends WorkerHost {

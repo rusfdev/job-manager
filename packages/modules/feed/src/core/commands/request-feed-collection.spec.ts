@@ -1,5 +1,5 @@
 import { assert, beforeAll, describe, expect, it, vi } from "vitest";
-import { generateId } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
 import { DjinniSettings, type FeedId } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";

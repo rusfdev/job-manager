@@ -1,4 +1,4 @@
-import { ok } from "@job-manager/lib";
+import { ok } from "@job-manager/lib/result";
 import type { SourceKey } from "@job-manager/contract";
 import type { SourceCollector } from "../sources/source-collector.js";
 

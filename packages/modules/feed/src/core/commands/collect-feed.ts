@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { ok, type Result } from "@job-manager/lib";
+import { ok, type Result } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
 import type { FeedId, UserId } from "@job-manager/contract";
 import { ImportVacanciesHandler } from "@job-manager/vacancy";

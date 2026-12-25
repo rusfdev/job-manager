@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { z } from "zod";
-import { ok } from "@job-manager/lib";
+import { ok } from "@job-manager/lib/result";
 import {
   type SourceSettingsOf,
   VacancyDescription,

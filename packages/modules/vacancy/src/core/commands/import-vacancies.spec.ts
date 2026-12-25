@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { unwrap } from "@job-manager/lib";
+import { unwrap } from "@job-manager/lib/result";
 import { VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
 import { type Database, vacancies as vacanciesTable } from "@job-manager/database";
 import { createTestDatabase } from "@job-manager/database/testing";

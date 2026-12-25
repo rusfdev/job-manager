@@ -1,4 +1,4 @@
-import { generateId } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
 import { Email, type UserId, Version } from "@job-manager/contract";
 import { type Database, users } from "@job-manager/database";
 

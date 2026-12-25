@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from "vitest";
-import { generateId } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
 import {
   DjinniSettings,
   type FeedId,

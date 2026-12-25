@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/lib";
+import { unwrap } from "@job-manager/lib/result";
 import { VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
 import { InvalidVacancyPostError } from "./errors/invalid-vacancy-post-error.js";
 import { VacancyPost, type VacancyPostProps } from "./vacancy-post.js";

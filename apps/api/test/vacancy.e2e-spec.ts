@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { generateId } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
 import type { VacancyId } from "@job-manager/contract";
 import { describeRoutes } from "./describe-routes.js";
 import { startApi } from "./start-api.js";

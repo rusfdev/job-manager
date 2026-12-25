@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { err, generateId, ok, type Result } from "@job-manager/lib";
+import { generateId } from "@job-manager/lib/id";
+import { err, ok, type Result } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
 import type { FeedId, FeedInterval, FeedSource, UserId } from "@job-manager/contract";
 import { Feed } from "../domain/feed.js";

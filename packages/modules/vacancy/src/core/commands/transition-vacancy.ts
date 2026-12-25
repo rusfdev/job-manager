@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { err, ok, type Result } from "@job-manager/lib";
+import { err, ok, type Result } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
 import type { UserId, VacancyId, VacancyTransition } from "@job-manager/contract";
 import type { InvalidVacancyTransitionError } from "../domain/errors/invalid-vacancy-transition-error.js";

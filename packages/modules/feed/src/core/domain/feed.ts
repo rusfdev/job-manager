@@ -1,4 +1,5 @@
-import { err, ok, type Result } from "@job-manager/lib";
+import { err, ok, type Result } from "@job-manager/lib/result";
+import { minutesToMs } from "@job-manager/lib/time";
 import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
 import {
   DEFAULT_FEED_INTERVAL,
@@ -136,6 +137,6 @@ export class Feed extends AggregateRoot<FeedId> {
   }
 
   #calcNextCollectionAfter(at: Date): Date {
-    return new Date(at.getTime() + this.#interval * 60_000);
+    return new Date(at.getTime() + minutesToMs(this.#interval));
   }
 }

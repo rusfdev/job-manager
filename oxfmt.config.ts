@@ -20,7 +20,7 @@ export default defineConfig({
       },
       {
         groupName: "job-manager-lib",
-        elementNamePattern: ["@job-manager/lib"],
+        elementNamePattern: ["@job-manager/lib/**"],
       },
       {
         groupName: "job-manager-common",
