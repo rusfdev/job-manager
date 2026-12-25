@@ -1,0 +1,42 @@
+{
+  "name": "@job-manager/testing",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./global-setup": {
+      "types": "./src/global-setup.ts",
+      "default": "./dist/global-setup.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "check-types": "tsc --noEmit",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix ."
+  },
+  "dependencies": {
+    "@job-manager/contract": "workspace:*",
+    "@job-manager/database": "workspace:*",
+    "@job-manager/lib": "workspace:*",
+    "drizzle-seed": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "drizzle-orm": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "catalog:",
+    "vitest": "catalog:"
+  }
+}
