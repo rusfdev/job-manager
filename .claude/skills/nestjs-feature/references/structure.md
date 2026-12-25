@@ -70,7 +70,7 @@ Conventions an experienced Nest team follows, and the ones coding agents most of
 
 ## Testing and change
 
-44. Rules live in services and policies, so they're unit-testable without HTTP (`nestjs-testing`).
+44. Rules live in services and policies, so they're unit-testable without HTTP (`writing-tests`).
 45. A feature module boots on its own in a test with its dependencies stubbed. If it can't, its boundaries leak.
 46. One change carries its whole feature: module wiring, schema or DTO, migration, tests and the OpenAPI description together.
 

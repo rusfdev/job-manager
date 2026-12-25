@@ -74,6 +74,8 @@ Documentation and code are written in English.
 ## Boundaries
 
 - Always: do only the current task; before changing several files, show a plan.
+- Always: before writing a test or changing what it sets up or checks, follow
+  the [writing-tests](.claude/skills/writing-tests/SKILL.md) skill.
 - Always: declare versions of dependencies shared by several workspaces in
   catalog: in pnpm-workspace.yaml, not in a package's package.json.
 - Always: when adding, renaming or removing a package, update its import
