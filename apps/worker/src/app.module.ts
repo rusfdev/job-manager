@@ -3,7 +3,7 @@ import { BullModule } from "@nestjs/bullmq";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { HttpClientModule } from "@nestjs/http-client";
 import { LoggerModule } from "@job-manager/common";
-import { createDatabase } from "@job-manager/database";
+import { database } from "@job-manager/database";
 import { FeedWorkerModule } from "@job-manager/feed/worker";
 import { env } from "./env.js";
 
@@ -14,7 +14,7 @@ import { env } from "./env.js";
       logLevels: env.LOG_LEVELS,
     }),
     DrizzleModule.forRoot({
-      db: createDatabase({ url: env.DATABASE_URL }),
+      db: database({ url: env.DATABASE_URL }),
       autoCloseConnection: true,
     }),
     HttpClientModule.forRoot({

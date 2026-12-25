@@ -8,9 +8,8 @@ export type DatabaseConfig = {
   url: string;
 };
 
-export const createDatabase = (config: DatabaseConfig): Database => {
-  return drizzle({
+export const database = (config: DatabaseConfig) =>
+  drizzle({
     connection: config.url,
     relations,
   });
-};
