@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { APP_FILTER, APP_GUARD } from "@nestjs/core";
+import { APP_GUARD } from "@nestjs/core";
 import { BullModule } from "@nestjs/bullmq";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { HttpClientModule } from "@nestjs/http-client";
@@ -16,7 +16,6 @@ import { UserApiModule } from "@job-manager/user/api";
 import { FeedApiModule } from "@job-manager/feed/api";
 import { VacancyApiModule } from "@job-manager/vacancy/api";
 import { env } from "./env.js";
-import { CatchAllFilter } from "./filters/catch-all.filter.js";
 
 const MAX_BODY_SIZE = 100 * 1024;
 
@@ -62,9 +61,6 @@ const MAX_BODY_SIZE = 100 * 1024;
     FeedApiModule,
     VacancyApiModule,
   ],
-  providers: [
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
-    { provide: APP_FILTER, useClass: CatchAllFilter },
-  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
