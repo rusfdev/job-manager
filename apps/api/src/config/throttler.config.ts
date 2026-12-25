@@ -3,8 +3,8 @@ import type { ThrottlerModuleOptions } from "@nestjs/throttler";
 import { z } from "zod";
 
 const ThrottlerEnv = z.object({
-  THROTTLE_TTL_MS: z.coerce.number().positive().int(),
-  THROTTLE_LIMIT: z.coerce.number().positive().int(),
+  THROTTLER_TTL_MS: z.coerce.number().positive().int(),
+  THROTTLER_LIMIT: z.coerce.number().positive().int(),
 });
 
 export const throttlerConfig = registerAs<ThrottlerModuleOptions>("throttler", () => {
@@ -13,8 +13,8 @@ export const throttlerConfig = registerAs<ThrottlerModuleOptions>("throttler", (
   return {
     throttlers: [
       {
-        ttl: env.THROTTLE_TTL_MS,
-        limit: env.THROTTLE_LIMIT,
+        ttl: env.THROTTLER_TTL_MS,
+        limit: env.THROTTLER_LIMIT,
       },
     ],
   };

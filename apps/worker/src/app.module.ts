@@ -12,7 +12,7 @@ import { redisConfig } from "./config/redis.config.js";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ cache: true }),
+    ConfigModule.forRoot({ cache: true, envFilePath: "../../.env" }),
     LoggerModule.forRootAsync(loggerConfig.asProvider()),
     DrizzleModule.forRootAsync(drizzleConfig.asProvider()),
     HttpClientModule.forRootAsync(httpClientConfig.asProvider()),

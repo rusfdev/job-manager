@@ -23,6 +23,7 @@ import { CatchAllFilter } from "./filters/catch-all.filter.js";
   imports: [
     ConfigModule.forRoot({
       cache: true,
+      envFilePath: "../../.env",
       load: [appConfig],
     }),
     LoggerModule.forRootAsync(loggerConfig.asProvider()),
