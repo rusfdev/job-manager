@@ -1,11 +1,11 @@
 import { toIsoDateTime } from "@job-manager/common";
-import { type Vacancy as VacancyResponse, Version } from "@job-manager/contract";
+import { Vacancy as VacancyResponse, Version } from "@job-manager/contract";
 import type { InsertVacancy, SelectVacancy } from "@job-manager/database";
 import { VacancyPost } from "../domain/vacancy-post.js";
 import { Vacancy } from "../domain/vacancy.js";
 
 export function toVacancyResponse(row: SelectVacancy): VacancyResponse {
-  return {
+  return VacancyResponse.decode({
     id: row.id,
     url: row.url,
     status: row.status,
@@ -13,7 +13,7 @@ export function toVacancyResponse(row: SelectVacancy): VacancyResponse {
     description: row.description,
     createdAt: toIsoDateTime(row.createdAt),
     updatedAt: toIsoDateTime(row.updatedAt),
-  };
+  });
 }
 
 export function toVacancyAggregate(row: SelectVacancy): Vacancy {

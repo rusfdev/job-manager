@@ -18,8 +18,9 @@ description of the HTTP API.
   export type VacancyStatus = z.infer<typeof VacancyStatus>;
   ```
 
-- Entities, responses and their nested objects and arrays are `.readonly()`. An
-  `Input` is not, and neither are source settings: inputs contain them.
+- Every object and array is `.readonly()`, also in an `Input`.
+- Entities, responses and source settings also have `.brand("<Name>")`, and so do
+  their nested objects that have a name of their own. An `Input` has no brand.
 - A runtime enum is a `z.enum` of its values; code uses the string literals.
 - Names are unique across the package.
 
@@ -101,8 +102,10 @@ The HTTP API is strictly REST. oRPC only describes it.
   newest first. The cursor is the id of the last item: a client sends
   `nextCursor` back as it is, and a malformed one is a `BAD_REQUEST`. Lists are
   filtered, never sorted by request.
-- The list schema is `definePage(Feed, FeedId)`: the item and the cursor. Its
-  input is `definePageInput(FeedId)`, extended with the filters. The type
+- The list schema is `definePage(Feed, FeedId).brand("FeedList")`: the item and the
+  cursor; `definePage` makes it readonly. Its
+  input is `definePageInput(FeedId)`, extended with the filters and then made
+  readonly: a readonly schema has no `.extend()`. The type
   `Page<Item, Cursor>` is inferred from `definePage`: change the schema only.
 
 ## Naming

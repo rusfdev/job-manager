@@ -6,11 +6,14 @@ export const DJINNI_MIN_KEYWORDS = 1;
 export const DJINNI_MAX_KEYWORDS = 10;
 export const DJINNI_MAX_EXCLUDE_KEYWORDS = 10;
 
-export const DjinniSettings = z.strictObject({
-  keywords: z.array(Keyword).min(DJINNI_MIN_KEYWORDS).max(DJINNI_MAX_KEYWORDS),
-  excludeKeywords: z.array(Keyword).max(DJINNI_MAX_EXCLUDE_KEYWORDS).optional(),
-});
-export type DjinniSettings = z.input<typeof DjinniSettings>;
+export const DjinniSettings = z
+  .strictObject({
+    keywords: z.array(Keyword).min(DJINNI_MIN_KEYWORDS).max(DJINNI_MAX_KEYWORDS).readonly(),
+    excludeKeywords: z.array(Keyword).max(DJINNI_MAX_EXCLUDE_KEYWORDS).readonly().optional(),
+  })
+  .readonly()
+  .brand("DjinniSettings");
+export type DjinniSettings = z.infer<typeof DjinniSettings>;
 
 export const DJINNI = defineSource({
   key: "djinni",

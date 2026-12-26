@@ -5,7 +5,7 @@ import { type QueryHandler, toPage } from "@job-manager/common";
 import {
   DEFAULT_PAGINATION_LIMIT,
   type FeedId,
-  type FeedList,
+  FeedList,
   type PaginationLimit,
   type UserId,
 } from "@job-manager/contract";
@@ -42,10 +42,12 @@ export class GetFeedListHandler implements QueryHandler<GetFeedListQuery, FeedLi
       .orderBy(desc(feeds.id))
       .limit(limit + 1);
 
-    return toPage(
+    const page = toPage(
       rows.map((row) => toFeedResponse(row)),
       limit,
       (feed) => feed.id,
     );
+
+    return FeedList.decode(page);
   }
 }

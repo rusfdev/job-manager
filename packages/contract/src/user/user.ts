@@ -13,5 +13,6 @@ export const User = z
     createdAt: IsoDateTime,
     updatedAt: IsoDateTime,
   })
-  .readonly();
+  .readonly()
+  .brand("User");
 export type User = z.infer<typeof User>;

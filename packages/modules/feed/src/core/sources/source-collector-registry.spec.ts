@@ -2,7 +2,7 @@ import { assert, describe, expect, it } from "vitest";
 import { ok } from "@job-manager/lib/result";
 import {
   DjinniSettings,
-  type FeedSource,
+  FeedSource,
   VacancyDescription,
   VacancyPosition,
   VacancyUrl,
@@ -12,11 +12,11 @@ import { UnknownSourceError } from "../errors/unknown-source-error.js";
 import { SourceCollectorRegistry } from "./source-collector-registry.js";
 import type { CollectedPosts } from "./source-collector.js";
 
-const SOURCE: FeedSource = {
+const SOURCE = FeedSource.decode({
   key: "djinni",
   name: "Djinni",
   settings: DjinniSettings.decode({ keywords: ["go"] }),
-};
+});
 
 describe("SourceCollectorRegistry", () => {
   it("collects a source with the collector of its key", async () => {

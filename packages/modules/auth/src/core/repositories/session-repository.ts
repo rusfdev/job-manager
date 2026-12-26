@@ -6,7 +6,7 @@ import {
 } from "@nestjs/authentication";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, lt } from "drizzle-orm";
-import { type Actor, UserId } from "@job-manager/contract";
+import { Actor, UserId } from "@job-manager/contract";
 import { type Database, sessions } from "@job-manager/database";
 
 @Injectable()
@@ -21,8 +21,7 @@ export class SessionRepository implements SessionStore {
   async getSession(id: string): Promise<SessionRecord | undefined> {
     const [row] = await this.db.select().from(sessions).where(eq(sessions.id, id));
     if (!row) return undefined;
-    const actor: Actor = { id: row.userId };
-    return { ...row, extra: { actor } };
+    return { ...row, extra: { actor: Actor.decode({ id: row.userId }) } };
   }
 
   async createSession(record: SessionRecord): Promise<void> {
