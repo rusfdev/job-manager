@@ -1,7 +1,7 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   IsoDateTime,
-  type Vacancy,
+  Vacancy,
   VacancyDescription,
   VacancyPosition,
   VacancyUrl,
@@ -48,15 +48,17 @@ describe("GetVacancyHandler", () => {
     const result = await handler.execute({ ownerId, vacancyId: vacancy.id });
 
     assert(result.isOk);
-    expect(result.value).toEqual({
-      id: vacancy.id,
-      url,
-      position,
-      description,
-      status,
-      createdAt,
-      updatedAt,
-    } satisfies Vacancy);
+    expect(result.value).toEqual(
+      Vacancy.decode({
+        id: vacancy.id,
+        url,
+        position,
+        description,
+        status,
+        createdAt,
+        updatedAt,
+      }),
+    );
   });
 
   it("returns VacancyNotFoundError for a vacancy of another user", async () => {

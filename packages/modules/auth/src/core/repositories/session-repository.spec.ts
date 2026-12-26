@@ -1,6 +1,7 @@
 import { AuthenticationStorage, type SessionRecord } from "@nestjs/authentication";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
+import { Actor } from "@job-manager/contract";
 import { type Database, type SelectSession, sessions } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedSession } from "../__tests__/seed-session.js";
@@ -44,7 +45,7 @@ describe("SessionRepository", () => {
 
     expect(found).toEqual({
       ...session,
-      extra: { actor: { id: user.id } },
+      extra: { actor: Actor.decode({ id: user.id }) },
     } satisfies SessionRecord);
   });
 

@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { FeedId, type FeedList, PaginationLimit } from "@job-manager/contract";
+import { FeedId, FeedList, PaginationLimit } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedFeed } from "../__tests__/seed-feed.js";
@@ -34,10 +34,12 @@ describe("GetFeedListHandler", () => {
 
     const list = await handler.execute({ ownerId });
 
-    expect(list).toEqual({
-      items: [toFeedResponse(newest), toFeedResponse(middle), toFeedResponse(oldest)],
-      nextCursor: null,
-    } satisfies FeedList);
+    expect(list).toEqual(
+      FeedList.decode({
+        items: [toFeedResponse(newest), toFeedResponse(middle), toFeedResponse(oldest)],
+        nextCursor: null,
+      }),
+    );
   });
 
   it.each([true, false])("returns only the feeds with active=%s", async (active) => {
@@ -47,10 +49,12 @@ describe("GetFeedListHandler", () => {
 
     const list = await handler.execute({ ownerId, active });
 
-    expect(list).toEqual({
-      items: [toFeedResponse(feed)],
-      nextCursor: null,
-    } satisfies FeedList);
+    expect(list).toEqual(
+      FeedList.decode({
+        items: [toFeedResponse(feed)],
+        nextCursor: null,
+      }),
+    );
   });
 
   it("returns every feed once when the pages are read by the cursor", async () => {
@@ -63,13 +67,17 @@ describe("GetFeedListHandler", () => {
     const firstPage = await handler.execute({ ownerId, limit });
     const secondPage = await handler.execute({ ownerId, limit, cursor: MIDDLE_ID });
 
-    expect(firstPage).toEqual({
-      items: [toFeedResponse(newest), toFeedResponse(middle)],
-      nextCursor: MIDDLE_ID,
-    } satisfies FeedList);
-    expect(secondPage).toEqual({
-      items: [toFeedResponse(oldest)],
-      nextCursor: null,
-    } satisfies FeedList);
+    expect(firstPage).toEqual(
+      FeedList.decode({
+        items: [toFeedResponse(newest), toFeedResponse(middle)],
+        nextCursor: MIDDLE_ID,
+      }),
+    );
+    expect(secondPage).toEqual(
+      FeedList.decode({
+        items: [toFeedResponse(oldest)],
+        nextCursor: null,
+      }),
+    );
   });
 });

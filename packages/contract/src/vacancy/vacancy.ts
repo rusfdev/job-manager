@@ -50,31 +50,40 @@ export const Vacancy = z
     createdAt: IsoDateTime,
     updatedAt: IsoDateTime,
   })
-  .readonly();
+  .readonly()
+  .brand("Vacancy");
 export type Vacancy = z.infer<typeof Vacancy>;
 
-export const VacancyList = definePage(Vacancy, VacancyId);
+export const VacancyList = definePage(Vacancy, VacancyId).brand("VacancyList");
 export type VacancyList = z.infer<typeof VacancyList>;
 
-export const GetVacancyListInput = definePageInput(VacancyId).extend({
-  status: VacancyStatus.optional(),
-});
+export const GetVacancyListInput = definePageInput(VacancyId)
+  .extend({
+    status: VacancyStatus.optional(),
+  })
+  .readonly();
 export type GetVacancyListInput = z.infer<typeof GetVacancyListInput>;
 
-export const CreateVacancyInput = z.object({
-  url: VacancyUrl,
-  position: VacancyPosition,
-  description: VacancyDescription,
-});
+export const CreateVacancyInput = z
+  .object({
+    url: VacancyUrl,
+    position: VacancyPosition,
+    description: VacancyDescription,
+  })
+  .readonly();
 export type CreateVacancyInput = z.infer<typeof CreateVacancyInput>;
 
-export const DeleteVacancyInput = z.object({
-  id: VacancyId,
-});
+export const DeleteVacancyInput = z
+  .object({
+    id: VacancyId,
+  })
+  .readonly();
 export type DeleteVacancyInput = z.infer<typeof DeleteVacancyInput>;
 
-export const TransitionVacancyInput = z.object({
-  id: VacancyId,
-  transition: VacancyTransition,
-});
+export const TransitionVacancyInput = z
+  .object({
+    id: VacancyId,
+    transition: VacancyTransition,
+  })
+  .readonly();
 export type TransitionVacancyInput = z.infer<typeof TransitionVacancyInput>;

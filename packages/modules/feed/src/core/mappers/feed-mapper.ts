@@ -1,11 +1,11 @@
 import { toIsoDateTime } from "@job-manager/common";
-import { type Feed as FeedResponse, Version } from "@job-manager/contract";
+import { Feed as FeedResponse, Version } from "@job-manager/contract";
 import type { InsertFeed, SelectFeed } from "@job-manager/database";
 import { Feed } from "../domain/feed.js";
 import { toFeedSource } from "../domain/to-feed-source.js";
 
 export function toFeedResponse(row: SelectFeed): FeedResponse {
-  return {
+  return FeedResponse.decode({
     id: row.id,
     source: toFeedSource(row.sourceKey, row.settings),
     interval: row.interval,
@@ -14,7 +14,7 @@ export function toFeedResponse(row: SelectFeed): FeedResponse {
     nextCollectionAt: toIsoDateTime(row.nextCollectionAt),
     createdAt: toIsoDateTime(row.createdAt),
     updatedAt: toIsoDateTime(row.updatedAt),
-  };
+  });
 }
 
 export function toFeedAggregate(row: SelectFeed): Feed {

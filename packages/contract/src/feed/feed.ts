@@ -22,7 +22,9 @@ export const DEFAULT_FEED_INTERVAL = FeedInterval.enum["1h"];
 export const FeedSource = sourcesToUnion(({ settings }) => ({
   name: z.string(),
   settings,
-})).readonly();
+}))
+  .readonly()
+  .brand("FeedSource");
 export type FeedSource = z.infer<typeof FeedSource>;
 
 export const Feed = z
@@ -36,43 +38,56 @@ export const Feed = z
     createdAt: IsoDateTime,
     updatedAt: IsoDateTime,
   })
-  .readonly();
+  .readonly()
+  .brand("Feed");
 export type Feed = z.infer<typeof Feed>;
 
-export const FeedList = definePage(Feed, FeedId);
+export const FeedList = definePage(Feed, FeedId).brand("FeedList");
 export type FeedList = z.infer<typeof FeedList>;
 
-export const GetFeedListInput = definePageInput(FeedId).extend({
-  active: z.boolean().optional(),
-});
+export const GetFeedListInput = definePageInput(FeedId)
+  .extend({
+    active: z.boolean().optional(),
+  })
+  .readonly();
 export type GetFeedListInput = z.infer<typeof GetFeedListInput>;
 
-export const GetFeedInput = z.object({
-  id: FeedId,
-});
+export const GetFeedInput = z
+  .object({
+    id: FeedId,
+  })
+  .readonly();
 export type GetFeedInput = z.infer<typeof GetFeedInput>;
 
-export const CreateFeedInput = z.object({
-  source: sourcesToUnion(({ settings }) => ({ settings })),
-  interval: FeedInterval.optional(),
-  active: z.boolean().optional(),
-});
+export const CreateFeedInput = z
+  .object({
+    source: sourcesToUnion(({ settings }) => ({ settings })).readonly(),
+    interval: FeedInterval.optional(),
+    active: z.boolean().optional(),
+  })
+  .readonly();
 export type CreateFeedInput = z.infer<typeof CreateFeedInput>;
 
-export const UpdateFeedInput = z.object({
-  id: FeedId,
-  settings: SourceSettings.optional(),
-  interval: FeedInterval.optional(),
-  active: z.boolean().optional(),
-});
+export const UpdateFeedInput = z
+  .object({
+    id: FeedId,
+    settings: SourceSettings.optional(),
+    interval: FeedInterval.optional(),
+    active: z.boolean().optional(),
+  })
+  .readonly();
 export type UpdateFeedInput = z.infer<typeof UpdateFeedInput>;
 
-export const DeleteFeedInput = z.object({
-  id: FeedId,
-});
+export const DeleteFeedInput = z
+  .object({
+    id: FeedId,
+  })
+  .readonly();
 export type DeleteFeedInput = z.infer<typeof DeleteFeedInput>;
 
-export const CollectFeedInput = z.object({
-  id: FeedId,
-});
+export const CollectFeedInput = z
+  .object({
+    id: FeedId,
+  })
+  .readonly();
 export type CollectFeedInput = z.infer<typeof CollectFeedInput>;

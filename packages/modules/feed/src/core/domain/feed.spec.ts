@@ -5,6 +5,7 @@ import {
   DjinniSettings,
   type FeedId,
   FeedInterval,
+  FeedSource,
   TelegramSettings,
   type UserId,
   Version,
@@ -15,11 +16,11 @@ import { Feed, type FeedSnapshot } from "./feed.js";
 const SNAPSHOT: FeedSnapshot = {
   id: generateId<FeedId>(),
   ownerId: generateId<UserId>(),
-  source: {
+  source: FeedSource.decode({
     key: "djinni",
     name: "Djinni",
     settings: DjinniSettings.decode({ keywords: ["old"] }),
-  },
+  }),
   interval: FeedInterval.enum["1h"],
   active: true,
   lastCollectedAt: new Date("2026-01-01T12:00:00Z"),
@@ -39,7 +40,7 @@ describe("Feed", () => {
     expect(feed.toSnapshot()).toEqual({
       id,
       ownerId,
-      source: { key: "djinni", name: "Djinni", settings },
+      source: FeedSource.decode({ key: "djinni", name: "Djinni", settings }),
       interval: DEFAULT_FEED_INTERVAL,
       active: true,
       lastCollectedAt: null,
@@ -87,11 +88,11 @@ describe("Feed", () => {
   it("returns InvalidFeedSettingsError for settings of another source and changes nothing", () => {
     const snapshot: FeedSnapshot = {
       ...SNAPSHOT,
-      source: {
+      source: FeedSource.decode({
         key: "djinni",
         name: "Djinni",
         settings: DjinniSettings.decode({ keywords: ["old"] }),
-      },
+      }),
       interval: FeedInterval.enum["1h"],
       active: true,
     };

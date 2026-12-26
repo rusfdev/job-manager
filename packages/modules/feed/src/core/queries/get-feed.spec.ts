@@ -1,5 +1,5 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { DjinniSettings, type Feed, FeedInterval, IsoDateTime } from "@job-manager/contract";
+import { DjinniSettings, Feed, FeedInterval, FeedSource, IsoDateTime } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedFeed } from "../__tests__/seed-feed.js";
@@ -45,16 +45,18 @@ describe("GetFeedHandler", () => {
     const result = await handler.execute({ ownerId, feedId: feed.id });
 
     assert(result.isOk);
-    expect(result.value).toEqual({
-      id: feed.id,
-      source: { key: "djinni", name: "Djinni", settings },
-      interval,
-      active,
-      lastCollectedAt,
-      nextCollectionAt,
-      createdAt,
-      updatedAt,
-    } satisfies Feed);
+    expect(result.value).toEqual(
+      Feed.decode({
+        id: feed.id,
+        source: FeedSource.decode({ key: "djinni", name: "Djinni", settings }),
+        interval,
+        active,
+        lastCollectedAt,
+        nextCollectionAt,
+        createdAt,
+        updatedAt,
+      }),
+    );
   });
 
   it("returns a feed that was never collected without the time of the last collection", async () => {
@@ -80,16 +82,18 @@ describe("GetFeedHandler", () => {
     const result = await handler.execute({ ownerId, feedId: feed.id });
 
     assert(result.isOk);
-    expect(result.value).toEqual({
-      id: feed.id,
-      source: { key: "djinni", name: "Djinni", settings },
-      interval,
-      active,
-      lastCollectedAt: null,
-      nextCollectionAt,
-      createdAt,
-      updatedAt,
-    } satisfies Feed);
+    expect(result.value).toEqual(
+      Feed.decode({
+        id: feed.id,
+        source: FeedSource.decode({ key: "djinni", name: "Djinni", settings }),
+        interval,
+        active,
+        lastCollectedAt: null,
+        nextCollectionAt,
+        createdAt,
+        updatedAt,
+      }),
+    );
   });
 
   it("returns FeedNotFoundError for a feed of another user", async () => {

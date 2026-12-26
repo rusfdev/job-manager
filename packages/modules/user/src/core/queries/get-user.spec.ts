@@ -1,6 +1,6 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { Email, IsoDateTime, type User, type UserId } from "@job-manager/contract";
+import { Email, IsoDateTime, User, type UserId } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { UserNotFoundError } from "../errors/user-not-found-error.js";
@@ -35,12 +35,14 @@ describe("GetUserHandler", () => {
     const result = await handler.execute({ userId: user.id });
 
     assert(result.isOk);
-    expect(result.value).toEqual({
-      id: user.id,
-      email,
-      createdAt,
-      updatedAt,
-    } satisfies User);
+    expect(result.value).toEqual(
+      User.decode({
+        id: user.id,
+        email,
+        createdAt,
+        updatedAt,
+      }),
+    );
   });
 
   it("returns UserNotFoundError for a missing user", async () => {

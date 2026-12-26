@@ -1,15 +1,15 @@
 import { toIsoDateTime } from "@job-manager/common";
-import { type User as UserResponse, Version } from "@job-manager/contract";
+import { User as UserResponse, Version } from "@job-manager/contract";
 import type { InsertUser, SelectUser } from "@job-manager/database";
 import { User } from "../domain/user.js";
 
 export function toUserResponse(row: SelectUser): UserResponse {
-  return {
+  return UserResponse.decode({
     id: row.id,
     email: row.email,
     createdAt: toIsoDateTime(row.createdAt),
     updatedAt: toIsoDateTime(row.updatedAt),
-  };
+  });
 }
 
 export function toUserAggregate(row: SelectUser): User {
