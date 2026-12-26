@@ -4,6 +4,7 @@ import {
   DeleteVacancyInput,
   GetVacancyListInput,
   TransitionVacancyInput,
+  UpdateVacancyInput,
   Vacancy,
   VacancyList,
 } from "./vacancy.js";
@@ -18,6 +19,12 @@ export const vacancy = {
       INVALID_VACANCY_DESCRIPTION: {},
     })
     .input(CreateVacancyInput)
+    .output(Vacancy),
+  update: route({ method: "PATCH", path: "/vacancies/{id}" })
+    .errors({
+      INVALID_VACANCY_DESCRIPTION: {},
+    })
+    .input(UpdateVacancyInput)
     .output(Vacancy),
   delete: route({ method: "DELETE", path: "/vacancies/{id}", successStatus: 204 }).input(
     DeleteVacancyInput,

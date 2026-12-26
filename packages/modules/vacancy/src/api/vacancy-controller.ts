@@ -10,6 +10,7 @@ import {
   DeleteVacancyHandler,
   GetVacancyListHandler,
   TransitionVacancyHandler,
+  UpdateVacancyHandler,
 } from "../core/index.js";
 
 @Controller()
@@ -17,6 +18,7 @@ import {
 export class VacancyController {
   constructor(
     private readonly createVacancy: CreateVacancyHandler,
+    private readonly updateVacancy: UpdateVacancyHandler,
     private readonly deleteVacancy: DeleteVacancyHandler,
     private readonly transitionVacancy: TransitionVacancyHandler,
     private readonly getVacancyList: GetVacancyListHandler,
@@ -45,6 +47,29 @@ export class VacancyController {
         }
       }
 
+      return result.value;
+    });
+  }
+
+  @Implement(contract.vacancy.update)
+  update(@CurrentUser() actor: Actor) {
+    return implement(contract.vacancy.update).handler(async ({ input, errors }) => {
+      const result = await this.updateVacancy.execute({
+        ownerId: actor.id,
+        vacancyId: input.id,
+        position: input.position,
+        description: input.description,
+      });
+      if (!result.isOk) {
+        switch (result.error.code) {
+          case "VACANCY_NOT_FOUND":
+            throw new ORPCError("NOT_FOUND");
+          case "INVALID_VACANCY_DESCRIPTION":
+            throw errors.INVALID_VACANCY_DESCRIPTION();
+          default:
+            assertNever(result.error);
+        }
+      }
       return result.value;
     });
   }

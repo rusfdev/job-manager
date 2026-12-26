@@ -9,7 +9,7 @@ import type {
   VacancyUrl,
 } from "@job-manager/contract";
 import { type Database, type InsertVacancy, vacancies } from "@job-manager/database";
-import { sanitizeDescription } from "../domain/vacancy.js";
+import { INITIAL_STATUS, sanitizeDescription } from "../domain/vacancy.js";
 
 export type ImportVacancyPost = {
   url: VacancyUrl;
@@ -34,32 +34,39 @@ export class ImportVacanciesHandler implements CommandHandler<
 > {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async execute({ ownerId, posts }: ImportVacanciesCommand): Promise<ImportVacanciesResult> {
+  async execute(cmd: ImportVacanciesCommand): Promise<ImportVacanciesResult> {
     const rows: InsertVacancy[] = [];
 
-    for (const { url, position, description } of posts) {
+    for (const { url, position, description } of cmd.posts) {
       const sanitized = sanitizeDescription(description);
       if (sanitized.isOk) {
         rows.push({
           id: generateId(),
-          ownerId,
+          ownerId: cmd.ownerId,
           url,
           position,
           description: sanitized.value,
-          status: "new",
+          status: INITIAL_STATUS,
         });
       }
     }
 
-    const rejected = posts.length - rows.length;
+    const rejected = cmd.posts.length - rows.length;
     if (rows.length === 0) return { created: 0, rejected };
 
     const inserted = await this.db
       .insert(vacancies)
       .values(rows)
-      .onConflictDoNothing({ target: [vacancies.ownerId, vacancies.url] })
-      .returning({ id: vacancies.id });
+      .onConflictDoNothing({
+        target: [vacancies.ownerId, vacancies.url],
+      })
+      .returning({
+        id: vacancies.id,
+      });
 
-    return { created: inserted.length, rejected };
+    return {
+      created: inserted.length,
+      rejected,
+    };
   }
 }
