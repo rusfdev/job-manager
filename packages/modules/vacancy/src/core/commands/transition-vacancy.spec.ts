@@ -1,17 +1,19 @@
-import { eq, sql } from "drizzle-orm";
-import { assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
+import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { IsoDateTime } from "@job-manager/lib/time";
-import { type Vacancy, type VacancyId, VacancyStatus } from "@job-manager/contract";
+import { unwrap } from "@job-manager/lib/result";
+import type { VacancyId } from "@job-manager/contract";
 import { type Database, type SelectVacancy, vacancies } from "@job-manager/database";
-import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
+import { createDatabase, resetDatabase, runConcurrently, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
 import {
   InvalidVacancyTransitionError,
   TRANSITION_RULES,
+  transitionStatus,
   VacancyNotFoundError,
 } from "../domain/vacancy.js";
-import { TransitionVacancyHandler } from "./transition-vacancy.js";
+import { toVacancy } from "../mappers/vacancy-mapper.js";
+import { type TransitionVacancyCommand, TransitionVacancyHandler } from "./transition-vacancy.js";
 
 let db: Database;
 
@@ -22,114 +24,131 @@ beforeAll(async () => {
 beforeEach(() => resetDatabase(db));
 
 async function setup() {
-  const owner = await seedUser(db);
+  const [actor, stranger] = await Promise.all([seedUser(db), seedUser(db)]);
   const handler = new TransitionVacancyHandler(db);
-  return { ownerId: owner.id, handler };
-}
-
-function findWaitingForLock() {
-  return db
-    .select({ pid: sql<number>`pid` })
-    .from(sql`pg_stat_activity`)
-    .where(sql`datname = current_database() and wait_event_type = 'Lock'`);
+  const findVacancy = async (id: VacancyId) => {
+    const [row] = await db.select().from(vacancies).where(eq(vacancies.id, id));
+    return row;
+  };
+  return { actor, stranger, handler, findVacancy };
 }
 
 describe("TransitionVacancyHandler", () => {
-  it("saves the new status of only the given vacancy and returns it", async () => {
-    const { ownerId, handler } = await setup();
-    const { from, to } = TRANSITION_RULES.apply;
-    const createdAt = "2026-01-02T03:04:05.678Z";
-    const anotherVacancy = await seedVacancy(db, { ownerId, status: from[0] });
-    const vacancy = await seedVacancy(db, {
-      ownerId,
-      status: from[0],
-      createdAt: new Date(createdAt),
-    });
+  it("changes the status of only the given vacancy and returns it", async () => {
+    const { actor, stranger, handler, findVacancy } = await setup();
+    const [status] = TRANSITION_RULES.apply.from;
+    const vacancy = await seedVacancy(db, { ownerId: actor.id, status });
+    const secondVacancy = await seedVacancy(db, { ownerId: actor.id, status });
+    const strangerVacancy = await seedVacancy(db, { ownerId: stranger.id, status });
 
-    const result = await handler.execute({
-      ownerId,
+    const cmd = {
+      ownerId: actor.id,
       vacancyId: vacancy.id,
       transition: "apply",
-    });
+    } satisfies TransitionVacancyCommand;
 
+    const result = await handler.execute(cmd);
     assert(result.isOk);
-    expect(result.value).toEqual({
-      id: vacancy.id,
-      url: vacancy.url,
-      position: vacancy.position,
-      description: vacancy.description,
-      status: to,
-      createdAt: IsoDateTime.decode(createdAt),
-      updatedAt: expect.any(String),
-    } satisfies Vacancy);
-    expect(new Set(await db.select().from(vacancies))).toEqual(
-      new Set<SelectVacancy>([
-        anotherVacancy,
-        {
-          ...vacancy,
-          status: to,
-          updatedAt: new Date(result.value.updatedAt),
-        },
-      ]),
-    );
+
+    const updatedVacancy = await findVacancy(vacancy.id);
+    assert(updatedVacancy);
+
+    const expectedVacancy: SelectVacancy = {
+      ...vacancy,
+      updatedAt: updatedVacancy.updatedAt,
+      status: unwrap(transitionStatus(status, cmd.transition)),
+    };
+
+    expect(updatedVacancy).toEqual(expectedVacancy);
+    expect(await findVacancy(secondVacancy.id)).toEqual(secondVacancy);
+    expect(await findVacancy(strangerVacancy.id)).toEqual(strangerVacancy);
+    expect(await db.$count(vacancies)).toBe(3);
+    expect(result.value).toEqual(toVacancy(expectedVacancy));
   });
 
-  it("checks the status saved by another transition made at the same time", async () => {
-    const { ownerId, handler } = await setup();
-    const { from, to } = TRANSITION_RULES.apply;
-    assert(!from.includes(to));
-    const vacancy = await seedVacancy(db, { ownerId, status: from[0] });
+  it("changes the status by the first of two simultaneous transitions and returns InvalidVacancyTransitionError for the second", async () => {
+    const { actor, handler, findVacancy } = await setup();
+    const [status] = TRANSITION_RULES.apply.from;
+    const vacancy = await seedVacancy(db, { ownerId: actor.id, status });
 
-    const { pending } = await db.transaction(async (tx) => {
-      await tx.update(vacancies).set({ status: to }).where(eq(vacancies.id, vacancy.id));
-      const execution = handler.execute({ ownerId, vacancyId: vacancy.id, transition: "apply" });
-      await vi.waitFor(async () => expect(await findWaitingForLock()).toHaveLength(1));
-      return { pending: execution };
-    });
-    const result = await pending;
+    const cmd = {
+      ownerId: actor.id,
+      vacancyId: vacancy.id,
+      transition: "apply",
+    } satisfies TransitionVacancyCommand;
 
-    assert(!result.isOk);
-    expect(result.error).toBeInstanceOf(InvalidVacancyTransitionError);
+    const [first, second] = await runConcurrently(db, [
+      () => handler.execute(cmd),
+      () => handler.execute(cmd),
+    ]);
+
+    assert(first.isOk);
+    assert(!second.isOk);
+    expect(second.error).toBeInstanceOf(InvalidVacancyTransitionError);
+
+    const updatedVacancy = await findVacancy(vacancy.id);
+    assert(updatedVacancy);
+
+    const expectedVacancy: SelectVacancy = {
+      ...vacancy,
+      updatedAt: updatedVacancy.updatedAt,
+      status: unwrap(transitionStatus(status, cmd.transition)),
+    };
+
+    expect(updatedVacancy).toEqual(expectedVacancy);
+    expect(first.value).toEqual(toVacancy(expectedVacancy));
+    expect(await db.$count(vacancies)).toBe(1);
   });
 
   it("returns VacancyNotFoundError for a missing vacancy", async () => {
-    const { ownerId, handler } = await setup();
-    const vacancyId = generateId<VacancyId>();
-
-    const result = await handler.execute({ ownerId, vacancyId, transition: "apply" });
-
-    assert(!result.isOk);
-    expect(result.error).toBeInstanceOf(VacancyNotFoundError);
-  });
-
-  it("returns VacancyNotFoundError for a vacancy of another user and changes nothing", async () => {
-    const { ownerId, handler } = await setup();
-    const { from } = TRANSITION_RULES.apply;
-    const anotherOwner = await seedUser(db);
-    const vacancy = await seedVacancy(db, { ownerId: anotherOwner.id, status: from[0] });
+    const { actor, handler } = await setup();
 
     const result = await handler.execute({
-      ownerId,
-      vacancyId: vacancy.id,
+      ownerId: actor.id,
+      vacancyId: generateId<VacancyId>(),
       transition: "apply",
     });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(VacancyNotFoundError);
-    expect(await db.select().from(vacancies)).toEqual([vacancy]);
+    expect(await db.$count(vacancies)).toBe(0);
   });
 
-  it("returns InvalidVacancyTransitionError for a disallowed transition and changes nothing", async () => {
-    const { ownerId, handler } = await setup();
-    const { from } = TRANSITION_RULES.apply;
-    const status = VacancyStatus.options.find((option) => !from.includes(option));
-    assert(status);
-    const vacancy = await seedVacancy(db, { ownerId, status });
+  it("returns VacancyNotFoundError for a vacancy of another user and changes nothing", async () => {
+    const { actor, stranger, handler, findVacancy } = await setup();
+    const strangerVacancy = await seedVacancy(db, {
+      ownerId: stranger.id,
+      status: TRANSITION_RULES.apply.from[0],
+    });
 
-    const result = await handler.execute({ ownerId, vacancyId: vacancy.id, transition: "apply" });
+    const result = await handler.execute({
+      ownerId: actor.id,
+      vacancyId: strangerVacancy.id,
+      transition: "apply",
+    });
+
+    assert(!result.isOk);
+    expect(result.error).toBeInstanceOf(VacancyNotFoundError);
+    expect(await findVacancy(strangerVacancy.id)).toEqual(strangerVacancy);
+    expect(await db.$count(vacancies)).toBe(1);
+  });
+
+  it("returns InvalidVacancyTransitionError for a repeated transition and changes nothing", async () => {
+    const { actor, handler, findVacancy } = await setup();
+    const vacancy = await seedVacancy(db, {
+      ownerId: actor.id,
+      status: TRANSITION_RULES.apply.to,
+    });
+
+    const result = await handler.execute({
+      ownerId: actor.id,
+      vacancyId: vacancy.id,
+      transition: "apply",
+    });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(InvalidVacancyTransitionError);
-    expect(await db.select().from(vacancies)).toEqual([vacancy]);
+    expect(await findVacancy(vacancy.id)).toEqual(vacancy);
+    expect(await db.$count(vacancies)).toBe(1);
   });
 });
