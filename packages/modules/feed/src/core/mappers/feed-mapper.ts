@@ -1,4 +1,4 @@
-import { toIsoDateTime } from "@job-manager/common";
+import { toIsoDateTime } from "@job-manager/lib/time";
 import { Feed as FeedResponse, Version } from "@job-manager/contract";
 import type { InsertFeed, SelectFeed } from "@job-manager/database";
 import { Feed } from "../domain/feed.js";

@@ -1,77 +1,120 @@
-import { generateId } from "@job-manager/lib/id";
+import sanitize from "sanitize-html";
 import { err, ok, type Result } from "@job-manager/lib/result";
-import { AggregateRoot, type AggregateRootProps } from "@job-manager/common";
+import { BaseError } from "@job-manager/common";
 import {
-  type UserId,
+  VacancyDescription,
   type VacancyId,
   type VacancyStatus,
   type VacancyTransition,
-  Version,
+  type VacancyUrl,
 } from "@job-manager/contract";
-import { InvalidVacancyTransitionError } from "./errors/invalid-vacancy-transition-error.js";
-import type { VacancyPost } from "./vacancy-post.js";
-import {
-  VACANCY_TRANSITION_RULES,
-  type VacancyTransitionRule,
-} from "./vacancy-transition-rules.js";
 
-interface VacancyProps extends AggregateRootProps<VacancyId> {
-  ownerId: UserId;
-  post: VacancyPost;
-  status: VacancyStatus;
+export type TransitionRule = {
+  readonly from: readonly [VacancyStatus, ...VacancyStatus[]];
+  readonly to: VacancyStatus;
+};
+
+export const TRANSITION_RULES: Readonly<Record<VacancyTransition, TransitionRule>> = {
+  apply: {
+    from: ["new", "hidden"],
+    to: "applied",
+  },
+  hide: {
+    from: ["new"],
+    to: "hidden",
+  },
+  pass_screening: {
+    from: ["applied"],
+    to: "screening_passed",
+  },
+  pass_interview: {
+    from: ["applied", "screening_passed"],
+    to: "interview_passed",
+  },
+  mark_rejected: {
+    from: ["applied", "screening_passed", "interview_passed"],
+    to: "rejected",
+  },
+  receive_offer: {
+    from: ["interview_passed"],
+    to: "offer",
+  },
+  accept_offer: {
+    from: ["offer"],
+    to: "accepted",
+  },
+  decline_offer: {
+    from: ["offer"],
+    to: "offer_declined",
+  },
+  revoke_offer: {
+    from: ["offer"],
+    to: "offer_revoked",
+  },
+};
+
+export class VacancyNotFoundError extends BaseError {
+  readonly code = "VACANCY_NOT_FOUND";
+  constructor(
+    readonly vacancyId: VacancyId,
+    options?: ErrorOptions,
+  ) {
+    super(`Vacancy not found: ${vacancyId}`, options);
+  }
 }
 
-export type CreateVacancyProps = Pick<VacancyProps, "ownerId" | "post">;
-
-export type RestoreVacancyProps = VacancyProps;
-
-export class Vacancy extends AggregateRoot<VacancyId> {
-  readonly #ownerId: UserId;
-  readonly #post: VacancyPost;
-  #status: VacancyStatus;
-
-  private constructor(props: VacancyProps) {
-    super(props);
-    this.#ownerId = props.ownerId;
-    this.#post = props.post;
-    this.#status = props.status;
+export class VacancyAlreadyExistsError extends BaseError {
+  readonly code = "VACANCY_ALREADY_EXISTS";
+  constructor(
+    readonly url: VacancyUrl,
+    options?: ErrorOptions,
+  ) {
+    super(`Vacancy already exists: ${url}`, options);
   }
+}
 
-  static create(props: CreateVacancyProps): Vacancy {
-    return new Vacancy({
-      ...props,
-      id: generateId(),
-      status: "new",
-      version: Version.decode(0),
-    });
+export class InvalidVacancyDescriptionError extends BaseError {
+  readonly code = "INVALID_VACANCY_DESCRIPTION";
+  constructor(options?: ErrorOptions) {
+    super("Vacancy description is empty or too long after sanitizing", options);
   }
+}
 
-  static restore(props: RestoreVacancyProps): Vacancy {
-    return new Vacancy(props);
+export class InvalidVacancyTransitionError extends BaseError {
+  readonly code = "INVALID_VACANCY_TRANSITION";
+  constructor(transition: VacancyTransition, status: VacancyStatus, options?: ErrorOptions) {
+    super(`Cannot ${transition} a vacancy in status: ${status}`, options);
   }
+}
 
-  get post(): VacancyPost {
-    return this.#post;
+export function sanitizeDescription(
+  html: string,
+): Result<VacancyDescription, InvalidVacancyDescriptionError> {
+  const sanitized = sanitize(html, {
+    // oxfmt-ignore
+    allowedTags: [
+      "p", "br", "ul", "ol", "li", "strong", "b", 
+      "i", "h1", "h2", "h3", "h4", "h5", "h6", "em"
+    ],
+    allowedAttributes: {},
+    // oxfmt-ignore
+    nonTextTags: [
+      "script", "style", "textarea", "option", "xmp", "math",
+      "noscript", "template", "iframe", "object", "svg", 
+    ],
+  });
+  try {
+    return ok(VacancyDescription.parse(sanitized));
+  } catch (error) {
+    return err(new InvalidVacancyDescriptionError({ cause: error }));
   }
+}
 
-  get status(): VacancyStatus {
-    return this.#status;
-  }
-
-  get ownerId(): UserId {
-    return this.#ownerId;
-  }
-
-  isOwnedBy(userId: UserId): boolean {
-    return this.#ownerId === userId;
-  }
-
-  transition(transition: VacancyTransition): Result<void, InvalidVacancyTransitionError> {
-    const { from, to }: VacancyTransitionRule = VACANCY_TRANSITION_RULES[transition];
-    if (!from.includes(this.#status)) {
-      return err(new InvalidVacancyTransitionError(transition, this.#status));
-    }
-    this.#status = to;
-    return ok();
-  }
+export function transitionStatus(
+  status: VacancyStatus,
+  transition: VacancyTransition,
+): Result<VacancyStatus, InvalidVacancyTransitionError> {
+  const { from, to } = TRANSITION_RULES[transition];
+  if (!from.includes(status)) return err(new InvalidVacancyTransitionError(transition, status));
+  return ok(to);
 }

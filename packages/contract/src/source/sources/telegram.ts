@@ -6,8 +6,7 @@ export const TelegramSettings = z
     foo: z.string(),
     bar: z.string(),
   })
-  .readonly()
-  .brand("TelegramSettings");
+  .readonly();
 export type TelegramSettings = z.infer<typeof TelegramSettings>;
 
 export const TELEGRAM = defineSource({

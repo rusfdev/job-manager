@@ -14,11 +14,10 @@ export const Source = z
     key: SourceKey,
     name: z.string(),
   })
-  .readonly()
-  .brand("Source");
+  .readonly();
 export type Source = z.infer<typeof Source>;
 
-export const SourceList = z.array(Source).readonly().brand("SourceList");
+export const SourceList = z.array(Source).readonly();
 export type SourceList = z.infer<typeof SourceList>;
 
 export const SourceSettings = z.union(SOURCES.map(({ settings }) => settings));

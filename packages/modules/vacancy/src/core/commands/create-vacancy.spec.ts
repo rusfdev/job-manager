@@ -1,11 +1,14 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { VacancyDescription, VacancyPosition, VacancyUrl, Version } from "@job-manager/contract";
+import {
+  type Vacancy,
+  VacancyDescription,
+  VacancyPosition,
+  VacancyUrl,
+} from "@job-manager/contract";
 import { type Database, type SelectVacancy, vacancies } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
-import { InvalidVacancyPostError } from "../domain/errors/invalid-vacancy-post-error.js";
-import { VacancyAlreadyExistsError } from "../errors/vacancy-already-exists-error.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
+import { InvalidVacancyDescriptionError, VacancyAlreadyExistsError } from "../domain/vacancy.js";
 import { CreateVacancyHandler } from "./create-vacancy.js";
 
 let db: Database;
@@ -18,16 +21,16 @@ beforeEach(() => resetDatabase(db));
 
 async function setup() {
   const owner = await seedUser(db);
-  const handler = new CreateVacancyHandler(new VacancyRepository(db));
+  const handler = new CreateVacancyHandler(db);
   const findAllSaved = async () => new Set(await db.select().from(vacancies));
   return { ownerId: owner.id, handler, findAllSaved };
 }
 
 describe("CreateVacancyHandler", () => {
-  it("saves a new vacancy with a sanitized description and returns its id", async () => {
+  it("saves a new vacancy with a sanitized description and returns it", async () => {
     const { ownerId, handler, findAllSaved } = await setup();
     const url = VacancyUrl.decode("https://example.com/jobs/new");
-    const position = VacancyPosition.decode("Rust Developer");
+    const position = VacancyPosition.decode("R&D Engineer, C++ <senior>");
     const description = VacancyDescription.decode('<p class="lead">Remote team</p>');
     const sanitizedDescription = VacancyDescription.decode("<p>Remote team</p>");
     const anotherVacancy = await seedVacancy(db, {
@@ -38,19 +41,27 @@ describe("CreateVacancyHandler", () => {
     const result = await handler.execute({ ownerId, url, position, description });
 
     assert(result.isOk);
+    expect(result.value).toEqual({
+      id: expect.any(String),
+      url,
+      position,
+      description: sanitizedDescription,
+      status: "new",
+      createdAt: expect.any(String),
+      updatedAt: expect.any(String),
+    } satisfies Vacancy);
     expect(await findAllSaved()).toEqual(
       new Set<SelectVacancy>([
         anotherVacancy,
         {
-          id: result.value,
+          id: result.value.id,
           ownerId,
           url,
           position,
           description: sanitizedDescription,
           status: "new",
-          version: Version.decode(1),
-          createdAt: expect.any(Date),
-          updatedAt: expect.any(Date),
+          createdAt: new Date(result.value.createdAt),
+          updatedAt: new Date(result.value.updatedAt),
         },
       ]),
     );
@@ -71,15 +82,14 @@ describe("CreateVacancyHandler", () => {
       new Set<SelectVacancy>([
         vacancyOfAnotherOwner,
         {
-          id: result.value,
+          id: result.value.id,
           ownerId,
           url,
           position,
           description,
           status: "new",
-          version: Version.decode(1),
-          createdAt: expect.any(Date),
-          updatedAt: expect.any(Date),
+          createdAt: new Date(result.value.createdAt),
+          updatedAt: new Date(result.value.updatedAt),
         },
       ]),
     );
@@ -107,7 +117,7 @@ describe("CreateVacancyHandler", () => {
     expect(await findAllSaved()).toEqual(new Set([vacancy]));
   });
 
-  it("returns InvalidVacancyPostError for a description without content and saves nothing", async () => {
+  it("returns InvalidVacancyDescriptionError for a description without content and saves nothing", async () => {
     const { ownerId, handler, findAllSaved } = await setup();
 
     const result = await handler.execute({
@@ -118,7 +128,7 @@ describe("CreateVacancyHandler", () => {
     });
 
     assert(!result.isOk);
-    expect(result.error).toBeInstanceOf(InvalidVacancyPostError);
+    expect(result.error).toBeInstanceOf(InvalidVacancyDescriptionError);
     expect(await findAllSaved()).toEqual(new Set());
   });
 });

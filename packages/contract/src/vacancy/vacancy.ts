@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineId } from "@job-manager/lib/id";
+import { IsoDateTime } from "@job-manager/lib/time";
 import { definePage, definePageInput } from "../common/pagination.js";
-import { IsoDateTime } from "../common/time.js";
 import { VacancyUrl } from "./vacancy-url.js";
 
 export const VacancyId = defineId<"VacancyId">();
@@ -50,11 +50,10 @@ export const Vacancy = z
     createdAt: IsoDateTime,
     updatedAt: IsoDateTime,
   })
-  .readonly()
-  .brand("Vacancy");
+  .readonly();
 export type Vacancy = z.infer<typeof Vacancy>;
 
-export const VacancyList = definePage(Vacancy, VacancyId).brand("VacancyList");
+export const VacancyList = definePage(Vacancy, VacancyId);
 export type VacancyList = z.infer<typeof VacancyList>;
 
 export const GetVacancyListInput = definePageInput(VacancyId)

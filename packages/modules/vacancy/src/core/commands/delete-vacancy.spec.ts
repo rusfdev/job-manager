@@ -4,8 +4,7 @@ import type { VacancyId } from "@job-manager/contract";
 import { type Database, vacancies } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
-import { VacancyNotFoundError } from "../errors/vacancy-not-found-error.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
+import { VacancyNotFoundError } from "../domain/vacancy.js";
 import { DeleteVacancyHandler } from "./delete-vacancy.js";
 
 let db: Database;
@@ -18,7 +17,7 @@ beforeEach(() => resetDatabase(db));
 
 async function setup() {
   const owner = await seedUser(db);
-  const handler = new DeleteVacancyHandler(new VacancyRepository(db));
+  const handler = new DeleteVacancyHandler(db);
   return { ownerId: owner.id, handler };
 }
 

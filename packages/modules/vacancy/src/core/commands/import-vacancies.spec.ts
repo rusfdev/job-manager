@@ -1,9 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { VacancyDescription, VacancyPosition, VacancyUrl, Version } from "@job-manager/contract";
+import { VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
 import { type Database, type SelectVacancy, vacancies } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
 import {
   ImportVacanciesHandler,
   type ImportVacanciesResult,
@@ -20,7 +19,7 @@ beforeEach(() => resetDatabase(db));
 
 async function setup() {
   const owner = await seedUser(db);
-  const handler = new ImportVacanciesHandler(new VacancyRepository(db));
+  const handler = new ImportVacanciesHandler(db);
   const findAllSaved = async () => new Set(await db.select().from(vacancies));
   return { ownerId: owner.id, handler, findAllSaved };
 }
@@ -51,7 +50,6 @@ describe("ImportVacanciesHandler", () => {
           position: rustPost.position,
           description: VacancyDescription.decode("<p>Remote team</p>"),
           status: "new",
-          version: Version.decode(1),
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -60,7 +58,6 @@ describe("ImportVacanciesHandler", () => {
           ownerId,
           ...goPost,
           status: "new",
-          version: Version.decode(1),
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -99,7 +96,6 @@ describe("ImportVacanciesHandler", () => {
           ownerId,
           ...newPost,
           status: "new",
-          version: Version.decode(1),
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -125,7 +121,6 @@ describe("ImportVacanciesHandler", () => {
           ownerId,
           ...post,
           status: "new",
-          version: Version.decode(1),
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -156,7 +151,6 @@ describe("ImportVacanciesHandler", () => {
           ownerId,
           ...validPost,
           status: "new",
-          version: Version.decode(1),
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },

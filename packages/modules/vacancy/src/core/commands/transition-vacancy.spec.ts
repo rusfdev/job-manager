@@ -1,16 +1,16 @@
-import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { eq, sql } from "drizzle-orm";
+import { assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { type VacancyId, VacancyStatus, Version } from "@job-manager/contract";
+import { IsoDateTime } from "@job-manager/lib/time";
+import { type Vacancy, type VacancyId, VacancyStatus } from "@job-manager/contract";
 import { type Database, type SelectVacancy, vacancies } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
-import { InvalidVacancyTransitionError } from "../domain/errors/invalid-vacancy-transition-error.js";
 import {
-  VACANCY_TRANSITION_RULES,
-  type VacancyTransitionRule,
-} from "../domain/vacancy-transition-rules.js";
-import { VacancyNotFoundError } from "../errors/vacancy-not-found-error.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
+  InvalidVacancyTransitionError,
+  TRANSITION_RULES,
+  VacancyNotFoundError,
+} from "../domain/vacancy.js";
 import { TransitionVacancyHandler } from "./transition-vacancy.js";
 
 let db: Database;
@@ -23,17 +23,28 @@ beforeEach(() => resetDatabase(db));
 
 async function setup() {
   const owner = await seedUser(db);
-  const handler = new TransitionVacancyHandler(new VacancyRepository(db));
+  const handler = new TransitionVacancyHandler(db);
   return { ownerId: owner.id, handler };
 }
 
+function findWaitingForLock() {
+  return db
+    .select({ pid: sql<number>`pid` })
+    .from(sql`pg_stat_activity`)
+    .where(sql`datname = current_database() and wait_event_type = 'Lock'`);
+}
+
 describe("TransitionVacancyHandler", () => {
-  it("saves the new status of only the given vacancy", async () => {
+  it("saves the new status of only the given vacancy and returns it", async () => {
     const { ownerId, handler } = await setup();
-    const { from, to } = VACANCY_TRANSITION_RULES.apply;
-    const version = Version.decode(1);
-    const anotherVacancy = await seedVacancy(db, { ownerId, status: from[0], version });
-    const vacancy = await seedVacancy(db, { ownerId, status: from[0], version });
+    const { from, to } = TRANSITION_RULES.apply;
+    const createdAt = "2026-01-02T03:04:05.678Z";
+    const anotherVacancy = await seedVacancy(db, { ownerId, status: from[0] });
+    const vacancy = await seedVacancy(db, {
+      ownerId,
+      status: from[0],
+      createdAt: new Date(createdAt),
+    });
 
     const result = await handler.execute({
       ownerId,
@@ -42,17 +53,43 @@ describe("TransitionVacancyHandler", () => {
     });
 
     assert(result.isOk);
+    expect(result.value).toEqual({
+      id: vacancy.id,
+      url: vacancy.url,
+      position: vacancy.position,
+      description: vacancy.description,
+      status: to,
+      createdAt: IsoDateTime.decode(createdAt),
+      updatedAt: expect.any(String),
+    } satisfies Vacancy);
     expect(new Set(await db.select().from(vacancies))).toEqual(
       new Set<SelectVacancy>([
         anotherVacancy,
         {
           ...vacancy,
           status: to,
-          version: Version.decode(2),
-          updatedAt: expect.any(Date),
+          updatedAt: new Date(result.value.updatedAt),
         },
       ]),
     );
+  });
+
+  it("checks the status saved by another transition made at the same time", async () => {
+    const { ownerId, handler } = await setup();
+    const { from, to } = TRANSITION_RULES.apply;
+    assert(!from.includes(to));
+    const vacancy = await seedVacancy(db, { ownerId, status: from[0] });
+
+    const { pending } = await db.transaction(async (tx) => {
+      await tx.update(vacancies).set({ status: to }).where(eq(vacancies.id, vacancy.id));
+      const execution = handler.execute({ ownerId, vacancyId: vacancy.id, transition: "apply" });
+      await vi.waitFor(async () => expect(await findWaitingForLock()).toHaveLength(1));
+      return { pending: execution };
+    });
+    const result = await pending;
+
+    assert(!result.isOk);
+    expect(result.error).toBeInstanceOf(InvalidVacancyTransitionError);
   });
 
   it("returns VacancyNotFoundError for a missing vacancy", async () => {
@@ -67,7 +104,7 @@ describe("TransitionVacancyHandler", () => {
 
   it("returns VacancyNotFoundError for a vacancy of another user and changes nothing", async () => {
     const { ownerId, handler } = await setup();
-    const { from } = VACANCY_TRANSITION_RULES.apply;
+    const { from } = TRANSITION_RULES.apply;
     const anotherOwner = await seedUser(db);
     const vacancy = await seedVacancy(db, { ownerId: anotherOwner.id, status: from[0] });
 
@@ -84,7 +121,7 @@ describe("TransitionVacancyHandler", () => {
 
   it("returns InvalidVacancyTransitionError for a disallowed transition and changes nothing", async () => {
     const { ownerId, handler } = await setup();
-    const { from }: VacancyTransitionRule = VACANCY_TRANSITION_RULES.apply;
+    const { from } = TRANSITION_RULES.apply;
     const status = VacancyStatus.options.find((option) => !from.includes(option));
     assert(status);
     const vacancy = await seedVacancy(db, { ownerId, status });

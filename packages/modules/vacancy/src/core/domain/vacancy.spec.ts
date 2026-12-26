@@ -1,23 +1,16 @@
 import { assert, describe, expect, it } from "vitest";
-import { generateId } from "@job-manager/lib/id";
+import { unwrap } from "@job-manager/lib/result";
+import { VacancyDescription, VacancyStatus, VacancyTransition } from "@job-manager/contract";
 import {
-  VacancyDescription,
-  VacancyPosition,
-  VacancyStatus,
-  VacancyTransition,
-  VacancyUrl,
-  Version,
-} from "@job-manager/contract";
-import { InvalidVacancyTransitionError } from "./errors/invalid-vacancy-transition-error.js";
-import { VacancyPost } from "./vacancy-post.js";
-import {
-  VACANCY_TRANSITION_RULES,
-  type VacancyTransitionRule,
-} from "./vacancy-transition-rules.js";
-import { Vacancy } from "./vacancy.js";
+  InvalidVacancyDescriptionError,
+  InvalidVacancyTransitionError,
+  sanitizeDescription,
+  TRANSITION_RULES,
+  transitionStatus,
+} from "./vacancy.js";
 
 const RULES = VacancyTransition.options.map((transition) => {
-  const { from, to }: VacancyTransitionRule = VACANCY_TRANSITION_RULES[transition];
+  const { from, to } = TRANSITION_RULES[transition];
   return { transition, from, to };
 });
 
@@ -31,40 +24,65 @@ const DISALLOWED = RULES.flatMap(({ transition, from }) =>
     .map((status) => ({ transition, status })),
 );
 
-function restoreVacancy(status: VacancyStatus): Vacancy {
-  return Vacancy.restore({
-    id: generateId(),
-    ownerId: generateId(),
-    post: VacancyPost.restore({
-      url: VacancyUrl.decode("https://example.com/jobs/1"),
-      position: VacancyPosition.decode("Rust Developer"),
-      description: VacancyDescription.decode("<p>Remote team</p>"),
-    }),
-    status,
-    version: Version.decode(1),
+describe("sanitizeDescription", () => {
+  it.each([
+    {
+      rule: "keeps allowed tags without their attributes",
+      description: '<p onclick="alert(1)"><strong>Remote</strong></p>',
+      sanitized: "<p><strong>Remote</strong></p>",
+    },
+    {
+      rule: "removes scripts and styles with their content",
+      description: "<p>Remote</p><script>alert(1)</script><style>p {}</style>",
+      sanitized: "<p>Remote</p>",
+    },
+    {
+      rule: "removes a disallowed tag and keeps its text",
+      description: '<p><a href="javascript:alert(1)">Apply</a></p>',
+      sanitized: "<p>Apply</p>",
+    },
+    {
+      rule: "escapes special characters",
+      description: "Salary 5 < 7k & bonus",
+      sanitized: "Salary 5 &lt; 7k &amp; bonus",
+    },
+  ])("$rule", ({ description, sanitized }) => {
+    expect(unwrap(sanitizeDescription(description))).toBe(sanitized);
   });
-}
 
-describe("Vacancy", () => {
+  it("returns InvalidVacancyDescriptionError for a description that is too long after sanitizing", () => {
+    const { maxLength } = VacancyDescription;
+    assert(maxLength);
+
+    const result = sanitizeDescription("&".padEnd(maxLength, "a"));
+
+    assert(!result.isOk);
+    expect(result.error).toBeInstanceOf(InvalidVacancyDescriptionError);
+  });
+
+  it("returns InvalidVacancyDescriptionError for a description without content", () => {
+    const result = sanitizeDescription("<script>alert(1)</script>");
+
+    assert(!result.isOk);
+    expect(result.error).toBeInstanceOf(InvalidVacancyDescriptionError);
+  });
+});
+
+describe("transitionStatus", () => {
   it.each(ALLOWED)("moves from $status to $to by $transition", ({ transition, status, to }) => {
-    const vacancy = restoreVacancy(status);
-
-    const result = vacancy.transition(transition);
+    const result = transitionStatus(status, transition);
 
     assert(result.isOk);
-    expect(vacancy.status).toBe(to);
+    expect(result.value).toBe(to);
   });
 
   it.each(DISALLOWED)(
-    "returns InvalidVacancyTransitionError for $transition from $status and keeps the status",
+    "returns InvalidVacancyTransitionError for $transition from $status",
     ({ transition, status }) => {
-      const vacancy = restoreVacancy(status);
-
-      const result = vacancy.transition(transition);
+      const result = transitionStatus(status, transition);
 
       assert(!result.isOk);
       expect(result.error).toBeInstanceOf(InvalidVacancyTransitionError);
-      expect(vacancy.status).toBe(status);
     },
   );
 });

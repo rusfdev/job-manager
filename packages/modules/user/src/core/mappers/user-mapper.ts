@@ -1,4 +1,4 @@
-import { toIsoDateTime } from "@job-manager/common";
+import { toIsoDateTime } from "@job-manager/lib/time";
 import { User as UserResponse, Version } from "@job-manager/contract";
 import type { InsertUser, SelectUser } from "@job-manager/database";
 import { User } from "../domain/user.js";

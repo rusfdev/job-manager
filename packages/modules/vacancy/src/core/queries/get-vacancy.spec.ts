@@ -1,15 +1,10 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  IsoDateTime,
-  Vacancy,
-  VacancyDescription,
-  VacancyPosition,
-  VacancyUrl,
-} from "@job-manager/contract";
+import { IsoDateTime } from "@job-manager/lib/time";
+import { Vacancy, VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
-import { VacancyNotFoundError } from "../errors/vacancy-not-found-error.js";
+import { VacancyNotFoundError } from "../domain/vacancy.js";
 import { GetVacancyHandler } from "./get-vacancy.js";
 
 let db: Database;
