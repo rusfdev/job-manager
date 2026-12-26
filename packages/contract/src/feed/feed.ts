@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineId } from "@job-manager/lib/id";
+import { IsoDateTime } from "@job-manager/lib/time";
 import { definePage, definePageInput } from "../common/pagination.js";
-import { IsoDateTime } from "../common/time.js";
 import { SourceSettings, sourcesToUnion } from "../source/source.js";
 
 export const FeedId = defineId<"FeedId">();
@@ -22,9 +22,7 @@ export const DEFAULT_FEED_INTERVAL = FeedInterval.enum["1h"];
 export const FeedSource = sourcesToUnion(({ settings }) => ({
   name: z.string(),
   settings,
-}))
-  .readonly()
-  .brand("FeedSource");
+})).readonly();
 export type FeedSource = z.infer<typeof FeedSource>;
 
 export const Feed = z
@@ -38,11 +36,10 @@ export const Feed = z
     createdAt: IsoDateTime,
     updatedAt: IsoDateTime,
   })
-  .readonly()
-  .brand("Feed");
+  .readonly();
 export type Feed = z.infer<typeof Feed>;
 
-export const FeedList = definePage(Feed, FeedId).brand("FeedList");
+export const FeedList = definePage(Feed, FeedId);
 export type FeedList = z.infer<typeof FeedList>;
 
 export const GetFeedListInput = definePageInput(FeedId)

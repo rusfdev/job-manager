@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { QueryHandler } from "@job-manager/common";
-import { SourceList, SOURCES } from "@job-manager/contract";
+import { type SourceList, SOURCES } from "@job-manager/contract";
 import { SourceCollectorRegistry } from "../sources/source-collector-registry.js";
 
 @Injectable()
@@ -13,6 +13,6 @@ export class GetSourceListHandler implements QueryHandler<void, SourceList> {
       name,
     }));
 
-    return Promise.resolve(SourceList.decode(list));
+    return Promise.resolve(list);
   }
 }

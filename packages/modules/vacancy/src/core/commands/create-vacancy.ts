@@ -1,18 +1,22 @@
 import { Injectable } from "@nestjs/common";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { generateId } from "@job-manager/lib/id";
 import { err, ok, type Result } from "@job-manager/lib/result";
-import { type CommandHandler, UniqueConstraintError } from "@job-manager/common";
+import type { CommandHandler } from "@job-manager/common";
 import type {
   UserId,
+  Vacancy,
   VacancyDescription,
-  VacancyId,
   VacancyPosition,
   VacancyUrl,
 } from "@job-manager/contract";
-import type { InvalidVacancyPostError } from "../domain/errors/invalid-vacancy-post-error.js";
-import { VacancyPost } from "../domain/vacancy-post.js";
-import { Vacancy } from "../domain/vacancy.js";
-import { VacancyAlreadyExistsError } from "../errors/vacancy-already-exists-error.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
+import { type Database, vacancies } from "@job-manager/database";
+import {
+  type InvalidVacancyDescriptionError,
+  sanitizeDescription,
+  VacancyAlreadyExistsError,
+} from "../domain/vacancy.js";
+import { toVacancy } from "../mappers/vacancy-mapper.js";
 
 export type CreateVacancyCommand = {
   ownerId: UserId;
@@ -22,8 +26,8 @@ export type CreateVacancyCommand = {
 };
 
 export type CreateVacancyResult = Result<
-  VacancyId,
-  InvalidVacancyPostError | VacancyAlreadyExistsError
+  Vacancy,
+  InvalidVacancyDescriptionError | VacancyAlreadyExistsError
 >;
 
 @Injectable()
@@ -31,34 +35,30 @@ export class CreateVacancyHandler implements CommandHandler<
   CreateVacancyCommand,
   CreateVacancyResult
 > {
-  constructor(private readonly vacancies: VacancyRepository) {}
+  constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async execute(cmd: CreateVacancyCommand): Promise<CreateVacancyResult> {
-    const exists = await this.vacancies.existsByOwnerAndUrl(cmd.ownerId, cmd.url);
-    if (exists) return err(new VacancyAlreadyExistsError(cmd.url));
+  async execute({
+    ownerId,
+    url,
+    position,
+    description,
+  }: CreateVacancyCommand): Promise<CreateVacancyResult> {
+    const sanitized = sanitizeDescription(description);
+    if (!sanitized.isOk) return sanitized;
 
-    const post = VacancyPost.create({
-      url: cmd.url,
-      position: cmd.position,
-      description: cmd.description,
-    });
+    const [row] = await this.db
+      .insert(vacancies)
+      .values({
+        id: generateId(),
+        ownerId,
+        url,
+        position,
+        description: sanitized.value,
+        status: "new",
+      })
+      .onConflictDoNothing({ target: [vacancies.ownerId, vacancies.url] })
+      .returning();
 
-    if (!post.isOk) return post;
-
-    const vacancy = Vacancy.create({
-      ownerId: cmd.ownerId,
-      post: post.value,
-    });
-
-    try {
-      await this.vacancies.save(vacancy);
-    } catch (e) {
-      if (e instanceof UniqueConstraintError) {
-        return err(new VacancyAlreadyExistsError(cmd.url));
-      }
-      throw e;
-    }
-
-    return ok(vacancy.id);
+    return row ? ok(toVacancy(row)) : err(new VacancyAlreadyExistsError(url));
   }
 }

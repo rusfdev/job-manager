@@ -1,5 +1,6 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { DjinniSettings, Feed, FeedInterval, FeedSource, IsoDateTime } from "@job-manager/contract";
+import { IsoDateTime } from "@job-manager/lib/time";
+import { DjinniSettings, Feed, FeedInterval, FeedSource } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedFeed } from "../__tests__/seed-feed.js";

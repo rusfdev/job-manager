@@ -1,7 +1,7 @@
 import type { SetRequired } from "type-fest";
 import { assert } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { VacancyDescription, VacancyPosition, VacancyUrl, Version } from "@job-manager/contract";
+import { VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
 import {
   type Database,
   type InsertVacancy,
@@ -22,7 +22,6 @@ export async function seedVacancy(
       position: VacancyPosition.decode("Seeded position"),
       description: VacancyDescription.decode("<p>Seeded description</p>"),
       status: "new",
-      version: Version.decode(1),
       ...vacancy,
     })
     .returning();

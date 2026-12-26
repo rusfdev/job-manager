@@ -5,7 +5,6 @@ import { ImportVacanciesHandler } from "./commands/import-vacancies.js";
 import { TransitionVacancyHandler } from "./commands/transition-vacancy.js";
 import { GetVacancyListHandler } from "./queries/get-vacancy-list.js";
 import { GetVacancyHandler } from "./queries/get-vacancy.js";
-import { VacancyRepository } from "./repositories/vacancy-repository.js";
 
 export { CreateVacancyHandler } from "./commands/create-vacancy.js";
 export { DeleteVacancyHandler } from "./commands/delete-vacancy.js";
@@ -28,7 +27,7 @@ const COMMANDS = [
 const QUERIES = [GetVacancyHandler, GetVacancyListHandler];
 
 @Module({
-  providers: [VacancyRepository, ...COMMANDS, ...QUERIES],
+  providers: [...COMMANDS, ...QUERIES],
   exports: [...COMMANDS, ...QUERIES],
 })
 export class VacancyCoreModule {}

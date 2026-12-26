@@ -7,8 +7,7 @@ export const Actor = z
   .object({
     id: UserId,
   })
-  .readonly()
-  .brand("Actor");
+  .readonly();
 export type Actor = z.infer<typeof Actor>;
 
 export const SignInInput = z

@@ -7,11 +7,11 @@ import {
   type PaginationLimit,
   type UserId,
   type VacancyId,
-  VacancyList,
+  type VacancyList,
   type VacancyStatus,
 } from "@job-manager/contract";
 import { type Database, vacancies } from "@job-manager/database";
-import { toVacancyResponse } from "../mappers/vacancy-mapper.js";
+import { toVacancy } from "../mappers/vacancy-mapper.js";
 
 export type GetVacancyListQuery = {
   ownerId: UserId;
@@ -43,12 +43,10 @@ export class GetVacancyListHandler implements QueryHandler<GetVacancyListQuery, 
       .orderBy(desc(vacancies.id))
       .limit(limit + 1);
 
-    const page = toPage(
-      rows.map((row) => toVacancyResponse(row)),
+    return toPage(
+      rows.map((row) => toVacancy(row)),
       limit,
       (vacancy) => vacancy.id,
     );
-
-    return VacancyList.decode(page);
   }
 }

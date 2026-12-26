@@ -120,7 +120,6 @@ describe("CollectFeedHandler", () => {
         ownerId,
         ...post,
         status: "new",
-        version: Version.decode(1),
         createdAt: expect.any(Date),
         updatedAt: expect.any(Date),
       },

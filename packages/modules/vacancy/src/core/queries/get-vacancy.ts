@@ -5,8 +5,8 @@ import { err, ok, type Result } from "@job-manager/lib/result";
 import type { QueryHandler } from "@job-manager/common";
 import type { UserId, Vacancy, VacancyId } from "@job-manager/contract";
 import { type Database, vacancies } from "@job-manager/database";
-import { VacancyNotFoundError } from "../errors/vacancy-not-found-error.js";
-import { toVacancyResponse } from "../mappers/vacancy-mapper.js";
+import { VacancyNotFoundError } from "../domain/vacancy.js";
+import { toVacancy } from "../mappers/vacancy-mapper.js";
 
 export type GetVacancyQuery = {
   ownerId: UserId;
@@ -25,6 +25,6 @@ export class GetVacancyHandler implements QueryHandler<GetVacancyQuery, GetVacan
       .from(vacancies)
       .where(and(eq(vacancies.id, vacancyId), eq(vacancies.ownerId, ownerId)));
 
-    return row ? ok(toVacancyResponse(row)) : err(new VacancyNotFoundError(vacancyId));
+    return row ? ok(toVacancy(row)) : err(new VacancyNotFoundError(vacancyId));
   }
 }

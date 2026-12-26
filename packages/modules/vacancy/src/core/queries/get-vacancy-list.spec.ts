@@ -3,7 +3,7 @@ import { PaginationLimit, VacancyId, VacancyList } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
-import { toVacancyResponse } from "../mappers/vacancy-mapper.js";
+import { toVacancy } from "../mappers/vacancy-mapper.js";
 import { GetVacancyListHandler } from "./get-vacancy-list.js";
 
 const OLDEST_ID = VacancyId.parse("01900000-0000-7000-8000-000000000001");
@@ -36,7 +36,7 @@ describe("GetVacancyListHandler", () => {
 
     expect(list).toEqual(
       VacancyList.decode({
-        items: [toVacancyResponse(newest), toVacancyResponse(middle), toVacancyResponse(oldest)],
+        items: [toVacancy(newest), toVacancy(middle), toVacancy(oldest)],
         nextCursor: null,
       }),
     );
@@ -52,7 +52,7 @@ describe("GetVacancyListHandler", () => {
 
     expect(list).toEqual(
       VacancyList.decode({
-        items: [toVacancyResponse(vacancy)],
+        items: [toVacancy(vacancy)],
         nextCursor: null,
       }),
     );
@@ -70,13 +70,13 @@ describe("GetVacancyListHandler", () => {
 
     expect(firstPage).toEqual(
       VacancyList.decode({
-        items: [toVacancyResponse(newest), toVacancyResponse(middle)],
+        items: [toVacancy(newest), toVacancy(middle)],
         nextCursor: MIDDLE_ID,
       }),
     );
     expect(secondPage).toEqual(
       VacancyList.decode({
-        items: [toVacancyResponse(oldest)],
+        items: [toVacancy(oldest)],
         nextCursor: null,
       }),
     );

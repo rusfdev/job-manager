@@ -1,10 +1,16 @@
 import { Injectable } from "@nestjs/common";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { and, eq } from "drizzle-orm";
 import { err, ok, type Result } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
-import type { UserId, VacancyId, VacancyTransition } from "@job-manager/contract";
-import type { InvalidVacancyTransitionError } from "../domain/errors/invalid-vacancy-transition-error.js";
-import { VacancyNotFoundError } from "../errors/vacancy-not-found-error.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
+import type { UserId, Vacancy, VacancyId, VacancyTransition } from "@job-manager/contract";
+import { type Database, vacancies } from "@job-manager/database";
+import {
+  type InvalidVacancyTransitionError,
+  transitionStatus,
+  VacancyNotFoundError,
+} from "../domain/vacancy.js";
+import { toVacancy } from "../mappers/vacancy-mapper.js";
 
 export type TransitionVacancyCommand = {
   ownerId: UserId;
@@ -13,7 +19,7 @@ export type TransitionVacancyCommand = {
 };
 
 export type TransitionVacancyResult = Result<
-  void,
+  Vacancy,
   VacancyNotFoundError | InvalidVacancyTransitionError
 >;
 
@@ -22,21 +28,31 @@ export class TransitionVacancyHandler implements CommandHandler<
   TransitionVacancyCommand,
   TransitionVacancyResult
 > {
-  constructor(private readonly vacancies: VacancyRepository) {}
+  constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async execute({
+  execute({
     ownerId,
     vacancyId,
     transition,
   }: TransitionVacancyCommand): Promise<TransitionVacancyResult> {
-    const vacancy = await this.vacancies.findById(vacancyId);
-    if (!vacancy || !vacancy.isOwnedBy(ownerId)) return err(new VacancyNotFoundError(vacancyId));
+    return this.db.transaction(async (tx): Promise<TransitionVacancyResult> => {
+      const [row] = await tx
+        .select()
+        .from(vacancies)
+        .where(and(eq(vacancies.id, vacancyId), eq(vacancies.ownerId, ownerId)))
+        .for("update");
+      if (!row) return err(new VacancyNotFoundError(vacancyId));
 
-    const result = vacancy.transition(transition);
-    if (!result.isOk) return result;
+      const status = transitionStatus(row.status, transition);
+      if (!status.isOk) return status;
 
-    await this.vacancies.save(vacancy);
+      const [updated] = await tx
+        .update(vacancies)
+        .set({ status: status.value })
+        .where(eq(vacancies.id, row.id))
+        .returning();
 
-    return ok();
+      return updated ? ok(toVacancy(updated)) : err(new VacancyNotFoundError(vacancyId));
+    });
   }
 }

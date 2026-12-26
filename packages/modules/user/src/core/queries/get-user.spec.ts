@@ -1,6 +1,7 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { Email, IsoDateTime, User, type UserId } from "@job-manager/contract";
+import { IsoDateTime } from "@job-manager/lib/time";
+import { Email, User, type UserId } from "@job-manager/contract";
 import type { Database } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { UserNotFoundError } from "../errors/user-not-found-error.js";

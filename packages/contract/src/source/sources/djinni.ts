@@ -11,8 +11,7 @@ export const DjinniSettings = z
     keywords: z.array(Keyword).min(DJINNI_MIN_KEYWORDS).max(DJINNI_MAX_KEYWORDS).readonly(),
     excludeKeywords: z.array(Keyword).max(DJINNI_MAX_EXCLUDE_KEYWORDS).readonly().optional(),
   })
-  .readonly()
-  .brand("DjinniSettings");
+  .readonly();
 export type DjinniSettings = z.infer<typeof DjinniSettings>;
 
 export const DJINNI = defineSource({

@@ -15,7 +15,7 @@ export const vacancy = {
   create: route({ method: "POST", path: "/vacancies", successStatus: 201 })
     .errors({
       VACANCY_ALREADY_EXISTS: {},
-      INVALID_VACANCY_POST: {},
+      INVALID_VACANCY_DESCRIPTION: {},
     })
     .input(CreateVacancyInput)
     .output(Vacancy),

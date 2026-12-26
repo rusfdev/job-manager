@@ -21,6 +21,7 @@ export const base = defineConfig({
     "import/max-dependencies": ["error", { max: 20 }],
     "typescript/consistent-type-imports": "error",
     "max-lines-per-function": ["error", { max: 100 }],
+    "max-classes-per-file": "off",
     "no-undef": "off",
     "import/export": "off",
     "no-redeclare": "off",

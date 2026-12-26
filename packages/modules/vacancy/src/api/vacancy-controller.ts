@@ -4,13 +4,11 @@ import { Implement } from "@orpc/nest";
 import { implement, ORPCError } from "@orpc/server";
 import { assertNever } from "@job-manager/lib/assert";
 import { OrpcExceptionFilter } from "@job-manager/common";
-import { type Actor, contract, type Vacancy } from "@job-manager/contract";
+import { type Actor, contract } from "@job-manager/contract";
 import {
   CreateVacancyHandler,
   DeleteVacancyHandler,
-  GetVacancyHandler,
   GetVacancyListHandler,
-  type GetVacancyQuery,
   TransitionVacancyHandler,
 } from "../core/index.js";
 
@@ -21,7 +19,6 @@ export class VacancyController {
     private readonly createVacancy: CreateVacancyHandler,
     private readonly deleteVacancy: DeleteVacancyHandler,
     private readonly transitionVacancy: TransitionVacancyHandler,
-    private readonly getVacancy: GetVacancyHandler,
     private readonly getVacancyList: GetVacancyListHandler,
   ) {}
 
@@ -41,14 +38,14 @@ export class VacancyController {
         switch (result.error.code) {
           case "VACANCY_ALREADY_EXISTS":
             throw errors.VACANCY_ALREADY_EXISTS();
-          case "INVALID_VACANCY_POST":
-            throw errors.INVALID_VACANCY_POST();
+          case "INVALID_VACANCY_DESCRIPTION":
+            throw errors.INVALID_VACANCY_DESCRIPTION();
           default:
             assertNever(result.error);
         }
       }
 
-      return this.findVacancy({ ownerId: actor.id, vacancyId: result.value });
+      return result.value;
     });
   }
 
@@ -71,9 +68,9 @@ export class VacancyController {
   @Implement(contract.vacancy.transition)
   transition(@CurrentUser() actor: Actor) {
     return implement(contract.vacancy.transition).handler(async ({ input, errors }) => {
-      const query = { ownerId: actor.id, vacancyId: input.id };
       const result = await this.transitionVacancy.execute({
-        ...query,
+        ownerId: actor.id,
+        vacancyId: input.id,
         transition: input.transition,
       });
 
@@ -88,22 +85,7 @@ export class VacancyController {
         }
       }
 
-      return this.findVacancy(query);
+      return result.value;
     });
-  }
-
-  private async findVacancy(query: GetVacancyQuery): Promise<Vacancy> {
-    const result = await this.getVacancy.execute(query);
-
-    if (!result.isOk) {
-      switch (result.error.code) {
-        case "VACANCY_NOT_FOUND":
-          throw new ORPCError("NOT_FOUND");
-        default:
-          assertNever(result.error.code);
-      }
-    }
-
-    return result.value;
   }
 }

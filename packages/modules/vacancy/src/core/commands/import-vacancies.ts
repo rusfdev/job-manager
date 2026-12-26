@@ -1,4 +1,6 @@
 import { Injectable } from "@nestjs/common";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { generateId } from "@job-manager/lib/id";
 import type { CommandHandler } from "@job-manager/common";
 import type {
   UserId,
@@ -6,9 +8,8 @@ import type {
   VacancyPosition,
   VacancyUrl,
 } from "@job-manager/contract";
-import { VacancyPost } from "../domain/vacancy-post.js";
-import { Vacancy } from "../domain/vacancy.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
+import { type Database, type InsertVacancy, vacancies } from "@job-manager/database";
+import { sanitizeDescription } from "../domain/vacancy.js";
 
 export type ImportVacancyPost = {
   url: VacancyUrl;
@@ -31,21 +32,34 @@ export class ImportVacanciesHandler implements CommandHandler<
   ImportVacanciesCommand,
   ImportVacanciesResult
 > {
-  constructor(private readonly vacancies: VacancyRepository) {}
+  constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async execute({ ownerId, posts }: ImportVacanciesCommand): Promise<ImportVacanciesResult> {
-    const vacancies: Vacancy[] = [];
+    const rows: InsertVacancy[] = [];
 
-    for (const props of posts) {
-      const post = VacancyPost.create(props);
-      if (post.isOk) vacancies.push(Vacancy.create({ ownerId, post: post.value }));
+    for (const { url, position, description } of posts) {
+      const sanitized = sanitizeDescription(description);
+      if (sanitized.isOk) {
+        rows.push({
+          id: generateId(),
+          ownerId,
+          url,
+          position,
+          description: sanitized.value,
+          status: "new",
+        });
+      }
     }
 
-    const created = await this.vacancies.insertMany(vacancies);
+    const rejected = posts.length - rows.length;
+    if (rows.length === 0) return { created: 0, rejected };
 
-    return {
-      created,
-      rejected: posts.length - vacancies.length,
-    };
+    const inserted = await this.db
+      .insert(vacancies)
+      .values(rows)
+      .onConflictDoNothing({ target: [vacancies.ownerId, vacancies.url] })
+      .returning({ id: vacancies.id });
+
+    return { created: inserted.length, rejected };
   }
 }

@@ -127,12 +127,11 @@ about the status; `...vacancy` checks that the rest did not change.
 
 ```ts
 const { from, to } = VACANCY_TRANSITION_RULES.apply;
-const vacancy = await seedVacancy(db, { ownerId, status: from[0], version: Version.decode(1) });
+const vacancy = await seedVacancy(db, { ownerId, status: from[0] });
 await handler.execute({ ownerId, vacancyId: vacancy.id, transition: "apply" });
 expect(await findSaved(vacancy.id)).toEqual({
   ...vacancy,
   status: to,
-  version: Version.decode(2),
   updatedAt: expect.any(Date),
 } satisfies SelectVacancy);
 ```

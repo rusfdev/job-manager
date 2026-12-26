@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { and, eq } from "drizzle-orm";
 import { err, ok, type Result } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
 import type { UserId, VacancyId } from "@job-manager/contract";
-import { VacancyNotFoundError } from "../errors/vacancy-not-found-error.js";
-import { VacancyRepository } from "../repositories/vacancy-repository.js";
+import { type Database, vacancies } from "@job-manager/database";
+import { VacancyNotFoundError } from "../domain/vacancy.js";
 
 export type DeleteVacancyCommand = {
   ownerId: UserId;
@@ -17,14 +19,14 @@ export class DeleteVacancyHandler implements CommandHandler<
   DeleteVacancyCommand,
   DeleteVacancyResult
 > {
-  constructor(private readonly vacancies: VacancyRepository) {}
+  constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async execute({ ownerId, vacancyId }: DeleteVacancyCommand): Promise<DeleteVacancyResult> {
-    const vacancy = await this.vacancies.findById(vacancyId);
-    if (!vacancy || !vacancy.isOwnedBy(ownerId)) return err(new VacancyNotFoundError(vacancyId));
+    const [deleted] = await this.db
+      .delete(vacancies)
+      .where(and(eq(vacancies.id, vacancyId), eq(vacancies.ownerId, ownerId)))
+      .returning({ id: vacancies.id });
 
-    await this.vacancies.delete(vacancy.id);
-
-    return ok();
+    return deleted ? ok() : err(new VacancyNotFoundError(vacancyId));
   }
 }
