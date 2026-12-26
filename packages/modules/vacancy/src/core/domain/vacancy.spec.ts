@@ -1,5 +1,4 @@
 import { assert, describe, expect, it } from "vitest";
-import { unwrap } from "@job-manager/lib/result";
 import { VacancyDescription, VacancyStatus, VacancyTransition } from "@job-manager/contract";
 import {
   InvalidVacancyDescriptionError,
@@ -27,17 +26,22 @@ const DISALLOWED = RULES.flatMap(({ transition, from }) =>
 describe("sanitizeDescription", () => {
   it.each([
     {
-      rule: "keeps allowed tags without their attributes",
+      rule: "keeps allowed tags without attributes",
       description: '<p onclick="alert(1)"><strong>Remote</strong></p>',
       sanitized: "<p><strong>Remote</strong></p>",
     },
     {
-      rule: "removes scripts and styles with their content",
+      rule: "removes scripts and styles entirely",
       description: "<p>Remote</p><script>alert(1)</script><style>p {}</style>",
       sanitized: "<p>Remote</p>",
     },
     {
-      rule: "removes a disallowed tag and keeps its text",
+      rule: "removes an svg with its text",
+      description: "<p>Remote</p><svg><text>Logo</text></svg>",
+      sanitized: "<p>Remote</p>",
+    },
+    {
+      rule: "keeps the text of a disallowed tag",
       description: '<p><a href="javascript:alert(1)">Apply</a></p>',
       sanitized: "<p>Apply</p>",
     },
@@ -47,7 +51,10 @@ describe("sanitizeDescription", () => {
       sanitized: "Salary 5 &lt; 7k &amp; bonus",
     },
   ])("$rule", ({ description, sanitized }) => {
-    expect(unwrap(sanitizeDescription(description))).toBe(sanitized);
+    const result = sanitizeDescription(description);
+
+    assert(result.isOk);
+    expect(result.value).toBe(sanitized);
   });
 
   it("returns InvalidVacancyDescriptionError for a description that is too long after sanitizing", () => {

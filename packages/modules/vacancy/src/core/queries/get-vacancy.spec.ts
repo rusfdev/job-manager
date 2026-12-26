@@ -1,10 +1,11 @@
 import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { IsoDateTime } from "@job-manager/lib/time";
-import { Vacancy, VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
-import type { Database } from "@job-manager/database";
+import { generateId } from "@job-manager/lib/id";
+import type { VacancyId } from "@job-manager/contract";
+import { type Database, vacancies } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
 import { VacancyNotFoundError } from "../domain/vacancy.js";
+import { toVacancy } from "../mappers/vacancy-mapper.js";
 import { GetVacancyHandler } from "./get-vacancy.js";
 
 let db: Database;
@@ -16,54 +17,46 @@ beforeAll(async () => {
 beforeEach(() => resetDatabase(db));
 
 async function setup() {
-  const owner = await seedUser(db);
-  return { ownerId: owner.id, handler: new GetVacancyHandler(db) };
+  const [actor, stranger] = await Promise.all([seedUser(db), seedUser(db)]);
+  const handler = new GetVacancyHandler(db);
+  return { actor, stranger, handler };
 }
 
 describe("GetVacancyHandler", () => {
-  it("returns the given vacancy of the owner", async () => {
-    const { ownerId, handler } = await setup();
-    const url = VacancyUrl.decode("https://example.com/jobs/rust");
-    const position = VacancyPosition.decode("Rust Developer");
-    const description = VacancyDescription.decode("<p>Remote team</p>");
-    const status = "applied";
-    const createdAt = IsoDateTime.decode("2026-01-02T03:04:05.678Z");
-    const updatedAt = IsoDateTime.decode("2026-02-03T04:05:06.789Z");
-    await seedVacancy(db, { ownerId });
-    const vacancy = await seedVacancy(db, {
-      ownerId,
-      url,
-      position,
-      description,
-      status,
-      createdAt: new Date(createdAt),
-      updatedAt: new Date(updatedAt),
-    });
+  it("returns the given vacancy", async () => {
+    const { actor, handler } = await setup();
+    await seedVacancy(db, { ownerId: actor.id });
+    const vacancy = await seedVacancy(db, { ownerId: actor.id });
+    await seedVacancy(db, { ownerId: actor.id });
 
-    const result = await handler.execute({ ownerId, vacancyId: vacancy.id });
+    const result = await handler.execute({ ownerId: actor.id, vacancyId: vacancy.id });
 
     assert(result.isOk);
-    expect(result.value).toEqual(
-      Vacancy.decode({
-        id: vacancy.id,
-        url,
-        position,
-        description,
-        status,
-        createdAt,
-        updatedAt,
-      }),
-    );
+    expect(result.value).toEqual(toVacancy(vacancy));
+    expect(await db.$count(vacancies)).toBe(3);
   });
 
-  it("returns VacancyNotFoundError for a vacancy of another user", async () => {
-    const { ownerId, handler } = await setup();
-    const anotherOwner = await seedUser(db);
-    const vacancy = await seedVacancy(db, { ownerId: anotherOwner.id });
+  it("returns VacancyNotFoundError for a missing vacancy", async () => {
+    const { actor, handler } = await setup();
 
-    const result = await handler.execute({ ownerId, vacancyId: vacancy.id });
+    const result = await handler.execute({
+      ownerId: actor.id,
+      vacancyId: generateId<VacancyId>(),
+    });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(VacancyNotFoundError);
+    expect(await db.$count(vacancies)).toBe(0);
+  });
+
+  it("returns VacancyNotFoundError for a vacancy of another user", async () => {
+    const { actor, stranger, handler } = await setup();
+    const strangerVacancy = await seedVacancy(db, { ownerId: stranger.id });
+
+    const result = await handler.execute({ ownerId: actor.id, vacancyId: strangerVacancy.id });
+
+    assert(!result.isOk);
+    expect(result.error).toBeInstanceOf(VacancyNotFoundError);
+    expect(await db.$count(vacancies)).toBe(1);
   });
 });

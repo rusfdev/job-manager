@@ -49,10 +49,10 @@ description: Rules for backend tests in this repository. Use before writing a ne
 - Compare whole objects and lists with `toEqual`: a check of one field or item
   misses a wrong field or an extra row. No snapshots: they hide the expected
   value.
-- **Always check the number of rows after a change.** Every row created in the
-  test is still there and nothing extra appeared:
-  `expect(await db.$count(vacancies)).toBe(3)`. Checks of single rows do not
-  notice an extra one. A refused command that could insert a row needs this too.
+- **Every test of a command and of a query checks the number of rows**, also when
+  the command refuses and when the query only reads:
+  `expect(await db.$count(vacancies)).toBe(3)`. It costs one line. Checks of
+  single rows do not notice an extra or a lost one.
 - The expected object has a type: declare it (`const expected: SelectVacancy`) or
   use `satisfies` inside `toEqual`. Never use `as`.
 - Use a `Set` only for several rows in an unknown order, never for one row.
