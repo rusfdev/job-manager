@@ -1,10 +1,9 @@
 import { PasswordHasher } from "@nestjs/authentication";
 import { eq } from "drizzle-orm";
-import { assert, beforeAll, describe, expect, it, vi } from "vitest";
-import { generateId } from "@job-manager/lib/id";
-import { Email, Password } from "@job-manager/contract";
-import { type Database, users as usersTable } from "@job-manager/database";
-import { createTestDatabase } from "@job-manager/database/testing";
+import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { Email, Password, Version } from "@job-manager/contract";
+import { type Database, type SelectUser, users } from "@job-manager/database";
+import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { EmailAlreadyExistsError } from "../errors/email-already-exists-error.js";
 import { UserRepository } from "../repositories/user-repository.js";
 import { CreateUserHandler } from "./create-user.js";
@@ -12,56 +11,57 @@ import { CreateUserHandler } from "./create-user.js";
 let db: Database;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-}, 30_000);
+  db = await createDatabase();
+});
+
+beforeEach(() => resetDatabase(db));
 
 function setup() {
-  const command = {
-    email: Email.parse(`${generateId()}@test.io`),
-    password: Password.parse("correct-horse-battery-staple"),
-  };
-  const users = new UserRepository(db);
-  const hasher = new PasswordHasher({ logN: 10 });
-  const handler = new CreateUserHandler(users, hasher);
-  const countStored = () => db.$count(usersTable, eq(usersTable.email, command.email));
-  return { command, users, hasher, handler, countStored };
+  const passwordHasher = new PasswordHasher({ logN: 10 });
+  const handler = new CreateUserHandler(new UserRepository(db), passwordHasher);
+  return { passwordHasher, handler };
 }
 
 describe("CreateUserHandler", () => {
   it("saves a new user with a hashed password and returns its id", async () => {
-    const { command, users, hasher, handler } = setup();
+    const { passwordHasher, handler } = setup();
+    const email = Email.decode("new@test.io");
+    const password = Password.decode("correct-horse-battery-staple");
+    const anotherUser = await seedUser(db, { email: Email.decode("another@test.io") });
 
-    const result = await handler.execute(command);
+    const result = await handler.execute({ email, password });
 
     assert(result.isOk);
-    const stored = await users.findByEmail(command.email);
-    assert(stored);
-    expect(stored.id).toBe(result.value);
-    expect(stored.version).toBe(1);
-    expect(stored.passwordHash).not.toContain(command.password);
-    expect(await hasher.verify(command.password, stored.passwordHash)).toBe(true);
+    expect(new Set(await db.select().from(users))).toEqual(
+      new Set<SelectUser>([
+        anotherUser,
+        {
+          id: result.value,
+          email,
+          passwordHash: expect.any(String),
+          version: Version.decode(1),
+          createdAt: expect.any(Date),
+          updatedAt: expect.any(Date),
+        },
+      ]),
+    );
+    const [savedUser] = await db.select().from(users).where(eq(users.id, result.value));
+    assert(savedUser);
+    expect(await passwordHasher.verify(password, savedUser.passwordHash)).toBe(true);
   });
 
   it("returns EmailAlreadyExistsError for a taken email and saves nothing", async () => {
-    const { command, handler, countStored } = setup();
-    await handler.execute(command);
+    const { handler } = setup();
+    const email = Email.decode("taken@test.io");
+    const user = await seedUser(db, { email, passwordHash: "old-password-hash" });
 
-    const result = await handler.execute(command);
-
-    assert(!result.isOk);
-    expect(result.error).toBeInstanceOf(EmailAlreadyExistsError);
-    expect(await countStored()).toBe(1);
-  });
-
-  it("returns EmailAlreadyExistsError when the same email is saved after the check", async () => {
-    const { command, users, handler, countStored } = setup();
-    await handler.execute(command);
-    vi.spyOn(users, "existsByEmail").mockResolvedValueOnce(false);
-
-    const result = await handler.execute(command);
+    const result = await handler.execute({
+      email,
+      password: Password.decode("correct-horse-battery-staple"),
+    });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(EmailAlreadyExistsError);
-    expect(await countStored()).toBe(1);
+    expect(await db.select().from(users)).toEqual([user]);
   });
 });

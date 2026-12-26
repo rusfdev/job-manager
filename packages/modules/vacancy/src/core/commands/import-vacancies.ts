@@ -23,7 +23,6 @@ export type ImportVacanciesCommand = {
 
 export type ImportVacanciesResult = {
   created: number;
-  duplicates: number;
   rejected: number;
 };
 
@@ -46,7 +45,6 @@ export class ImportVacanciesHandler implements CommandHandler<
 
     return {
       created,
-      duplicates: vacancies.length - created,
       rejected: posts.length - vacancies.length,
     };
   }

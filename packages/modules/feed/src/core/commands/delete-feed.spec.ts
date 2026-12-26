@@ -1,72 +1,58 @@
-import { assert, beforeAll, describe, expect, it } from "vitest";
+import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { DjinniSettings } from "@job-manager/contract";
-import type { Database } from "@job-manager/database";
-import { createTestDatabase } from "@job-manager/database/testing";
-import { createTestUser } from "../__tests__/create-test-user.js";
-import { Feed } from "../domain/feed.js";
+import type { FeedId } from "@job-manager/contract";
+import { type Database, feeds } from "@job-manager/database";
+import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
+import { seedFeed } from "../__tests__/seed-feed.js";
 import { FeedNotFoundError } from "../errors/feed-not-found-error.js";
 import { FeedRepository } from "../repositories/feed-repository.js";
 import { DeleteFeedHandler } from "./delete-feed.js";
 
-const GO_SOURCE = {
-  key: "djinni" as const,
-  settings: DjinniSettings.decode({ keywords: ["go"] }),
-};
-
 let db: Database;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-}, 30_000);
+  db = await createDatabase();
+});
+
+beforeEach(() => resetDatabase(db));
 
 async function setup() {
-  const ownerId = await createTestUser(db);
-  const feeds = new FeedRepository(db);
-  const handler = new DeleteFeedHandler(feeds);
-  return { ownerId, feeds, handler };
+  const owner = await seedUser(db);
+  return { ownerId: owner.id, handler: new DeleteFeedHandler(new FeedRepository(db)) };
 }
 
 describe("DeleteFeedHandler", () => {
-  it("deletes the feed of the actor", async () => {
-    const { ownerId, feeds, handler } = await setup();
-    const feed = Feed.create({
-      now: new Date(),
-      id: generateId(),
-      ownerId,
-      source: GO_SOURCE,
-    });
-    await feeds.save(feed);
+  it("deletes only the given feed", async () => {
+    const { ownerId, handler } = await setup();
+    const feed1 = await seedFeed(db, { ownerId });
+    const feed2 = await seedFeed(db, { ownerId });
+    const feed3 = await seedFeed(db, { ownerId });
 
-    const result = await handler.execute({ ownerId, feedId: feed.id });
+    const result = await handler.execute({ ownerId, feedId: feed1.id });
 
     assert(result.isOk);
-    expect(await feeds.findById(feed.id)).toBeNull();
+    expect(await db.select().from(feeds)).toEqual([feed2, feed3]);
   });
 
   it("returns FeedNotFoundError for a missing feed", async () => {
     const { ownerId, handler } = await setup();
+    const feedId = generateId<FeedId>();
 
-    const result = await handler.execute({ ownerId, feedId: generateId() });
+    const result = await handler.execute({ ownerId, feedId });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(FeedNotFoundError);
   });
 
-  it("returns FeedNotFoundError for a feed of another actor and keeps it", async () => {
-    const { ownerId, feeds, handler } = await setup();
-    const feed = Feed.create({
-      now: new Date(),
-      id: generateId(),
-      ownerId: await createTestUser(db),
-      source: GO_SOURCE,
-    });
-    await feeds.save(feed);
+  it("returns FeedNotFoundError for a feed of another user and keeps it", async () => {
+    const { ownerId, handler } = await setup();
+    const anotherOwner = await seedUser(db);
+    const feed = await seedFeed(db, { ownerId: anotherOwner.id });
 
     const result = await handler.execute({ ownerId, feedId: feed.id });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(FeedNotFoundError);
-    expect(await feeds.findById(feed.id)).not.toBeNull();
+    expect(await db.select().from(feeds)).toEqual([feed]);
   });
 });

@@ -1,68 +1,73 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { generateId } from "@job-manager/lib/id";
-import { DjinniSettings, type UserId } from "@job-manager/contract";
-import { type Database, feeds as feedsTable } from "@job-manager/database";
-import { createTestDatabase } from "@job-manager/database/testing";
-import { createTestUser } from "../__tests__/create-test-user.js";
-import { Feed } from "../domain/feed.js";
+import type { Database } from "@job-manager/database";
+import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
+import { seedFeed } from "../__tests__/seed-feed.js";
 import type { CollectFeedQueue } from "../queues/collect-feed-queue.js";
 import { FeedRepository } from "../repositories/feed-repository.js";
 import { RequestDueFeedCollectionsHandler } from "./request-due-feed-collections.js";
 
-const NOW = new Date("2026-12-15T12:00:00Z");
+const NOW = new Date("2026-01-01T12:00:00Z");
 
 let db: Database;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-}, 30_000);
-
-beforeEach(async () => {
-  await db.delete(feedsTable);
+  db = await createDatabase();
 });
 
-function setup() {
-  const feeds = new FeedRepository(db);
-  const queue = { add: vi.fn(), addBulk: vi.fn() };
-  const handler = new RequestDueFeedCollectionsHandler(feeds, queue as unknown as CollectFeedQueue);
-  return { feeds, queue, handler };
-}
+beforeEach(() => resetDatabase(db));
 
-function createFeed(ownerId: UserId, keyword: string): Feed {
-  return Feed.create({
-    now: NOW,
-    id: generateId(),
-    ownerId,
-    source: {
-      key: "djinni" as const,
-      settings: DjinniSettings.decode({ keywords: [keyword] }),
-    },
-  });
+async function setup() {
+  const owner = await seedUser(db);
+  const queue = {
+    add: vi.fn<CollectFeedQueue["add"]>().mockResolvedValue(),
+    addBulk: vi.fn<CollectFeedQueue["addBulk"]>().mockResolvedValue(),
+  };
+  const handler = new RequestDueFeedCollectionsHandler(
+    new FeedRepository(db),
+    queue as unknown as CollectFeedQueue,
+  );
+  const getQueuedFeedIds = () =>
+    queue.addBulk.mock.calls.flatMap(([feeds]) => feeds.map(({ feedId }) => feedId)).toSorted();
+  return { ownerId: owner.id, handler, getQueuedFeedIds };
 }
 
 describe("RequestDueFeedCollectionsHandler", () => {
-  it("adds the feeds due for collection to the queue and returns their count", async () => {
-    const { feeds, queue, handler } = setup();
-    const due = createFeed(await createTestUser(db), "go");
-    const collected = createFeed(await createTestUser(db), "rust");
-    collected.recordCollection(NOW);
-    await feeds.save(due);
-    await feeds.save(collected);
+  it("queues the feeds whose collection time has come and returns their count", async () => {
+    const { ownerId, handler, getQueuedFeedIds } = await setup();
+    const overdueFeed = await seedFeed(db, {
+      ownerId,
+      active: true,
+      nextCollectionAt: new Date("2026-01-01T11:00:00Z"),
+    });
+    const dueNowFeed = await seedFeed(db, { ownerId, active: true, nextCollectionAt: NOW });
 
     const count = await handler.execute({ now: NOW });
 
-    expect(count).toBe(1);
-    expect(queue.addBulk).toHaveBeenCalledExactlyOnceWith([{ feedId: due.id }]);
-    expect(queue.add).not.toHaveBeenCalled();
+    expect(count).toBe(2);
+    expect(getQueuedFeedIds()).toEqual([overdueFeed.id, dueNowFeed.id].toSorted());
   });
 
-  it("adds nothing and returns zero when no feed is due", async () => {
-    const { queue, handler } = setup();
+  it("does not queue a feed due a millisecond later", async () => {
+    const { ownerId, handler, getQueuedFeedIds } = await setup();
+    await seedFeed(db, {
+      ownerId,
+      active: true,
+      nextCollectionAt: new Date("2026-01-01T12:00:00.001Z"),
+    });
 
     const count = await handler.execute({ now: NOW });
 
     expect(count).toBe(0);
-    expect(queue.addBulk).toHaveBeenCalledExactlyOnceWith([]);
-    expect(queue.add).not.toHaveBeenCalled();
+    expect(getQueuedFeedIds()).toEqual([]);
+  });
+
+  it("does not queue an inactive feed", async () => {
+    const { ownerId, handler, getQueuedFeedIds } = await setup();
+    await seedFeed(db, { ownerId, active: false, nextCollectionAt: NOW });
+
+    const count = await handler.execute({ now: NOW });
+
+    expect(count).toBe(0);
+    expect(getQueuedFeedIds()).toEqual([]);
   });
 });

@@ -18,7 +18,7 @@
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
-    "test": "vitest run"
+    "test": "dotenv -e ../../../.env -- vitest run"
   },
   "dependencies": {
     "@job-manager/common": "workspace:*",
@@ -27,8 +27,8 @@
     "@job-manager/lib": "workspace:*"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "catalog:",
     "@job-manager/oxlint-config": "workspace:*",
+    "@job-manager/testing": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
     "@nestjs/authentication": "catalog:",
     "@nestjs/common": "catalog:",
@@ -37,6 +37,7 @@
     "@orpc/nest": "catalog:",
     "@orpc/server": "catalog:",
     "@types/node": "catalog:",
+    "dotenv-cli": "catalog:",
     "drizzle-orm": "catalog:",
     "oxlint": "catalog:",
     "reflect-metadata": "catalog:",

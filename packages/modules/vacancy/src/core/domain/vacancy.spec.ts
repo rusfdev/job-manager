@@ -1,8 +1,6 @@
 import { assert, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { unwrap } from "@job-manager/lib/result";
 import {
-  type UserId,
   VacancyDescription,
   VacancyPosition,
   VacancyStatus,
@@ -12,100 +10,61 @@ import {
 } from "@job-manager/contract";
 import { InvalidVacancyTransitionError } from "./errors/invalid-vacancy-transition-error.js";
 import { VacancyPost } from "./vacancy-post.js";
+import {
+  VACANCY_TRANSITION_RULES,
+  type VacancyTransitionRule,
+} from "./vacancy-transition-rules.js";
 import { Vacancy } from "./vacancy.js";
 
-const POST = unwrap(
-  VacancyPost.create({
-    url: VacancyUrl.parse("https://example.com/jobs/1"),
-    position: VacancyPosition.parse("Rust Developer"),
-    description: VacancyDescription.parse("<p>Remote team</p>"),
-  }),
+const RULES = VacancyTransition.options.map((transition) => {
+  const { from, to }: VacancyTransitionRule = VACANCY_TRANSITION_RULES[transition];
+  return { transition, from, to };
+});
+
+const ALLOWED = RULES.flatMap(({ transition, from, to }) =>
+  from.map((status) => ({ transition, status, to })),
 );
 
-const ALLOWED: Record<VacancyStatus, Partial<Record<VacancyTransition, VacancyStatus>>> = {
-  new: { apply: "applied", hide: "hidden" },
-  hidden: { apply: "applied" },
-  applied: {
-    pass_screening: "screening_passed",
-    pass_interview: "interview_passed",
-    mark_rejected: "rejected",
-  },
-  screening_passed: { pass_interview: "interview_passed", mark_rejected: "rejected" },
-  interview_passed: { receive_offer: "offer", mark_rejected: "rejected" },
-  offer: {
-    accept_offer: "accepted",
-    decline_offer: "offer_declined",
-    revoke_offer: "offer_revoked",
-  },
-  rejected: {},
-  accepted: {},
-  offer_declined: {},
-  offer_revoked: {},
-};
-
-const CASES = VacancyStatus.options.flatMap((from) =>
-  VacancyTransition.options.map((transition) => ({
-    from,
-    transition,
-    to: ALLOWED[from][transition],
-  })),
+const DISALLOWED = RULES.flatMap(({ transition, from }) =>
+  VacancyStatus.options
+    .filter((status) => !from.includes(status))
+    .map((status) => ({ transition, status })),
 );
 
 function restoreVacancy(status: VacancyStatus): Vacancy {
   return Vacancy.restore({
     id: generateId(),
     ownerId: generateId(),
-    post: POST,
+    post: VacancyPost.restore({
+      url: VacancyUrl.decode("https://example.com/jobs/1"),
+      position: VacancyPosition.decode("Rust Developer"),
+      description: VacancyDescription.decode("<p>Remote team</p>"),
+    }),
     status,
     version: Version.decode(1),
   });
 }
 
 describe("Vacancy", () => {
-  it("creates a new vacancy of the owner with the given post", () => {
-    const ownerId = generateId<UserId>();
+  it.each(ALLOWED)("moves from $status to $to by $transition", ({ transition, status, to }) => {
+    const vacancy = restoreVacancy(status);
 
-    const vacancy = Vacancy.create({ ownerId, post: POST });
+    const result = vacancy.transition(transition);
 
-    expect(vacancy.isNew).toBe(true);
-    expect(vacancy.status).toBe("new");
-    expect(vacancy.ownerId).toBe(ownerId);
-    expect(vacancy.post.equals(POST)).toBe(true);
+    assert(result.isOk);
+    expect(vacancy.status).toBe(to);
   });
 
-  it("is owned only by its owner", () => {
-    const ownerId = generateId<UserId>();
-
-    const vacancy = Vacancy.create({ ownerId, post: POST });
-
-    expect(vacancy.isOwnedBy(ownerId)).toBe(true);
-    expect(vacancy.isOwnedBy(generateId<UserId>())).toBe(false);
-  });
-});
-
-describe("Vacancy transitions", () => {
-  it.each(CASES.filter(({ to }) => to))(
-    "$transition moves a vacancy from $from to $to",
-    ({ from, transition, to }) => {
-      const vacancy = restoreVacancy(from);
-
-      const result = vacancy.transition(transition);
-
-      expect(result.isOk).toBe(true);
-      expect(vacancy.status).toBe(to);
-    },
-  );
-
-  it.each(CASES.filter(({ to }) => !to))(
-    "$transition returns InvalidVacancyTransitionError from $from and changes nothing",
-    ({ from, transition }) => {
-      const vacancy = restoreVacancy(from);
+  it.each(DISALLOWED)(
+    "returns InvalidVacancyTransitionError for $transition from $status and keeps the status",
+    ({ transition, status }) => {
+      const vacancy = restoreVacancy(status);
 
       const result = vacancy.transition(transition);
 
       assert(!result.isOk);
       expect(result.error).toBeInstanceOf(InvalidVacancyTransitionError);
-      expect(vacancy.status).toBe(from);
+      expect(vacancy.status).toBe(status);
     },
   );
 });

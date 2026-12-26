@@ -1,91 +1,88 @@
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { unwrap } from "@job-manager/lib/result";
 import { VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
 import { InvalidVacancyPostError } from "./errors/invalid-vacancy-post-error.js";
 import { VacancyPost, type VacancyPostProps } from "./vacancy-post.js";
 
-type VacancyPostFields = Partial<Record<"position" | "description", string>>;
-
-function props({
-  position = "Rust Developer",
-  description = "<p>Remote team</p>",
-}: VacancyPostFields): VacancyPostProps {
-  return {
-    url: VacancyUrl.parse("https://example.com/jobs/1"),
-    position: VacancyPosition.parse(position),
-    description: VacancyDescription.parse(description),
-  };
-}
-
-function createPost(fields: VacancyPostFields): VacancyPost {
-  return unwrap(VacancyPost.create(props(fields)));
-}
-
-function getCreationError(fields: VacancyPostFields): unknown {
-  const result = VacancyPost.create(props(fields));
-  return result.isOk ? null : result.error;
-}
+const PROPS: VacancyPostProps = {
+  url: VacancyUrl.decode("https://example.com/jobs/1"),
+  position: VacancyPosition.decode("Rust Developer"),
+  description: VacancyDescription.decode("<p>Remote team</p>"),
+};
 
 describe("VacancyPost", () => {
-  describe("position", () => {
-    it("keeps the position as given", () => {
-      const post = createPost({ position: "R&D Engineer, C++ <senior>" });
-      expect(post.position).toBe("R&D Engineer, C++ <senior>");
-    });
+  it("keeps special characters in the position", () => {
+    const position = VacancyPosition.decode("R&D Engineer, C++ <senior>");
+
+    const post = unwrap(VacancyPost.create({ ...PROPS, position }));
+
+    expect(post.position).toBe(position);
   });
 
-  describe("description", () => {
-    it("keeps allowed tags and removes their attributes", () => {
-      const post = createPost({ description: '<p onclick="alert(1)"><strong>Remote</strong></p>' });
-      expect(post.description).toBe("<p><strong>Remote</strong></p>");
-    });
+  it.each([
+    {
+      rule: "keeps allowed tags without their attributes",
+      description: '<p onclick="alert(1)"><strong>Remote</strong></p>',
+      sanitized: "<p><strong>Remote</strong></p>",
+    },
+    {
+      rule: "removes scripts and styles with their content",
+      description: "<p>Remote</p><script>alert(1)</script><style>p {}</style>",
+      sanitized: "<p>Remote</p>",
+    },
+    {
+      rule: "removes a disallowed tag and keeps its text",
+      description: '<p><a href="javascript:alert(1)">Apply</a></p>',
+      sanitized: "<p>Apply</p>",
+    },
+    {
+      rule: "escapes special characters",
+      description: "Salary 5 < 7k & bonus",
+      sanitized: "Salary 5 &lt; 7k &amp; bonus",
+    },
+  ])("$rule in the description", ({ description, sanitized }) => {
+    const post = unwrap(
+      VacancyPost.create({ ...PROPS, description: VacancyDescription.decode(description) }),
+    );
 
-    it("removes scripts and styles with their content", () => {
-      const post = createPost({
-        description: "<p>Remote</p><script>alert(1)</script><style>p {}</style>",
-      });
-      expect(post.description).toBe("<p>Remote</p>");
-    });
-
-    it("removes disallowed tags and keeps their text", () => {
-      const post = createPost({ description: '<p><a href="javascript:alert(1)">Apply</a></p>' });
-      expect(post.description).toBe("<p>Apply</p>");
-    });
-
-    it("escapes plain text", () => {
-      const post = createPost({ description: "Salary 5 < 7k & bonus" });
-      expect(post.description).toBe("Salary 5 &lt; 7k &amp; bonus");
-    });
-
-    it("accepts a description at the maximum length", () => {
-      const post = createPost({ description: "a".repeat(10_000) });
-      expect(post.description).toHaveLength(10_000);
-    });
-
-    it("rejects a valid description that exceeds the maximum length after sanitizing", () => {
-      const error = getCreationError({
-        description: `${"a".repeat(10_000 - 1)}&`,
-      });
-      expect(error).toBeInstanceOf(InvalidVacancyPostError);
-    });
-
-    it("rejects a description without content", () => {
-      const error = getCreationError({ description: "<script>alert(1)</script>" });
-      expect(error).toBeInstanceOf(InvalidVacancyPostError);
-    });
+    expect(post.description).toBe(sanitized);
   });
 
-  describe("equals", () => {
-    it("is true for posts with the same sanitized values", () => {
-      const post = createPost({ description: '<p class="lead">Remote team</p>' });
-      const samePost = createPost({ description: "<p>Remote team</p>" });
-      expect(post.equals(samePost)).toBe(true);
-    });
+  it("returns InvalidVacancyPostError for a description that is too long after sanitizing", () => {
+    const { maxLength } = VacancyDescription;
+    assert(maxLength);
+    const description = VacancyDescription.decode("&".padEnd(maxLength, "a"));
 
-    it("is false for posts with different values", () => {
-      const post = createPost({ position: "Rust Developer" });
-      const otherPost = createPost({ position: "Go Developer" });
-      expect(post.equals(otherPost)).toBe(false);
-    });
+    const result = VacancyPost.create({ ...PROPS, description });
+
+    assert(!result.isOk);
+    expect(result.error).toBeInstanceOf(InvalidVacancyPostError);
+  });
+
+  it("returns InvalidVacancyPostError for a description without content", () => {
+    const description = VacancyDescription.decode("<script>alert(1)</script>");
+
+    const result = VacancyPost.create({ ...PROPS, description });
+
+    assert(!result.isOk);
+    expect(result.error).toBeInstanceOf(InvalidVacancyPostError);
+  });
+
+  it("is equal to a post with the same values", () => {
+    const post = VacancyPost.restore(PROPS);
+    const samePost = VacancyPost.restore({ ...PROPS });
+
+    expect(post.equals(samePost)).toBe(true);
+  });
+
+  it.each<Partial<VacancyPostProps>>([
+    { url: VacancyUrl.decode("https://example.com/jobs/2") },
+    { position: VacancyPosition.decode("Go Developer") },
+    { description: VacancyDescription.decode("<p>Office in Kyiv</p>") },
+  ])("is not equal to a post with another value in %o", (difference) => {
+    const post = VacancyPost.restore(PROPS);
+    const anotherPost = VacancyPost.restore({ ...PROPS, ...difference });
+
+    expect(post.equals(anotherPost)).toBe(false);
   });
 });

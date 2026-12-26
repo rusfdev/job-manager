@@ -20,4 +20,8 @@ helpers from each other.
 
 ## How to connect
 
-Add `@job-manager/testing/global-setup` to `globalSetup` in the Vitest config.
+Tests need `pnpm db:up` and `TEST_DATABASE_URL` from the root `.env`.
+
+1. Add `@job-manager/testing/global-setup` to `globalSetup` in the Vitest config.
+2. Load `.env` in the `test` script: `dotenv -e ../../../.env -- vitest run`.
+   The path is relative to the package.
