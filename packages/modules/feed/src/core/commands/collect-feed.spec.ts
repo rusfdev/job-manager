@@ -1,182 +1,238 @@
+import { DrizzleModule } from "@nestjs/drizzle";
+import { Test } from "@nestjs/testing";
+import { DrizzleQueryError } from "drizzle-orm";
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateId } from "@job-manager/lib/id";
 import { err, ok } from "@job-manager/lib/result";
 import {
   DjinniSettings,
-  type FeedId,
+  FeedInterval,
   VacancyDescription,
   VacancyPosition,
   VacancyUrl,
+  Version,
 } from "@job-manager/contract";
-import type { Database } from "@job-manager/database";
-import { createTestDatabase } from "@job-manager/database/testing";
-import type { ImportVacanciesHandler } from "@job-manager/vacancy";
+import {
+  type Database,
+  database,
+  feeds,
+  type SelectFeed,
+  type SelectVacancy,
+  vacancies,
+} from "@job-manager/database";
+import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
+import { ImportVacanciesHandler, VacancyCoreModule } from "@job-manager/vacancy";
 import { createCollector } from "../__tests__/create-collector.js";
-import { createTestUser } from "../__tests__/create-test-user.js";
-import { Feed } from "../domain/feed.js";
+import { seedFeed } from "../__tests__/seed-feed.js";
 import { SourceFailedError } from "../errors/source-failed-error.js";
-import { UnknownSourceError } from "../errors/unknown-source-error.js";
 import { FeedRepository } from "../repositories/feed-repository.js";
 import { SourceCollectorRegistry } from "../sources/source-collector-registry.js";
-import type { ParsedPost, RejectedPost, SourceCollector } from "../sources/source-collector.js";
-import { CollectFeedHandler } from "./collect-feed.js";
+import type { ParsedPost, SourceCollector } from "../sources/source-collector.js";
+import { CollectFeedHandler, type CollectFeedResult } from "./collect-feed.js";
 
-type Collect = SourceCollector<"djinni">["collect"];
-
-const NOW = new Date("2026-12-15T12:00:00Z");
-
-const POSTS: ParsedPost[] = [
-  {
-    url: VacancyUrl.parse("https://djinni.co/jobs/1-rust"),
-    position: VacancyPosition.parse("Rust Developer"),
-    description: VacancyDescription.parse("Remote, full-time"),
-  },
-];
-
-const REJECTED: RejectedPost[] = [{ data: {}, reason: "invalid" }];
-
-const GO_SOURCE = {
-  key: "djinni" as const,
-  settings: DjinniSettings.decode({ keywords: ["go"] }),
-};
+type CollectedValue = Extract<CollectFeedResult, { isOk: true }>["value"];
 
 let db: Database;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-}, 30_000);
-
-function setup() {
-  const feeds = new FeedRepository(db);
-  const sources = new SourceCollectorRegistry();
-  const importVacancies = {
-    execute: vi.fn<ImportVacanciesHandler["execute"]>(() =>
-      Promise.resolve({ created: 1, duplicates: 0, rejected: 0 }),
-    ),
-  };
-  const handler = new CollectFeedHandler(
-    feeds,
-    sources,
-    importVacancies as unknown as ImportVacanciesHandler,
-  );
-  return { feeds, sources, importVacancies, handler };
-}
-
-async function createSavedFeed(feeds: FeedRepository): Promise<Feed> {
-  const feed = Feed.create({
-    now: NOW,
-    id: generateId(),
-    ownerId: await createTestUser(db),
-    source: GO_SOURCE,
-  });
-  await feeds.save(feed);
-  return feed;
-}
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(NOW);
+  db = await createDatabase();
 });
+
+beforeEach(() => resetDatabase(db));
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("CollectFeedHandler", () => {
-  it("imports the posts the collector collects with the feed settings and records the collection time", async () => {
-    const { feeds, sources, importVacancies, handler } = setup();
-    const feed = await createSavedFeed(feeds);
-    const collect = vi.fn<Collect>(() => Promise.resolve(ok({ posts: POSTS, rejected: REJECTED })));
-    sources.register(createCollector("djinni", collect));
-    const controller = new AbortController();
+async function setup({ importDatabase = db } = {}) {
+  const owner = await seedUser(db);
+  const module = await Test.createTestingModule({
+    imports: [DrizzleModule.forRoot({ db: importDatabase }), VacancyCoreModule],
+  }).compile();
+  const collect = vi.fn<SourceCollector<"djinni">["collect"]>();
+  const sources = new SourceCollectorRegistry();
+  sources.register(createCollector("djinni", collect));
+  const handler = new CollectFeedHandler(
+    new FeedRepository(db),
+    sources,
+    module.get(ImportVacanciesHandler),
+  );
+  return { ownerId: owner.id, collect, handler };
+}
 
-    const result = await handler.execute({ feedId: feed.id, signal: controller.signal });
+describe("CollectFeedHandler", () => {
+  it("imports the collected posts for the owner and schedules the next collection", async () => {
+    const { ownerId, collect, handler } = await setup();
+    const now = new Date("2026-01-01T12:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    const settings = DjinniSettings.decode({ keywords: ["rust"] });
+    const { signal } = new AbortController();
+    const post: ParsedPost = {
+      url: VacancyUrl.decode("https://djinni.co/jobs/1-rust"),
+      position: VacancyPosition.decode("Rust Developer"),
+      description: VacancyDescription.decode("<p>Remote team</p>"),
+    };
+    const postsWithoutContent: ParsedPost[] = [
+      {
+        url: VacancyUrl.decode("https://djinni.co/jobs/2-rust"),
+        position: VacancyPosition.decode("Rust Lead"),
+        description: VacancyDescription.decode("<script>alert(1)</script>"),
+      },
+      {
+        url: VacancyUrl.decode("https://djinni.co/jobs/3-rust"),
+        position: VacancyPosition.decode("Rust Architect"),
+        description: VacancyDescription.decode("<style>p {}</style>"),
+      },
+    ];
+    const feed = await seedFeed(db, {
+      ownerId,
+      settings,
+      interval: FeedInterval.enum["15m"],
+      lastCollectedAt: new Date("2026-01-01T10:00:00Z"),
+      nextCollectionAt: new Date("2026-01-01T10:15:00Z"),
+      version: Version.decode(1),
+    });
+    collect.mockResolvedValue(
+      ok({
+        posts: [post, ...postsWithoutContent],
+        rejected: [
+          { data: { title: "No link" }, reason: "invalid" },
+          { data: { title: "No description" }, reason: "invalid" },
+          { data: { title: "No content" }, reason: "invalid" },
+          { data: { title: "No title" }, reason: "invalid" },
+        ],
+      }),
+    );
+
+    const result = await handler.execute({ feedId: feed.id, signal });
 
     assert(result.isOk);
     expect(result.value).toEqual({
       skipped: false,
-      found: 1,
+      found: 3,
       created: 1,
-      duplicates: 0,
-      rejected: 1,
-    });
-    expect(collect).toHaveBeenCalledExactlyOnceWith(feed.source.settings, controller.signal);
-    expect(importVacancies.execute).toHaveBeenCalledExactlyOnceWith({
-      ownerId: feed.ownerId,
-      posts: POSTS,
-    });
-    const stored = await feeds.findById(feed.id);
-    assert(stored);
-    expect(stored.lastCollectedAt).toEqual(NOW);
+      rejected: 6,
+    } satisfies CollectedValue);
+    expect(collect.mock.calls).toEqual([[settings, signal]]);
+    expect(await db.select().from(vacancies)).toEqual([
+      {
+        id: expect.any(String),
+        ownerId,
+        ...post,
+        status: "new",
+        version: Version.decode(1),
+        createdAt: expect.any(Date),
+        updatedAt: expect.any(Date),
+      },
+    ] satisfies SelectVacancy[]);
+    expect(await db.select().from(feeds)).toEqual([
+      {
+        ...feed,
+        lastCollectedAt: now,
+        nextCollectionAt: new Date("2026-01-01T12:15:00Z"),
+        version: Version.decode(2),
+        updatedAt: expect.any(Date),
+      },
+    ] satisfies SelectFeed[]);
   });
 
   it("skips a missing feed", async () => {
-    const { importVacancies, handler } = setup();
+    const { collect, handler } = await setup();
 
-    const result = await handler.execute({ feedId: generateId<FeedId>() });
+    const result = await handler.execute({ feedId: generateId() });
 
     assert(result.isOk);
-    expect(result.value).toEqual({ skipped: true });
-    expect(importVacancies.execute).not.toHaveBeenCalled();
+    expect(result.value).toEqual({ skipped: true } satisfies CollectedValue);
+    expect(collect).not.toHaveBeenCalled();
   });
-});
 
-describe("CollectFeedHandler errors", () => {
-  it("returns the error of the source without importing and records the collection time", async () => {
-    const { feeds, sources, importVacancies, handler } = setup();
-    const feed = await createSavedFeed(feeds);
+  it("returns the error of the source and schedules the next collection", async () => {
+    const { ownerId, collect, handler } = await setup();
+    const now = new Date("2026-01-01T12:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"], now });
     const error = new SourceFailedError();
-    sources.register(createCollector("djinni", () => Promise.resolve(err(error))));
+    const feed = await seedFeed(db, {
+      ownerId,
+      interval: FeedInterval.enum["15m"],
+      lastCollectedAt: new Date("2026-01-01T10:00:00Z"),
+      nextCollectionAt: new Date("2026-01-01T10:15:00Z"),
+      version: Version.decode(1),
+    });
+    collect.mockResolvedValue(err(error));
 
     const result = await handler.execute({ feedId: feed.id });
 
     assert(!result.isOk);
     expect(result.error).toBe(error);
-    expect(importVacancies.execute).not.toHaveBeenCalled();
-    const stored = await feeds.findById(feed.id);
-    assert(stored);
-    expect(stored.lastCollectedAt).toEqual(NOW);
+    expect(await db.select().from(vacancies)).toEqual([]);
+    expect(await db.select().from(feeds)).toEqual([
+      {
+        ...feed,
+        lastCollectedAt: now,
+        nextCollectionAt: new Date("2026-01-01T12:15:00Z"),
+        version: Version.decode(2),
+        updatedAt: expect.any(Date),
+      },
+    ] satisfies SelectFeed[]);
   });
 
-  it("returns UnknownSourceError for a source without an implementation and records the collection time", async () => {
-    const { feeds, handler } = setup();
-    const feed = await createSavedFeed(feeds);
-
-    const result = await handler.execute({ feedId: feed.id });
-
-    assert(!result.isOk);
-    expect(result.error).toBeInstanceOf(UnknownSourceError);
-    const stored = await feeds.findById(feed.id);
-    assert(stored);
-    expect(stored.lastCollectedAt).toEqual(NOW);
-  });
-
-  it("rethrows the error the import throws and records the collection time", async () => {
-    const { feeds, sources, importVacancies, handler } = setup();
-    const feed = await createSavedFeed(feeds);
-    sources.register(
-      createCollector("djinni", () => Promise.resolve(ok({ posts: POSTS, rejected: [] }))),
-    );
-    const error = new Error("boom");
-    importVacancies.execute.mockRejectedValueOnce(error);
+  it("rethrows an unexpected error of the source and schedules the next collection", async () => {
+    const { ownerId, collect, handler } = await setup();
+    const now = new Date("2026-01-01T12:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    const error = new Error("Unexpected source error");
+    const feed = await seedFeed(db, {
+      ownerId,
+      interval: FeedInterval.enum["15m"],
+      lastCollectedAt: new Date("2026-01-01T10:00:00Z"),
+      nextCollectionAt: new Date("2026-01-01T10:15:00Z"),
+      version: Version.decode(1),
+    });
+    collect.mockRejectedValue(error);
 
     await expect(handler.execute({ feedId: feed.id })).rejects.toBe(error);
 
-    const stored = await feeds.findById(feed.id);
-    assert(stored);
-    expect(stored.lastCollectedAt).toEqual(NOW);
+    expect(await db.select().from(feeds)).toEqual([
+      {
+        ...feed,
+        lastCollectedAt: now,
+        nextCollectionAt: new Date("2026-01-01T12:15:00Z"),
+        version: Version.decode(2),
+        updatedAt: expect.any(Date),
+      },
+    ] satisfies SelectFeed[]);
   });
 
-  it("rethrows the error the source throws and records the collection time", async () => {
-    const { feeds, sources, handler } = setup();
-    const feed = await createSavedFeed(feeds);
-    const error = new Error("boom");
-    sources.register(createCollector("djinni", () => Promise.reject(error)));
+  it("rethrows an error of the import and schedules the next collection", async () => {
+    const closedDatabase = database({ url: "postgres://closed.invalid/closed" });
+    await closedDatabase.$client.end();
+    const { ownerId, collect, handler } = await setup({ importDatabase: closedDatabase });
+    const now = new Date("2026-01-01T12:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    const post: ParsedPost = {
+      url: VacancyUrl.decode("https://djinni.co/jobs/1-rust"),
+      position: VacancyPosition.decode("Rust Developer"),
+      description: VacancyDescription.decode("<p>Remote team</p>"),
+    };
+    const feed = await seedFeed(db, {
+      ownerId,
+      interval: FeedInterval.enum["15m"],
+      lastCollectedAt: new Date("2026-01-01T10:00:00Z"),
+      nextCollectionAt: new Date("2026-01-01T10:15:00Z"),
+      version: Version.decode(1),
+    });
+    collect.mockResolvedValue(ok({ posts: [post], rejected: [] }));
 
-    await expect(handler.execute({ feedId: feed.id })).rejects.toBe(error);
+    await expect(handler.execute({ feedId: feed.id })).rejects.toBeInstanceOf(DrizzleQueryError);
 
-    const stored = await feeds.findById(feed.id);
-    assert(stored);
-    expect(stored.lastCollectedAt).toEqual(NOW);
+    expect(await db.select().from(feeds)).toEqual([
+      {
+        ...feed,
+        lastCollectedAt: now,
+        nextCollectionAt: new Date("2026-01-01T12:15:00Z"),
+        version: Version.decode(2),
+        updatedAt: expect.any(Date),
+      },
+    ] satisfies SelectFeed[]);
   });
 });

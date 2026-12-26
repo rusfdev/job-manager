@@ -1,133 +1,153 @@
 import { AuthenticationStorage, type SessionRecord } from "@nestjs/authentication";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import type { Database } from "@job-manager/database";
-import { createTestDatabase } from "@job-manager/database/testing";
-import { createTestUser } from "../__tests__/create-test-user.js";
+import { type Database, type SelectSession, sessions } from "@job-manager/database";
+import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
+import { seedSession } from "../__tests__/seed-session.js";
 import { SessionRepository } from "./session-repository.js";
-
-const CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
-const ACTIVE_AT = new Date("2026-01-02T00:00:00.000Z");
-const EXPIRES_AT = new Date("2026-01-15T00:00:00.000Z");
-const AFTER_EXPIRY = new Date("2026-01-16T00:00:00.000Z");
 
 let db: Database;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-}, 30_000);
+  db = await createDatabase();
+});
 
-function createRecord(userId: string, props: Partial<SessionRecord> = {}): SessionRecord {
-  return {
-    id: generateId(),
-    userId,
-    createdAt: CREATED_AT,
-    expiresAt: EXPIRES_AT,
-    lastActiveAt: CREATED_AT,
-    ...props,
-  };
-}
+beforeEach(() => resetDatabase(db));
 
-async function setup() {
-  const userId = await createTestUser(db);
-  const sessions = new SessionRepository(db, new AuthenticationStorage());
-  return { userId, sessions };
+function setup() {
+  const storage = new AuthenticationStorage();
+  const repository = new SessionRepository(db, storage);
+  const findAllSaved = async () => new Set(await db.select().from(sessions));
+  return { storage, repository, findAllSaved };
 }
 
 describe("SessionRepository", () => {
   it("registers itself as the session store", () => {
-    const storage = new AuthenticationStorage();
+    const { storage, repository } = setup();
 
-    const sessions = new SessionRepository(db, storage);
-
-    expect(storage.sessions).toBe(sessions);
+    expect(storage.sessions).toBe(repository);
   });
 
-  it("restores a created session with the actor of its user", async () => {
-    const { userId, sessions } = await setup();
-    const record = createRecord(userId);
-
-    await sessions.createSession(record);
-
-    expect(await sessions.getSession(record.id)).toEqual({
-      ...record,
-      extra: { actor: { id: userId } },
+  it("returns the session with the actor of its user", async () => {
+    const { repository } = setup();
+    const anotherUser = await seedUser(db);
+    await seedSession(db, { userId: anotherUser.id });
+    const user = await seedUser(db);
+    const session = await seedSession(db, {
+      userId: user.id,
+      createdAt: new Date("2026-01-01T00:00:00Z"),
+      lastActiveAt: new Date("2026-01-02T00:00:00Z"),
+      expiresAt: new Date("2026-01-15T00:00:00Z"),
     });
+
+    const found = await repository.getSession(session.id);
+
+    expect(found).toEqual({
+      ...session,
+      extra: { actor: { id: user.id } },
+    } satisfies SessionRecord);
   });
 
   it("returns undefined for a missing session", async () => {
-    const { sessions } = await setup();
+    const { repository } = setup();
 
-    expect(await sessions.getSession(generateId())).toBeUndefined();
+    const found = await repository.getSession(generateId());
+
+    expect(found).toBeUndefined();
   });
 
-  it("deletes only the expired sessions when a new one is created", async () => {
-    const { userId, sessions } = await setup();
-    const expired = createRecord(userId);
-    const active = createRecord(userId, { expiresAt: AFTER_EXPIRY });
-    await sessions.createSession(expired);
-    await sessions.createSession(active);
-    const added = createRecord(userId, {
-      createdAt: AFTER_EXPIRY,
-      expiresAt: new Date("2026-01-30T00:00:00.000Z"),
+  it("deletes only the sessions that expired before the new one is created", async () => {
+    const { repository, findAllSaved } = setup();
+    const user = await seedUser(db);
+    await seedSession(db, { userId: user.id, expiresAt: new Date("2026-01-15T11:59:59.999Z") });
+    const expiringNow = await seedSession(db, {
+      userId: user.id,
+      expiresAt: new Date("2026-01-15T12:00:00Z"),
+    });
+    const newSession: SelectSession = {
+      id: generateId(),
+      userId: user.id,
+      createdAt: new Date("2026-01-15T12:00:00Z"),
+      lastActiveAt: new Date("2026-01-15T12:00:01Z"),
+      expiresAt: new Date("2026-01-29T12:00:00Z"),
+    };
+
+    await repository.createSession(newSession);
+
+    expect(await findAllSaved()).toEqual(new Set([expiringNow, newSession]));
+  });
+
+  it("moves the last activity of only the given session forward", async () => {
+    const { repository, findAllSaved } = setup();
+    const user = await seedUser(db);
+    const lastActiveAt = new Date("2026-01-02T00:00:00Z");
+    const newLastActiveAt = new Date("2026-01-02T00:00:00.001Z");
+    const anotherSession = await seedSession(db, { userId: user.id, lastActiveAt });
+    const session = await seedSession(db, { userId: user.id, lastActiveAt });
+
+    await repository.touchSession(session.id, newLastActiveAt);
+
+    expect(await findAllSaved()).toEqual(
+      new Set<SelectSession>([anotherSession, { ...session, lastActiveAt: newLastActiveAt }]),
+    );
+  });
+
+  it("does not move the last activity back", async () => {
+    const { repository, findAllSaved } = setup();
+    const user = await seedUser(db);
+    const session = await seedSession(db, {
+      userId: user.id,
+      lastActiveAt: new Date("2026-01-02T00:00:00Z"),
     });
 
-    await sessions.createSession(added);
+    await repository.touchSession(session.id, new Date("2026-01-01T23:59:59.999Z"));
 
-    expect(await sessions.getSession(expired.id)).toBeUndefined();
-    expect(await sessions.getSession(active.id)).toBeDefined();
-    expect(await sessions.getSession(added.id)).toBeDefined();
-  });
-});
-
-describe("SessionRepository changes", () => {
-  it("moves the last activity only forward", async () => {
-    const { userId, sessions } = await setup();
-    const record = createRecord(userId);
-    await sessions.createSession(record);
-
-    await sessions.touchSession(record.id, ACTIVE_AT);
-    await sessions.touchSession(record.id, CREATED_AT);
-
-    expect(await sessions.getSession(record.id)).toMatchObject({ lastActiveAt: ACTIVE_AT });
+    expect(await findAllSaved()).toEqual(new Set([session]));
   });
 
-  it("does not bring a deleted session back when it is touched", async () => {
-    const { userId, sessions } = await setup();
-    const record = createRecord(userId);
-    await sessions.createSession(record);
-    await sessions.deleteSession(record.id);
+  it("deletes only the given session and returns true", async () => {
+    const { repository, findAllSaved } = setup();
+    const user = await seedUser(db);
+    const anotherSession = await seedSession(db, { userId: user.id });
+    const session = await seedSession(db, { userId: user.id });
 
-    await sessions.touchSession(record.id, ACTIVE_AT);
+    const isDeleted = await repository.deleteSession(session.id);
 
-    expect(await sessions.getSession(record.id)).toBeUndefined();
+    expect(isDeleted).toBe(true);
+    expect(await findAllSaved()).toEqual(new Set([anotherSession]));
   });
 
-  it("deletes a session and tells whether this call deleted it", async () => {
-    const { userId, sessions } = await setup();
-    const record = createRecord(userId);
-    await sessions.createSession(record);
+  it("returns false when the session to delete is missing", async () => {
+    const { repository } = setup();
 
-    expect(await sessions.deleteSession(record.id)).toBe(true);
-    expect(await sessions.deleteSession(record.id)).toBe(false);
-    expect(await sessions.getSession(record.id)).toBeUndefined();
+    const isDeleted = await repository.deleteSession(generateId());
+
+    expect(isDeleted).toBe(false);
   });
 
-  it("lists and deletes the sessions of one user", async () => {
-    const { userId, sessions } = await setup();
-    const first = createRecord(userId);
-    const second = createRecord(userId);
-    const ofAnotherUser = createRecord(await createTestUser(db));
-    await sessions.createSession(first);
-    await sessions.createSession(second);
-    await sessions.createSession(ofAnotherUser);
+  it("lists only the sessions of the given user", async () => {
+    const { repository } = setup();
+    const user = await seedUser(db);
+    const anotherUser = await seedUser(db);
+    const firstSession = await seedSession(db, { userId: user.id });
+    const secondSession = await seedSession(db, { userId: user.id });
+    await seedSession(db, { userId: anotherUser.id });
 
-    const listed = await sessions.listUserSessions(userId);
-    expect(new Set(listed.map(({ id }) => id))).toEqual(new Set([first.id, second.id]));
+    const listed = await repository.listUserSessions(user.id);
 
-    await sessions.deleteUserSessions(userId);
+    expect(new Set(listed)).toEqual(new Set<SessionRecord>([firstSession, secondSession]));
+  });
 
-    expect(await sessions.listUserSessions(userId)).toEqual([]);
-    expect(await sessions.getSession(ofAnotherUser.id)).toBeDefined();
+  it("deletes only the sessions of the given user", async () => {
+    const { repository, findAllSaved } = setup();
+    const user = await seedUser(db);
+    const anotherUser = await seedUser(db);
+    await seedSession(db, { userId: user.id });
+    await seedSession(db, { userId: user.id });
+    const sessionOfAnotherUser = await seedSession(db, { userId: anotherUser.id });
+
+    await repository.deleteUserSessions(user.id);
+
+    expect(await findAllSaved()).toEqual(new Set([sessionOfAnotherUser]));
   });
 });

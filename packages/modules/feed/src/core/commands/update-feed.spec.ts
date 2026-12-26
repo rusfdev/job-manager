@@ -1,113 +1,136 @@
-import { assert, beforeAll, describe, expect, it } from "vitest";
+import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { generateId } from "@job-manager/lib/id";
-import { DjinniSettings, type FeedId, FeedInterval, TelegramSettings } from "@job-manager/contract";
-import type { Database } from "@job-manager/database";
-import { createTestDatabase } from "@job-manager/database/testing";
-import { createTestUser } from "../__tests__/create-test-user.js";
+import {
+  DjinniSettings,
+  type FeedId,
+  FeedInterval,
+  TelegramSettings,
+  Version,
+} from "@job-manager/contract";
+import { type Database, feeds, type SelectFeed } from "@job-manager/database";
+import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
+import { seedFeed } from "../__tests__/seed-feed.js";
 import { InvalidFeedSettingsError } from "../domain/errors/invalid-feed-settings-error.js";
-import { Feed } from "../domain/feed.js";
 import { FeedNotFoundError } from "../errors/feed-not-found-error.js";
 import { FeedRepository } from "../repositories/feed-repository.js";
 import { UpdateFeedHandler } from "./update-feed.js";
 
-const GO_SOURCE = {
-  key: "djinni" as const,
-  settings: DjinniSettings.decode({ keywords: ["go"] }),
-};
-const KOTLIN_SETTINGS = DjinniSettings.decode({ keywords: ["kotlin"] });
-const TELEGRAM_SETTINGS = TelegramSettings.decode({ foo: "foo", bar: "bar" });
-
 let db: Database;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-}, 30_000);
+  db = await createDatabase();
+});
+
+beforeEach(() => resetDatabase(db));
 
 async function setup() {
-  const ownerId = await createTestUser(db);
-  const feeds = new FeedRepository(db);
-  const handler = new UpdateFeedHandler(feeds);
-  return { ownerId, feeds, handler };
+  const owner = await seedUser(db);
+  return { ownerId: owner.id, handler: new UpdateFeedHandler(new FeedRepository(db)) };
 }
 
 describe("UpdateFeedHandler", () => {
-  it("saves the feed with the given changes", async () => {
-    const { ownerId, feeds, handler } = await setup();
-    const feed = Feed.create({
-      now: new Date(),
-      id: generateId(),
-      ownerId,
-      source: GO_SOURCE,
-    });
-    await feeds.save(feed);
+  it("saves the changes and the new schedule of only the given feed", async () => {
+    const { ownerId, handler } = await setup();
+    const oldFields = {
+      settings: DjinniSettings.decode({ keywords: ["old"] }),
+      interval: FeedInterval.enum["1h"],
+      active: true,
+      lastCollectedAt: new Date("2026-01-01T12:00:00Z"),
+      nextCollectionAt: new Date("2026-01-01T13:00:00Z"),
+      version: Version.decode(1),
+    };
+    const settings = DjinniSettings.decode({ keywords: ["new"] });
+    const interval = FeedInterval.enum["15m"];
+    const active = false;
+    const anotherFeed = await seedFeed(db, { ownerId, ...oldFields });
+    const feed = await seedFeed(db, { ownerId, ...oldFields });
 
     const result = await handler.execute({
       ownerId,
       feedId: feed.id,
-      settings: KOTLIN_SETTINGS,
-      interval: FeedInterval.enum["15m"],
-      active: false,
+      settings,
+      interval,
+      active,
     });
+
     assert(result.isOk);
-
-    const stored = await feeds.findById(feed.id);
-    assert(stored);
-    expect(stored.toSnapshot()).toMatchObject({
-      source: { key: "djinni", name: "Djinni", settings: KOTLIN_SETTINGS },
-      interval: FeedInterval.enum["15m"],
-      active: false,
-    });
+    expect(new Set(await db.select().from(feeds))).toEqual(
+      new Set<SelectFeed>([
+        anotherFeed,
+        {
+          ...feed,
+          settings,
+          interval,
+          active,
+          nextCollectionAt: new Date("2026-01-01T12:15:00Z"),
+          version: Version.decode(2),
+          updatedAt: expect.any(Date),
+        },
+      ]),
+    );
   });
-});
 
-describe("UpdateFeedHandler errors", () => {
+  it("keeps the interval, the activity and the schedule when only the settings change", async () => {
+    const { ownerId, handler } = await setup();
+    const settings = DjinniSettings.decode({ keywords: ["new"] });
+    const feed = await seedFeed(db, {
+      ownerId,
+      settings: DjinniSettings.decode({ keywords: ["old"] }),
+      interval: FeedInterval.enum["6h"],
+      active: false,
+      lastCollectedAt: new Date("2026-01-01T12:00:00Z"),
+      nextCollectionAt: new Date("2026-01-01T18:00:00Z"),
+      version: Version.decode(1),
+    });
+
+    const result = await handler.execute({ ownerId, feedId: feed.id, settings });
+
+    assert(result.isOk);
+    expect(await db.select().from(feeds)).toEqual([
+      { ...feed, settings, version: Version.decode(2), updatedAt: expect.any(Date) },
+    ] satisfies SelectFeed[]);
+  });
+
   it("returns FeedNotFoundError for a missing feed", async () => {
     const { ownerId, handler } = await setup();
+    const feedId = generateId<FeedId>();
 
-    const result = await handler.execute({ ownerId, feedId: generateId<FeedId>(), active: false });
+    const result = await handler.execute({ ownerId, feedId, active: false });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(FeedNotFoundError);
   });
 
-  it("returns FeedNotFoundError for a feed of another actor and changes nothing", async () => {
-    const { ownerId, feeds, handler } = await setup();
-    const feed = Feed.create({
-      now: new Date(),
-      id: generateId(),
-      ownerId: await createTestUser(db),
-      source: GO_SOURCE,
-    });
-    await feeds.save(feed);
+  it("returns FeedNotFoundError for a feed of another user and changes nothing", async () => {
+    const { ownerId, handler } = await setup();
+    const anotherOwner = await seedUser(db);
+    const feed = await seedFeed(db, { ownerId: anotherOwner.id, active: true });
 
     const result = await handler.execute({ ownerId, feedId: feed.id, active: false });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(FeedNotFoundError);
-    const stored = await feeds.findById(feed.id);
-    expect(stored?.active).toBe(true);
+    expect(await db.select().from(feeds)).toEqual([feed]);
   });
 
   it("returns InvalidFeedSettingsError for settings of another source and changes nothing", async () => {
-    const { ownerId, feeds, handler } = await setup();
-    const feed = Feed.create({
-      now: new Date(),
-      id: generateId(),
+    const { ownerId, handler } = await setup();
+    const feed = await seedFeed(db, {
       ownerId,
-      source: GO_SOURCE,
+      sourceKey: "djinni",
+      settings: DjinniSettings.decode({ keywords: ["old"] }),
+      active: true,
     });
-    await feeds.save(feed);
 
     const result = await handler.execute({
       ownerId,
       feedId: feed.id,
-      settings: TELEGRAM_SETTINGS,
+      settings: TelegramSettings.decode({ foo: "foo", bar: "bar" }),
       active: false,
     });
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(InvalidFeedSettingsError);
-    const stored = await feeds.findById(feed.id);
-    expect(stored?.active).toBe(true);
+    expect(await db.select().from(feeds)).toEqual([feed]);
   });
 });

@@ -1,118 +1,175 @@
-import { eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { unwrap } from "@job-manager/lib/result";
-import { VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/contract";
-import { type Database, vacancies as vacanciesTable } from "@job-manager/database";
-import { createTestDatabase } from "@job-manager/database/testing";
-import { createTestUser } from "../__tests__/create-test-user.js";
-import { VacancyPost } from "../domain/vacancy-post.js";
-import { Vacancy } from "../domain/vacancy.js";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { VacancyDescription, VacancyPosition, VacancyUrl, Version } from "@job-manager/contract";
+import { type Database, type SelectVacancy, vacancies } from "@job-manager/database";
+import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
+import { seedVacancy } from "../__tests__/seed-vacancy.js";
 import { VacancyRepository } from "../repositories/vacancy-repository.js";
-import { ImportVacanciesHandler, type ImportVacancyPost } from "./import-vacancies.js";
+import {
+  ImportVacanciesHandler,
+  type ImportVacanciesResult,
+  type ImportVacancyPost,
+} from "./import-vacancies.js";
 
 let db: Database;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-}, 30_000);
+  db = await createDatabase();
+});
 
-function post(url: string, description = "<p>Remote team</p>"): ImportVacancyPost {
-  return {
-    url: VacancyUrl.parse(url),
-    position: VacancyPosition.parse("Rust Developer"),
-    description: VacancyDescription.parse(description),
-  };
-}
+beforeEach(() => resetDatabase(db));
 
 async function setup() {
-  const ownerId = await createTestUser(db);
-  const vacancies = new VacancyRepository(db);
-  const handler = new ImportVacanciesHandler(vacancies);
-  const findStored = () =>
-    db
-      .select({ url: vacanciesTable.url, status: vacanciesTable.status })
-      .from(vacanciesTable)
-      .where(eq(vacanciesTable.ownerId, ownerId))
-      .orderBy(vacanciesTable.url);
-  return { ownerId, vacancies, handler, findStored };
+  const owner = await seedUser(db);
+  const handler = new ImportVacanciesHandler(new VacancyRepository(db));
+  const findAllSaved = async () => new Set(await db.select().from(vacancies));
+  return { ownerId: owner.id, handler, findAllSaved };
 }
 
 describe("ImportVacanciesHandler", () => {
-  it("creates vacancies for valid posts of the owner", async () => {
-    const { ownerId, handler, findStored } = await setup();
+  it("saves new vacancies of the owner with sanitized descriptions", async () => {
+    const { ownerId, handler, findAllSaved } = await setup();
+    const rustPost: ImportVacancyPost = {
+      url: VacancyUrl.decode("https://example.com/jobs/rust"),
+      position: VacancyPosition.decode("Rust Developer"),
+      description: VacancyDescription.decode('<p class="lead">Remote team</p>'),
+    };
+    const goPost: ImportVacancyPost = {
+      url: VacancyUrl.decode("https://example.com/jobs/go"),
+      position: VacancyPosition.decode("Go Developer"),
+      description: VacancyDescription.decode("<p>Office in Kyiv</p>"),
+    };
 
-    const result = await handler.execute({
+    const result = await handler.execute({ ownerId, posts: [rustPost, goPost] });
+
+    expect(result).toEqual({ created: 2, rejected: 0 } satisfies ImportVacanciesResult);
+    expect(await findAllSaved()).toEqual(
+      new Set<SelectVacancy>([
+        {
+          id: expect.any(String),
+          ownerId,
+          url: rustPost.url,
+          position: rustPost.position,
+          description: VacancyDescription.decode("<p>Remote team</p>"),
+          status: "new",
+          version: Version.decode(1),
+          createdAt: expect.any(Date),
+          updatedAt: expect.any(Date),
+        },
+        {
+          id: expect.any(String),
+          ownerId,
+          ...goPost,
+          status: "new",
+          version: Version.decode(1),
+          createdAt: expect.any(Date),
+          updatedAt: expect.any(Date),
+        },
+      ]),
+    );
+  });
+
+  it("keeps a vacancy that already exists and saves the rest", async () => {
+    const { ownerId, handler, findAllSaved } = await setup();
+    const existingVacancy = await seedVacancy(db, {
       ownerId,
-      posts: [post("https://example.com/jobs/1"), post("https://example.com/jobs/2")],
+      url: VacancyUrl.decode("https://example.com/jobs/rust"),
+      position: VacancyPosition.decode("Old position"),
+      description: VacancyDescription.decode("<p>Old description</p>"),
+      status: "applied",
     });
+    const repeatedPost: ImportVacancyPost = {
+      url: existingVacancy.url,
+      position: VacancyPosition.decode("New position"),
+      description: VacancyDescription.decode("<p>New description</p>"),
+    };
+    const newPost: ImportVacancyPost = {
+      url: VacancyUrl.decode("https://example.com/jobs/go"),
+      position: VacancyPosition.decode("Go Developer"),
+      description: VacancyDescription.decode("<p>Office in Kyiv</p>"),
+    };
 
-    expect(result).toEqual({ created: 2, duplicates: 0, rejected: 0 });
-    expect(await findStored()).toEqual([
-      { url: "https://example.com/jobs/1", status: "new" },
-      { url: "https://example.com/jobs/2", status: "new" },
-    ]);
+    const result = await handler.execute({ ownerId, posts: [repeatedPost, newPost] });
+
+    expect(result).toEqual({ created: 1, rejected: 0 } satisfies ImportVacanciesResult);
+    expect(await findAllSaved()).toEqual(
+      new Set<SelectVacancy>([
+        existingVacancy,
+        {
+          id: expect.any(String),
+          ownerId,
+          ...newPost,
+          status: "new",
+          version: Version.decode(1),
+          createdAt: expect.any(Date),
+          updatedAt: expect.any(Date),
+        },
+      ]),
+    );
   });
 
-  it("counts posts that already exist as duplicates", async () => {
-    const { ownerId, vacancies, handler, findStored } = await setup();
-    const existing = post("https://example.com/jobs/1");
-    await vacancies.save(Vacancy.create({ ownerId, post: unwrap(VacancyPost.create(existing)) }));
+  it("saves one vacancy for a post repeated in one import", async () => {
+    const { ownerId, handler, findAllSaved } = await setup();
+    const post: ImportVacancyPost = {
+      url: VacancyUrl.decode("https://example.com/jobs/rust"),
+      position: VacancyPosition.decode("Rust Developer"),
+      description: VacancyDescription.decode("<p>Remote team</p>"),
+    };
 
-    const result = await handler.execute({
-      ownerId,
-      posts: [existing, post("https://example.com/jobs/2")],
-    });
+    const result = await handler.execute({ ownerId, posts: [post, post] });
 
-    expect(result).toEqual({ created: 1, duplicates: 1, rejected: 0 });
-    expect(await findStored()).toHaveLength(2);
+    expect(result).toEqual({ created: 1, rejected: 0 } satisfies ImportVacanciesResult);
+    expect(await findAllSaved()).toEqual(
+      new Set<SelectVacancy>([
+        {
+          id: expect.any(String),
+          ownerId,
+          ...post,
+          status: "new",
+          version: Version.decode(1),
+          createdAt: expect.any(Date),
+          updatedAt: expect.any(Date),
+        },
+      ]),
+    );
   });
 
-  it("counts a post repeated in one import as a duplicate", async () => {
-    const { ownerId, handler, findStored } = await setup();
-    const repeated = post("https://example.com/jobs/1");
+  it("rejects an invalid post and saves the rest", async () => {
+    const { ownerId, handler, findAllSaved } = await setup();
+    const invalidPost: ImportVacancyPost = {
+      url: VacancyUrl.decode("https://example.com/jobs/rust"),
+      position: VacancyPosition.decode("Rust Developer"),
+      description: VacancyDescription.decode("<script>alert(1)</script>"),
+    };
+    const validPost: ImportVacancyPost = {
+      url: VacancyUrl.decode("https://example.com/jobs/go"),
+      position: VacancyPosition.decode("Go Developer"),
+      description: VacancyDescription.decode("<p>Office in Kyiv</p>"),
+    };
 
-    const result = await handler.execute({ ownerId, posts: [repeated, repeated] });
+    const result = await handler.execute({ ownerId, posts: [invalidPost, validPost] });
 
-    expect(result).toEqual({ created: 1, duplicates: 1, rejected: 0 });
-    expect(await findStored()).toHaveLength(1);
+    expect(result).toEqual({ created: 1, rejected: 1 } satisfies ImportVacanciesResult);
+    expect(await findAllSaved()).toEqual(
+      new Set<SelectVacancy>([
+        {
+          id: expect.any(String),
+          ownerId,
+          ...validPost,
+          status: "new",
+          version: Version.decode(1),
+          createdAt: expect.any(Date),
+          updatedAt: expect.any(Date),
+        },
+      ]),
+    );
   });
 
-  it("creates a vacancy for a post that another owner already has", async () => {
-    const { ownerId, handler, findStored } = await setup();
-    const shared = post("https://example.com/jobs/1");
-    await handler.execute({ ownerId: await createTestUser(db), posts: [shared] });
+  it("saves nothing for an empty list of posts", async () => {
+    const { ownerId, handler, findAllSaved } = await setup();
 
-    const result = await handler.execute({ ownerId, posts: [shared] });
+    const result = await handler.execute({ ownerId, posts: [] });
 
-    expect(result).toEqual({ created: 1, duplicates: 0, rejected: 0 });
-    expect(await findStored()).toHaveLength(1);
-  });
-
-  it("rejects invalid posts and imports the rest", async () => {
-    const { ownerId, handler, findStored } = await setup();
-
-    const result = await handler.execute({
-      ownerId,
-      posts: [
-        post("https://example.com/jobs/1", "<script>alert(1)</script>"),
-        post("https://example.com/jobs/2"),
-      ],
-    });
-
-    expect(result).toEqual({ created: 1, duplicates: 0, rejected: 1 });
-    expect(await findStored()).toEqual([{ url: "https://example.com/jobs/2", status: "new" }]);
-  });
-
-  it("inserts all valid posts with one insertMany call", async () => {
-    const { ownerId, vacancies, handler } = await setup();
-    const insertMany = vi.spyOn(vacancies, "insertMany");
-
-    await handler.execute({
-      ownerId,
-      posts: [post("https://example.com/jobs/1"), post("https://example.com/jobs/2")],
-    });
-
-    expect(insertMany).toHaveBeenCalledTimes(1);
-    expect(insertMany.mock.calls[0]?.[0]).toHaveLength(2);
+    expect(result).toEqual({ created: 0, rejected: 0 } satisfies ImportVacanciesResult);
+    expect(await findAllSaved()).toEqual(new Set());
   });
 });

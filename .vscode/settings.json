@@ -8,7 +8,7 @@
   "json.schemaDownload.trustedDomains": {
     "https://turborepo.dev": true
   },
-  "cSpell.words": ["bullmq", "datname", "fkey", "pglite", "prefault", "uuidv", "vitest"],
+  "cSpell.words": ["bullmq", "datname", "fkey", "prefault", "uuidv", "vitest"],
   "explorer.compactFolders": false,
   "typescript.preferences.preferTypeOnlyAutoImports": true
 }

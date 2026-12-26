@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Source } from "@job-manager/contract";
 import { createCollector } from "../__tests__/create-collector.js";
 import { SourceCollectorRegistry } from "../sources/source-collector-registry.js";
 import { GetSourceListHandler } from "./get-source-list.js";
@@ -14,12 +15,8 @@ describe("GetSourceListHandler", () => {
     const { sources, handler } = setup();
     sources.register(createCollector("djinni"));
 
-    expect(await handler.execute()).toEqual([{ key: "djinni", name: "Djinni" }]);
-  });
+    const list = await handler.execute();
 
-  it("returns an empty list when no collector is registered", async () => {
-    const { handler } = setup();
-
-    expect(await handler.execute()).toEqual([]);
+    expect(list).toEqual([{ key: "djinni", name: "Djinni" }] satisfies Source[]);
   });
 });

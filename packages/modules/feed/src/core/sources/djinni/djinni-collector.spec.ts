@@ -1,145 +1,127 @@
 import { HttpClient } from "@nestjs/http-client";
-import { assert, describe, expect, it } from "vitest";
-import { DjinniSettings } from "@job-manager/contract";
+import { assert, describe, expect, it, vi } from "vitest";
+import { ZodError } from "zod";
+import {
+  DjinniSettings,
+  VacancyDescription,
+  VacancyPosition,
+  VacancyUrl,
+} from "@job-manager/contract";
 import { SourceFailedError } from "../../errors/source-failed-error.js";
 import { RssConnector } from "../rss/rss-connector.js";
 import { SourceCollectorRegistry } from "../source-collector-registry.js";
-import type { ParsedPost } from "../source-collector.js";
+import type { CollectedPosts } from "../source-collector.js";
 import { DjinniCollector } from "./djinni-collector.js";
 
-type RssItem = Record<string, string>;
+const EMPTY_RSS = "<rss><channel><title>Djinni</title></channel></rss>";
 
-const SETTINGS = DjinniSettings.decode({
-  keywords: ["rust", "go"],
-  excludeKeywords: [],
-});
-
-const SETTINGS_WITH_EXCLUDE = DjinniSettings.decode({
-  keywords: ["rust"],
-  excludeKeywords: ["php", "crypto"],
-});
-
-const VALID_ITEMS: RssItem[] = [
-  {
-    title: "Rust Developer",
-    link: "https://djinni.co/jobs/1-rust",
-    description: "<p>Remote, full-time</p>",
-  },
-  {
-    title: "Go Developer",
-    link: "https://djinni.co/jobs/2-go",
-    description: "Office, full-time",
-  },
-];
-
-const INVALID_ITEMS: RssItem[] = [
-  {
-    title: "PHP Developer",
-    link: "http://djinni.co/jobs/3-php",
-    description: "Remote, full-time",
-  },
-  {
-    title: "Scala Developer",
-    description: "Remote, full-time",
-  },
-  {
-    title: "Kotlin Developer",
-    link: "https://djinni.co/jobs/4-kotlin",
-    description: "",
-  },
-];
-
-const RSS_ITEMS: RssItem[] = [...VALID_ITEMS, ...INVALID_ITEMS];
-
-function escape(value: string): string {
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
-function createRss(items: RssItem[]): string {
-  const xml = items.map((item) => {
-    const tags = Object.entries(item).map(([tag, value]) => `<${tag}>${escape(value)}</${tag}>`);
-    return `<item>${tags.join("")}</item>`;
-  });
-
-  return `<rss version="2.0"><channel><title>Djinni</title>${xml.join("")}</channel></rss>`;
-}
-
-function toItem(post: ParsedPost): RssItem {
-  return { title: post.position, link: post.url, description: post.description };
-}
-
-const fetchUntilAborted: typeof globalThis.fetch = (_input, init) =>
-  new Promise((_resolve, reject) => {
-    init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
-  });
-
-function createCollector(
-  body: string,
-  status = 200,
-): { collector: DjinniCollector; requested: string[] } {
-  const requested: string[] = [];
-  const fetch: typeof globalThis.fetch = (input) => {
-    requested.push(input instanceof Request ? input.url : input.toString());
-    return Promise.resolve(new Response(body, { status }));
-  };
+function setup() {
+  const fetch = vi.fn<typeof globalThis.fetch>();
+  const registry = new SourceCollectorRegistry();
   const rss = new RssConnector(new HttpClient({ fetch, retry: false }));
-  return { collector: new DjinniCollector(rss, new SourceCollectorRegistry()), requested };
+  const collector = new DjinniCollector(rss, registry);
+  return { fetch, registry, collector };
 }
 
 describe("DjinniCollector", () => {
-  it("registers itself in the registry", () => {
-    const registry = new SourceCollectorRegistry();
-    const rss = new RssConnector(new HttpClient({ retry: false }));
-    const collector = new DjinniCollector(rss, registry);
+  it("registers itself as the collector of djinni", () => {
+    const { registry, collector } = setup();
 
     expect(registry.get("djinni")).toBe(collector);
   });
 
-  it("requests jobs by keywords", async () => {
-    const { collector, requested } = createCollector(createRss([]));
+  it.each([
+    {
+      settings: { keywords: ["rust", "go"] },
+      query: "any_of_keywords=rust+go",
+    },
+    {
+      settings: { keywords: ["c++"], excludeKeywords: [] },
+      query: "any_of_keywords=c%2B%2B",
+    },
+    {
+      settings: { keywords: ["rust"], excludeKeywords: ["php", "crypto"] },
+      query: "any_of_keywords=rust&exclude_keywords=php+crypto",
+    },
+  ])("requests jobs with $query", async ({ settings, query }) => {
+    const { fetch, collector } = setup();
+    fetch.mockResolvedValue(new Response(EMPTY_RSS));
 
-    await collector.collect(SETTINGS);
+    await collector.collect(DjinniSettings.decode(settings));
 
-    expect(requested).toEqual(["https://djinni.co/jobs/rss/?any_of_keywords=rust+go"]);
-  });
-
-  it("excludes keywords when they are given", async () => {
-    const { collector, requested } = createCollector(createRss([]));
-
-    await collector.collect(SETTINGS_WITH_EXCLUDE);
-
-    expect(requested).toEqual([
-      "https://djinni.co/jobs/rss/?any_of_keywords=rust&exclude_keywords=php+crypto",
+    expect(fetch.mock.calls.map(([input]) => input)).toEqual([
+      new URL(`https://djinni.co/jobs/rss/?${query}`),
     ]);
   });
 
-  it("returns valid posts and rejects the invalid ones", async () => {
-    const { collector } = createCollector(createRss(RSS_ITEMS));
+  it("returns valid posts and rejects invalid ones", async () => {
+    const { fetch, collector } = setup();
+    fetch.mockResolvedValue(
+      new Response(`
+        <rss>
+          <channel>
+            <item>
+              <title>PHP Developer</title>
+              <link>http://djinni.co/jobs/1-php</link>
+              <description>Office in Kyiv</description>
+            </item>
+            <item>
+              <title>Rust Developer</title>
+              <link>https://djinni.co/jobs/2-rust/?utm_source=rss</link>
+              <description>&lt;p&gt;Remote team&lt;/p&gt;</description>
+            </item>
+          </channel>
+        </rss>
+      `),
+    );
 
-    const result = await collector.collect(SETTINGS);
+    const result = await collector.collect(DjinniSettings.decode({ keywords: ["rust"] }));
 
     assert(result.isOk);
-    expect(result.value.posts.map((post) => toItem(post))).toEqual(VALID_ITEMS);
-    expect(result.value.rejected.map(({ data }) => data)).toEqual(INVALID_ITEMS);
+    expect(result.value).toEqual({
+      posts: [
+        {
+          url: VacancyUrl.decode("https://djinni.co/jobs/2-rust"),
+          position: VacancyPosition.decode("Rust Developer"),
+          description: VacancyDescription.decode("<p>Remote team</p>"),
+        },
+      ],
+      rejected: [
+        {
+          data: {
+            title: "PHP Developer",
+            link: "http://djinni.co/jobs/1-php",
+            description: "Office in Kyiv",
+          },
+          reason: expect.any(ZodError),
+        },
+      ],
+    } satisfies CollectedPosts);
   });
 
-  it("fails when the connector fails", async () => {
-    const { collector } = createCollector(createRss(RSS_ITEMS), 503);
+  it("returns SourceFailedError when djinni answers with an error", async () => {
+    const { fetch, collector } = setup();
+    fetch.mockResolvedValue(new Response(EMPTY_RSS, { status: 503 }));
 
-    const result = await collector.collect(SETTINGS);
+    const result = await collector.collect(DjinniSettings.decode({ keywords: ["rust"] }));
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(SourceFailedError);
   });
 
-  it("aborts the request with the given signal", async () => {
-    const rss = new RssConnector(new HttpClient({ fetch: fetchUntilAborted, retry: false }));
-    const collector = new DjinniCollector(rss, new SourceCollectorRegistry());
+  it("returns SourceFailedError when the given signal aborts the request", async () => {
+    const { fetch, collector } = setup();
     const controller = new AbortController();
+    fetch.mockImplementation((_input, init) => {
+      controller.abort();
+      init?.signal?.throwIfAborted();
+      return Promise.resolve(new Response(EMPTY_RSS));
+    });
 
-    const pending = collector.collect(SETTINGS, controller.signal);
-    controller.abort();
-    const result = await pending;
+    const result = await collector.collect(
+      DjinniSettings.decode({ keywords: ["rust"] }),
+      controller.signal,
+    );
 
     assert(!result.isOk);
     expect(result.error).toBeInstanceOf(SourceFailedError);

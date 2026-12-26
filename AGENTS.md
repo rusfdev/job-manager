@@ -12,7 +12,7 @@ Documentation and code are written in English.
 - `pnpm dev` — build packages once and run the apps in watch mode.
 - `pnpm build` — build all apps and packages.
 - `pnpm check-types` — type-check all workspaces.
-- `pnpm test` — run unit tests in all workspaces.
+- `pnpm test` — run tests in all workspaces; needs `pnpm db:up` first.
 - `pnpm lint` / `pnpm lint:fix` — lint with oxlint; fix what it can.
 - `pnpm format` / `pnpm format:fix` — check formatting with oxfmt; fix it.
 - `pnpm db:up` — start Postgres and Redis in Docker, for development and for

@@ -19,7 +19,6 @@ type CollectFeedError = SourceFailedError | UnknownSourceError;
 type CollectFeedStats = {
   found: number;
   created: number;
-  duplicates: number;
   rejected: number;
 };
 
@@ -62,7 +61,6 @@ export class CollectFeedHandler implements CommandHandler<CollectFeedCommand, Co
     return {
       found: posts.length,
       created: imported.created,
-      duplicates: imported.duplicates,
       rejected: rejected.length + imported.rejected,
     };
   }

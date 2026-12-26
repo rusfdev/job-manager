@@ -25,4 +25,12 @@ export const base = defineConfig({
     "import/export": "off",
     "no-redeclare": "off",
   },
+  overrides: [
+    {
+      files: ["**/*.spec.ts", "**/*.e2e-spec.ts"],
+      rules: {
+        "max-lines-per-function": "off",
+      },
+    },
+  ],
 });
