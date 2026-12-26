@@ -8,14 +8,18 @@ description: Rules for backend tests in this repository. Use before writing a ne
 ## Order of work
 
 1. Read the tests next to the code. Use the helpers in `__tests__/` and
-   `@job-manager/testing`, do not write copies.
-2. Name the bug that every planned test catches. Drop the test if you cannot, or
-   if another test catches the same bug. Coverage is not a reason.
+   `@job-manager/testing`, do not write copies. Take only the helpers, not the
+   structure: when the tests differ from this skill, the skill wins.
+2. Name the bug that every planned test catches. Drop the test if you cannot.
+   Coverage is not a reason.
 3. Show the user the list of tests. Write them after the user agrees.
 4. Write the tests by the rules below.
 5. Run the new tests three times: tests that disturb each other fail only
    sometimes. Run `pnpm check-types`: Vitest does not check types.
-6. Report what is tested, what is not and why. Report bugs: do not write a test
+6. When the user corrects a test, name the reason for the correction and check
+   every test in the file against it. Do not copy the form where the reason does
+   not apply.
+7. Report what is tested, what is not and why. Report bugs: do not write a test
    that accepts a bug as correct. Report old tests that catch nothing: the user
    decides whether to delete them.
 
@@ -31,6 +35,8 @@ description: Rules for backend tests in this repository. Use before writing a ne
 - Take one ordinary value and the boundaries: a feed due exactly now and a feed
   due a millisecond later.
 - Put cases that differ only in data into `test.each`.
+- Omitted fields of a partial update need one test, not one per field: send one
+  field and compare the rest. Add another only for a field with its own branch.
 - Do not combine all conditions: after the first refusal the next checks do not
   run.
 - Do not test libraries, types, values of constants, getters, simple schemas and
@@ -43,6 +49,19 @@ description: Rules for backend tests in this repository. Use before writing a ne
 - Compare whole objects and lists with `toEqual`: a check of one field or item
   misses a wrong field or an extra row. No snapshots: they hide the expected
   value.
+- **Always check the number of rows after a change.** Every row created in the
+  test is still there and nothing extra appeared:
+  `expect(await db.$count(vacancies)).toBe(3)`. Checks of single rows do not
+  notice an extra one. A refused command that could insert a row needs this too.
+- The expected object has a type: declare it (`const expected: SelectVacancy`) or
+  use `satisfies` inside `toEqual`. Never use `as`.
+- Use a `Set` only for several rows in an unknown order, never for one row.
+- If a rule has its own function and its own test, call that function for the
+  expected value: the test of a handler must survive a change of the rule. Choose
+  an input that the function changes, otherwise the test passes without it.
+- If the code under test calculates the value itself, write the result by hand: a
+  repeated formula repeats its mistake. Collected at 10:00 with an interval of 15
+  minutes: `nextCollectionAt: new Date("2026-01-01T10:15:00Z")`.
 - When the code refuses, check the error and that the row is equal to the row
   created before the action.
 - Make only one thing wrong in a test of a refusal, otherwise it can pass because
@@ -52,88 +71,120 @@ description: Rules for backend tests in this repository. Use before writing a ne
   proves that a list is cut at the limit, not that the limit is 10. Write a
   number only when the test promises exactly this number.
 
-### A `Result` is checked in two steps
+## Example
 
-First `assert` narrows the type, then the test checks the error or the value. Do
-not build a second `Result` with `ok()` or `err()` to compare with.
-
-```ts
-// Bad
-expect(result).toEqual(err(new UserNotFoundError(userId)));
-
-// Good
-assert(!result.isOk);
-expect(result.error).toBeInstanceOf(UserNotFoundError);
-```
-
-### The expected object has a type
-
-`toEqual` accepts any object. With a type, `pnpm check-types` finds a missing,
-extra or renamed field. Use `satisfies` or a declared type, never `as`.
+The numbers in both tests match.
 
 ```ts
 // Bad
-expect(savedFeed).toEqual({ id: feed.id, active: false /* other fields */ });
 
-// Good
-expect(savedFeed).toEqual({ id: feed.id, active: false /* other fields */ } satisfies SelectFeed);
-```
+// 2. The name does not state the result.
+it("works correctly", async () => {
+  // 1. The dependencies are created inside the test: every test repeats them.
+  const owner = await seedUser(db);
+  const ownerId = owner.id;
+  const handler = new UpdateVacancyHandler(db);
+  // 3. A wall of constants: the reader does not see what the test does.
+  const createdAt = IsoDateTime.decode("2026-01-02T03:04:05.678Z");
+  const oldFields = {
+    position: VacancyPosition.decode("Old position"),
+    description: VacancyDescription.decode("<p>Old description</p>"),
+    status: "applied",
+    createdAt: new Date(createdAt),
+  } satisfies Partial<SelectVacancy>;
+  const position = VacancyPosition.decode("New position");
+  const description = VacancyDescription.decode('<p class="lead">Remote team</p>');
+  // 7. Repeats the sanitizing rules: fails when they change, though the handler is correct.
+  const sanitizedDescription = VacancyDescription.decode("<p>Remote team</p>");
+  const anotherVacancy = await seedVacancy(db, { ownerId, ...oldFields });
+  const vacancy = await seedVacancy(db, { ownerId, ...oldFields });
 
-### A value is written once
+  const result = await handler.execute({ ownerId, vacancyId: vacancy.id, position, description });
 
-A value that must come out the same as it went in is a constant at the beginning
-of the test, used in the setup and in the check. Two copies can differ by mistake.
-
-```ts
-// Bad
-const { id } = await seedVacancy(db, {
-  ownerId,
-  createdAt: new Date("2026-01-02T03:04:05.678Z"),
+  // 4. A second `Result` is built only to compare with.
+  // 5. `as` hides a missing field from `check-types`.
+  // 6. The expected vacancy is described twice: here and below.
+  expect(result).toEqual(
+    ok({
+      id: vacancy.id,
+      url: vacancy.url,
+      position,
+      description: sanitizedDescription,
+      status: oldFields.status,
+      createdAt,
+      updatedAt: expect.any(String),
+    } as Vacancy),
+  );
+  // 8. Several checks in one: a failure does not say which vacancy is wrong.
+  // 9. The number of rows is not checked explicitly: it is hidden in the comparison of sets.
+  expect(new Set(await db.select().from(vacancies))).toEqual(
+    new Set([
+      anotherVacancy,
+      { ...vacancy, position, description: sanitizedDescription, updatedAt: expect.any(Date) },
+    ]),
+  );
 });
-expect(result.value).toEqual({
-  createdAt: IsoDateTime.parse("2026-01-02T03:04:05.678Z"),
-  // other fields
-});
-
-// Good
-const createdAt = IsoDateTime.decode("2026-01-02T03:04:05.678Z");
-const { id } = await seedVacancy(db, { ownerId, createdAt: new Date(createdAt) });
-expect(result.value).toEqual({
-  createdAt,
-  // other fields
-});
 ```
-
-Two exceptions:
-
-**The code must change the value.** Write the input and the result separately, and
-the result by hand. With one clean description on both sides the test passes even
-when the code cleans nothing. A repeated formula repeats its mistake.
 
 ```ts
 // Good
-const description = VacancyDescription.parse('<p class="lead">Remote team</p>');
-const sanitizedDescription = VacancyDescription.parse("<p>Remote team</p>");
 
-// Bad
-nextCollectionAt: new Date(lastCollectedAt.getTime() + minutesToMs(interval)),
+// 1. The preparation is above the tests: users, the handler and a query.
+// `findVacancy` only reads, the test checks.
+async function setup() {
+  const [actor, stranger] = await Promise.all([seedUser(db), seedUser(db)]);
+  const handler = new UpdateVacancyHandler(db);
+  const findVacancy = async (id: VacancyId) => {
+    const [row] = await db.select().from(vacancies).where(eq(vacancies.id, id));
+    return row;
+  };
+  return { actor, stranger, handler, findVacancy };
+}
 
-// Good: collected at 10:00 with an interval of 15 minutes.
-nextCollectionAt: new Date("2026-01-01T10:15:00Z"),
-```
+// 2. The result is clear from the name.
+it("updates only the given vacancy and returns it", async () => {
+  const { actor, stranger, handler, findVacancy } = await setup();
+  const vacancy = await seedVacancy(db, { ownerId: actor.id });
+  const secondVacancy = await seedVacancy(db, { ownerId: actor.id });
+  const strangerVacancy = await seedVacancy(db, { ownerId: stranger.id });
 
-**The test is not about the field.** Take it from the created record. This test is
-about the status; `...vacancy` checks that the rest did not change.
+  // 3. The new values are only here. The check refers to `cmd`.
+  const cmd = {
+    ownerId: actor.id,
+    vacancyId: vacancy.id,
+    position: VacancyPosition.decode("New position"),
+    description: VacancyDescription.decode('<p class="lead">text<script>alert(1)</script></p>'),
+  } satisfies UpdateVacancyCommand;
 
-```ts
-const { from, to } = VACANCY_TRANSITION_RULES.apply;
-const vacancy = await seedVacancy(db, { ownerId, status: from[0] });
-await handler.execute({ ownerId, vacancyId: vacancy.id, transition: "apply" });
-expect(await findSaved(vacancy.id)).toEqual({
-  ...vacancy,
-  status: to,
-  updatedAt: expect.any(Date),
-} satisfies SelectVacancy);
+  const result = await handler.execute(cmd);
+  // 4. First the type, then the value.
+  assert(result.isOk);
+
+  const updatedVacancy = await findVacancy(vacancy.id);
+  assert(updatedVacancy);
+
+  // 5. The type is declared: `check-types` finds a missing field.
+  // For an object written inside `toEqual`, use `satisfies SelectVacancy`.
+  // 6. One expected vacancy for the database and for the answer.
+  const expectedVacancy: SelectVacancy = {
+    ...vacancy,
+    updatedAt: updatedVacancy.updatedAt,
+    position: cmd.position,
+    // 7. Proves that the rule is used, not what the rule is.
+    description: unwrap(sanitizeDescription(cmd.description)),
+  };
+
+  // 8. One line for each vacancy: the changed one and the two that must stay the same.
+  expect(updatedVacancy).toEqual(expectedVacancy);
+  expect(await findVacancy(secondVacancy.id)).toEqual(secondVacancy);
+  expect(await findVacancy(strangerVacancy.id)).toEqual(strangerVacancy);
+
+  // 9. NOTHING EXTRA: three vacancies were created, exactly three are in the database.
+  expect(await db.$count(vacancies)).toBe(3);
+
+  // 6. The answer is the same expected vacancy.
+  expect(result.value).toEqual(toVacancy(expectedVacancy));
+});
 ```
 
 ## Test data
@@ -143,45 +194,21 @@ expect(await findSaved(vacancy.id)).toEqual({
 - Ids are valid, also for a missing record: use `generateId()`. The database
   rejects a malformed id before our code answers.
 - Dates are explicit. A test does not depend on the order of inserts.
+- Leave to the helper only the fields that the test is not about. When the test
+  checks that nothing changed, show the fields that the action tries to change.
+- Create every record on its own line, not inside another call, and give it a name
+  that says whose or what it is: `strangerVacancy`.
+- Declare a constant only when the check refers to it. The values of a command stay
+  in `cmd`. If nothing refers to the command, pass it directly to `execute()`.
 
-### Everything important for the test is visible inside the test
+### `setup()`
 
-Leave to the helper only the fields that the test is not about. When the test
-checks that nothing changed, show the fields that the action tries to change.
-
-```ts
-// Bad: was `active` true before the command? The settings are in another place.
-const feed = await seedFeed(db, { ownerId, settings: KOTLIN_SETTINGS });
-await handler.execute({ ownerId, feedId: feed.id, active: false });
-
-// Good
-const feed = await seedFeed(db, {
-  ownerId,
-  settings: DjinniSettings.decode({ keywords: ["old"] }),
-  active: true,
-});
-await handler.execute({ ownerId, feedId: feed.id, active: false });
-```
-
-### A record is not created inside another call
-
-Create it on its own line and give it a name that says whose or what it is.
-
-```ts
-// Bad
-const { id } = await seedFeed(db, { ownerId: await seedUser(db) });
-
-// Good
-const anotherOwnerId = await seedUser(db);
-const { id } = await seedFeed(db, { ownerId: anotherOwnerId });
-```
-
-### `setup()` creates only what every test needs
-
-Every test calls `setup()`. It creates the dependencies and the object under
-test. A test that needs a feed creates it itself: in the test "returns an error
-for a missing feed" a feed from `setup()` confuses the reader. A test of a pure
-function without dependencies needs no `setup()`.
+Every test calls `setup()`. It creates users, the dependencies, the object under
+test and the queries used by several tests: `findVacancy(id)`. The queries only
+read: `assert` and `expect` stay in the test. A test creates its own vacancies and
+feeds: in the test "returns an error for a missing feed" a feed from `setup()`
+confuses the reader. A test of a pure function without dependencies needs no
+`setup()`.
 
 ## What is real and what is replaced
 
@@ -198,26 +225,12 @@ function without dependencies needs no `setup()`.
 - One test checks one behaviour. Setup, action and check are separated by blank
   lines.
 - No `if` and no `try/catch`: a branch that does not run skips the check. Use
-  `assert(result.isOk)` for a returned result and `await expect(promise).rejects`
-  for a thrown error.
+  `assert(result.isOk)` or `assert(!result.isOk)` for a returned result and
+  `await expect(promise).rejects` for a thrown error.
 - The name states the result and the condition: "returns FeedNotFoundError for a
   missing feed", not "works correctly".
-
-### One `describe` for one class or function
-
-A file with a command contains one class, so its tests are in one `describe`, not
-split into "success" and "errors". If the code file exports several functions,
-each has its own `describe`, and several in one file are correct.
-
-```ts
-// Bad: one class, two groups.
-describe("UpdateFeedHandler", () => {});
-describe("UpdateFeedHandler errors", () => {});
-
-// Good: result.ts exports several functions.
-describe("ok", () => {});
-describe("unwrap", () => {});
-```
+- One `describe` for one class or function, not split into "success" and "errors".
+  If the code file exports several functions, each has its own `describe`.
 
 ## Stability
 

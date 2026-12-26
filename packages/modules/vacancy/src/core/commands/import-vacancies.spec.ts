@@ -3,6 +3,7 @@ import { VacancyDescription, VacancyPosition, VacancyUrl } from "@job-manager/co
 import { type Database, type SelectVacancy, vacancies } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
+import { INITIAL_STATUS } from "../domain/vacancy.js";
 import {
   ImportVacanciesHandler,
   type ImportVacanciesResult,
@@ -49,7 +50,7 @@ describe("ImportVacanciesHandler", () => {
           url: rustPost.url,
           position: rustPost.position,
           description: VacancyDescription.decode("<p>Remote team</p>"),
-          status: "new",
+          status: INITIAL_STATUS,
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -57,7 +58,7 @@ describe("ImportVacanciesHandler", () => {
           id: expect.any(String),
           ownerId,
           ...goPost,
-          status: "new",
+          status: INITIAL_STATUS,
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -95,7 +96,7 @@ describe("ImportVacanciesHandler", () => {
           id: expect.any(String),
           ownerId,
           ...newPost,
-          status: "new",
+          status: INITIAL_STATUS,
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -120,7 +121,7 @@ describe("ImportVacanciesHandler", () => {
           id: expect.any(String),
           ownerId,
           ...post,
-          status: "new",
+          status: INITIAL_STATUS,
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },
@@ -150,7 +151,7 @@ describe("ImportVacanciesHandler", () => {
           id: expect.any(String),
           ownerId,
           ...validPost,
-          status: "new",
+          status: INITIAL_STATUS,
           createdAt: expect.any(Date),
           updatedAt: expect.any(Date),
         },

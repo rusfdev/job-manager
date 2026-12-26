@@ -21,12 +21,12 @@ export class DeleteVacancyHandler implements CommandHandler<
 > {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  async execute({ ownerId, vacancyId }: DeleteVacancyCommand): Promise<DeleteVacancyResult> {
+  async execute(cmd: DeleteVacancyCommand): Promise<DeleteVacancyResult> {
     const [deleted] = await this.db
       .delete(vacancies)
-      .where(and(eq(vacancies.id, vacancyId), eq(vacancies.ownerId, ownerId)))
+      .where(and(eq(vacancies.id, cmd.vacancyId), eq(vacancies.ownerId, cmd.ownerId)))
       .returning({ id: vacancies.id });
 
-    return deleted ? ok() : err(new VacancyNotFoundError(vacancyId));
+    return deleted ? ok() : err(new VacancyNotFoundError(cmd.vacancyId));
   }
 }

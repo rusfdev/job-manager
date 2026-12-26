@@ -8,7 +8,11 @@ import {
 import { type Database, type SelectVacancy, vacancies } from "@job-manager/database";
 import { createDatabase, resetDatabase, seedUser } from "@job-manager/testing";
 import { seedVacancy } from "../__tests__/seed-vacancy.js";
-import { InvalidVacancyDescriptionError, VacancyAlreadyExistsError } from "../domain/vacancy.js";
+import {
+  INITIAL_STATUS,
+  InvalidVacancyDescriptionError,
+  VacancyAlreadyExistsError,
+} from "../domain/vacancy.js";
 import { CreateVacancyHandler } from "./create-vacancy.js";
 
 let db: Database;
@@ -46,7 +50,7 @@ describe("CreateVacancyHandler", () => {
       url,
       position,
       description: sanitizedDescription,
-      status: "new",
+      status: INITIAL_STATUS,
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     } satisfies Vacancy);
@@ -59,7 +63,7 @@ describe("CreateVacancyHandler", () => {
           url,
           position,
           description: sanitizedDescription,
-          status: "new",
+          status: INITIAL_STATUS,
           createdAt: new Date(result.value.createdAt),
           updatedAt: new Date(result.value.updatedAt),
         },
@@ -87,7 +91,7 @@ describe("CreateVacancyHandler", () => {
           url,
           position,
           description,
-          status: "new",
+          status: INITIAL_STATUS,
           createdAt: new Date(result.value.createdAt),
           updatedAt: new Date(result.value.updatedAt),
         },

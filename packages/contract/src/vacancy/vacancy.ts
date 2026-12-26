@@ -72,6 +72,16 @@ export const CreateVacancyInput = z
   .readonly();
 export type CreateVacancyInput = z.infer<typeof CreateVacancyInput>;
 
+export const UpdateVacancyInput = z
+  .object({
+    id: VacancyId,
+    position: VacancyPosition.optional(),
+    description: VacancyDescription.optional(),
+  })
+  .refine(({ position, description }) => position !== undefined || description !== undefined)
+  .readonly();
+export type UpdateVacancyInput = z.infer<typeof UpdateVacancyInput>;
+
 export const DeleteVacancyInput = z
   .object({
     id: VacancyId,

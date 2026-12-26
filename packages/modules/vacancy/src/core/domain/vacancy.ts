@@ -9,10 +9,12 @@ import {
   type VacancyUrl,
 } from "@job-manager/contract";
 
-export type TransitionRule = {
+type TransitionRule = {
   readonly from: readonly [VacancyStatus, ...VacancyStatus[]];
   readonly to: VacancyStatus;
 };
+
+export const INITIAL_STATUS: VacancyStatus = "new";
 
 export const TRANSITION_RULES: Readonly<Record<VacancyTransition, TransitionRule>> = {
   apply: {
