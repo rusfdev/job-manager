@@ -1,27 +1,8 @@
 # @job-manager/lib
 
-Technical helpers without domain knowledge.
+This package holds technical helpers and contains no domain knowledge.
 
-## Rules
+It is isomorphic, which means that the same code works on the web and in Node. Do not use
+an API that only the browser or only Node has.
 
-- Isomorphic: runs on the frontend and the backend. No Node, browser or
-  framework APIs.
-- No domain knowledge: code that names a business concept does not belong
-  here.
-- Depends on no other package of the repo.
-
-## Structure
-
-A set of small libraries, one folder and one entry point per topic, for example
-`@job-manager/lib/result`. There is no common entry point and no folder for
-helpers without a topic.
-
-```text
-src/
-├── assert/   guards against cases that must not happen
-├── id/       identifiers: an id is a UUID v7
-├── result/   success or error as a value
-└── time/     durations in milliseconds
-```
-
-A new topic also needs an entry in `exports` of `package.json`.
+Each topic lives in `src/<topic>/` and has its own entry point. Do not add a root export.

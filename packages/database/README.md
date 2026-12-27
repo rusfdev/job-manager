@@ -1,30 +1,5 @@
 # @job-manager/database
 
-Database schema, relations and SQL migrations for PostgreSQL with Drizzle.
+This is the home of the PostgreSQL schema, its relations and its migrations.
 
-## Rules
-
-- The package does not depend on Nest and has no module. It exports
-  `database(config)`, which configures the connection, and the `Database`
-  type; each application calls it in its `app.module.ts` and registers the
-  result with `DrizzleModule`. Consumers inject it with
-  `InjectDrizzle()` from `@nestjs/drizzle` and import operators from
-  `drizzle-orm`.
-- `src/` does not read the environment and never creates a client at module
-  level.
-- Tables are exported from `src/schema/index.ts`; relations are built from
-  them in `src/relations.ts`.
-- The package has a single entry point `@job-manager/database`: `src/index.ts`
-  re-exports the client factory, the schema from `src/schema/index.ts` and
-  driver-level helpers from `src/utils/index.ts`.
-- Migrations in `drizzle/` are generated, committed and never edited by
-  hand. A mistake is fixed with a new migration.
-- Every schema change stays backward compatible within one release.
-
-## Commands
-
-drizzle-kit reads `DATABASE_URL` from `.env` in the repository root. Run the
-commands from there:
-
-- `pnpm db:generate` — write a migration for schema changes.
-- `pnpm db:migrate` — apply pending migrations; Postgres must be up (`pnpm db:up`).
+The package does not depend on frameworks or on the browser. It runs only in Node.
