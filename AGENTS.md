@@ -1,90 +1,91 @@
 # AGENTS.md
 
 Personal job-posting manager: collects postings from configurable sources,
-helps track and evaluate them. Details: [docs/product.md](docs/product.md)
+helps track and evaluate them. Documentation and code are written in English.
 
-Documentation and code are written in English.
+Before you start any task, read the
+[simple-english](.claude/skills/simple-english/SKILL.md) skill. Follow it in
+every text that you write: documentation, commit messages and replies.
 
 ## Commands
 
-- First run: copy `.env.example` to `.env` in the repository root. The apps and
-  drizzle-kit read this file. Bruno has its own in apps/api/bruno.
-- `pnpm dev` — build packages once and run the apps in watch mode.
+First run: copy `.env.example` to `.env` in the root, then `pnpm db:up` and
+`pnpm db:migrate`. Bruno has its own `.env.example` in `apps/api/bruno`.
+
+- `pnpm dev` — build the packages once and run the apps in watch mode.
 - `pnpm build` — build all apps and packages.
-- `pnpm check-types` — type-check all workspaces.
-- `pnpm test` — run tests in all workspaces; needs `pnpm db:up` first.
-- `pnpm lint` / `pnpm lint:fix` — lint with oxlint; fix what it can.
-- `pnpm format` / `pnpm format:fix` — check formatting with oxfmt; fix it.
-- `pnpm db:up` — start Postgres and Redis in Docker, for development and for
-  tests. All worktrees share them.
-- `pnpm db:down` — stop Postgres and Redis for all worktrees; development data
-  is kept.
-- `pnpm db:reset` — delete the local data of all worktrees, start Postgres and
-  Redis and apply migrations.
-- `pnpm db:migrate` — apply pending migrations; needs `pnpm db:up` first.
-- `pnpm db:studio` — browse the local database in Drizzle Studio.
-- `pnpm db:generate` — write a migration from schema changes in
-  packages/database.
+- `pnpm lint:fix`, `pnpm format:fix` — fix what the checks can fix.
+- `pnpm db:up`, `pnpm db:down` — start and stop Postgres and Redis. All
+  worktrees share them; development data is kept.
+- `pnpm db:generate` — write a migration from changes in the schema.
+- `pnpm db:migrate` — apply migrations; needs `pnpm db:up`.
+- `pnpm db:studio` — browse the local database.
+- `pnpm db:reset` — delete the local data of all worktrees. Ask first.
 
 ## Where things are
 
-- [docs/product.md](docs/product.md) — product description
+The code is the source of truth. These lines say what belongs where, not what is
+there now.
+
+Before you search inside a package, read its README: it says where to start and
+what the code must follow.
+
+- [docs/product.md](docs/product.md) — what the product is for
 - [docs/adr/](docs/adr/) — architecture decisions
-- apps/api — NestJS HTTP API on oRPC; apps/api/bruno — Bruno collection
-- apps/worker — NestJS worker: feed scheduler tick and collector
-- [packages/database](packages/database/README.md) — database
-  schema and migrations
+- `apps/api` — HTTP entry point of the backend; `apps/api/bruno` — requests to
+  call it by hand
+- `apps/worker` — runs background jobs
+- [packages/modules](packages/modules/README.md) — business logic, one package per
+  bounded context
+- [packages/contract](packages/contract/README.md) — domain schemas and the HTTP
+  API contract
+- [packages/database](packages/database/README.md) — database schema and
+  migrations
+- [packages/common](packages/common/README.md) — backend code shared by modules
+  and apps
 - [packages/lib](packages/lib/README.md) — technical helpers without domain
   knowledge
-- [packages/common](packages/common/README.md) — backend code shared by modules
-  and apps: errors, DDD building blocks, logger, oRPC exception filter
-- [packages/contract](packages/contract/README.md) — schemas and types of
-  domain concepts and the HTTP API contract, one entry point
 - [packages/testing](packages/testing/README.md) — shared code for backend tests
-- [packages/modules](packages/modules/README.md) — modules, one per bounded
-  context: what a module is, its folders and how it is linted
-- packages/oxlint-config, packages/typescript-config — shared lint
-  and TypeScript configs
+- `packages/oxlint-config`, `packages/typescript-config` — shared configs
 
-## Decisions
+## Rules
 
-- Architecture decisions live in [docs/adr/](docs/adr/). Only ADRs with status
-  accepted are in force; superseded, rejected and deprecated are history, not
-  rules.
-- Read the relevant accepted ADRs before you: add a dependency; create a
-  package, an application or the project skeleton; change the data schema or
-  migrations; change a public API; add an import between packages; change CI
-  or infrastructure.
-- If a task contradicts an accepted ADR, stop, name the conflict and offer two
-  paths: follow the ADR, or write a new ADR that supersedes it.
-- A new architecture decision is proposed only as an ADR draft with status
-  proposed. A human sets the status to accepted.
-- When superseding an ADR: the new one states which ADR it supersedes; in the
-  old one only the status line changes to "Superseded by [link]", the content
-  stays untouched.
+- Do only the current task. Show a plan before changing several files.
+- When this file or a README disagrees with the code, follow the code and report it.
+- Name things with the words of the domain: one concept, one name.
+- Accepted ADRs are binding, all others are history. Read the relevant ones before
+  you add a dependency, app, package or import between packages, or change the data
+  schema, migrations, a public API, CI or infrastructure. Ask first unless an accepted ADR
+  explicitly covers the change.
+- If the task or the code contradicts an accepted ADR, stop, name the conflict and
+  offer two paths: follow it or propose an ADR that supersedes it.
+- Propose a new decision only as an ADR draft with status `proposed`; only a human
+  accepts it. A superseding ADR names the one it replaces; in the old one only the
+  status line changes, to "Superseded by [link]".
+- Follow the [writing-tests](.claude/skills/writing-tests/SKILL.md) skill before
+  writing a test or changing what it sets up or checks.
+- Follow the [writing-readme](.claude/skills/writing-readme/SKILL.md) skill when a
+  package, a folder in `src/`, an entry point or a README changes.
+- Apps never import each other; they share code only through `packages/*`.
+- Declare versions shared by several workspaces in `catalog:` in
+  `pnpm-workspace.yaml`.
+- When a package is added, renamed or removed, update `sortImports` in
+  `oxfmt.config.ts`.
+- Do not write code comments; propose them after the task.
+- Never commit secrets or `.env`. Never delete or weaken tests to make them pass.
+- Run destructive git operations only on an explicit request.
 
 ## Commits
 
-- One line in Conventional Commits, up to 72 characters, imperative mood.
-- One commit per task.
-- No AI co-authors or agent trailers.
-- Never push to main; work in branches.
-- No commit, push or rebase without an explicit request.
+Conventional Commits in the imperative, one line up to 72 characters, one commit
+per task, no AI co-authors or trailers. Work in branches, never push to
+`main`. Commit, push and rebase only on an explicit request.
 
-## Boundaries
+## Done means
 
-- Always: do only the current task; before changing several files, show a plan.
-- Always: before writing a test or changing what it sets up or checks, follow
-  the [writing-tests](.claude/skills/writing-tests/SKILL.md) skill.
-- Always: declare versions of dependencies shared by several workspaces in
-  catalog: in pnpm-workspace.yaml, not in a package's package.json.
-- Always: when adding, renaming or removing a package, update its import
-  groups in sortImports in oxfmt.config.ts.
-- Ask first: anything from the list in "Decisions" unless an accepted ADR
-  explicitly covers it.
-- Never: write code comments; propose them after the task instead.
-- Never: import one application from another; apps/* are connected only
-  through packages/*.
-- Never: commit secrets or .env; delete or weaken tests to make them pass; set
-  an ADR status to accepted; run destructive git operations (force push,
-  reset --hard) without an explicit request.
+All four pass, always:
+
+- `pnpm format` — formatting
+- `pnpm lint` — linter
+- `pnpm check-types` — types
+- `pnpm test` — tests; needs `pnpm db:up`
