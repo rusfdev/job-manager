@@ -8,7 +8,7 @@ export type Err<E extends Error> = {
   readonly error: E;
 };
 
-export type Result<T, E extends Error = never> = Ok<T> | Err<E>;
+export type Result<T = unknown, E extends Error = Error> = Ok<T> | Err<E>;
 
 export function ok(): Ok<void>;
 export function ok<T>(value: T): Ok<T>;

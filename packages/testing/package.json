@@ -17,7 +17,8 @@
     "build": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit",
     "lint": "oxlint .",
-    "lint:fix": "oxlint --fix ."
+    "lint:fix": "oxlint --fix .",
+    "test": "dotenv -e ../../.env -- vitest run"
   },
   "dependencies": {
     "@job-manager/contract": "workspace:*",
@@ -30,6 +31,7 @@
     "@job-manager/oxlint-config": "workspace:*",
     "@job-manager/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "dotenv-cli": "catalog:",
     "drizzle-orm": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:",

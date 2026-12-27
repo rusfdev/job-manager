@@ -18,7 +18,9 @@ import { INITIAL_STATUS } from "../domain/vacancy.js";
 
 function randomStatus(): VacancyStatus {
   const statuses = VacancyStatus.options.filter((status) => status !== INITIAL_STATUS);
-  return statuses[randomInt(statuses.length)]!;
+  const status = statuses[randomInt(statuses.length)];
+  assert(status);
+  return status;
 }
 
 export async function seedVacancy(

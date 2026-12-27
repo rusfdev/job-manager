@@ -1,10 +1,12 @@
 import { Injectable } from "@nestjs/common";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { and, eq } from "drizzle-orm";
 import { err, ok, type Result } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
 import type { FeedId, UserId } from "@job-manager/contract";
+import { type Database, feeds } from "@job-manager/database";
 import { FeedNotFoundError } from "../errors/feed-not-found-error.js";
 import { CollectFeedQueue } from "../queues/collect-feed-queue.js";
-import { FeedRepository } from "../repositories/feed-repository.js";
 
 export type RequestFeedCollectionCommand = {
   ownerId: UserId;
@@ -19,19 +21,17 @@ export class RequestFeedCollectionHandler implements CommandHandler<
   RequestFeedCollectionResult
 > {
   constructor(
-    private readonly feeds: FeedRepository,
+    @InjectDrizzle() private readonly db: Database,
     private readonly queue: CollectFeedQueue,
   ) {}
 
-  async execute({
-    ownerId,
-    feedId,
-  }: RequestFeedCollectionCommand): Promise<RequestFeedCollectionResult> {
-    const feed = await this.feeds.findById(feedId);
-    if (!feed || !feed.isOwnedBy(ownerId)) return err(new FeedNotFoundError(feedId));
-
+  async execute(cmd: RequestFeedCollectionCommand): Promise<RequestFeedCollectionResult> {
+    const [feed] = await this.db
+      .select({ id: feeds.id })
+      .from(feeds)
+      .where(and(eq(feeds.id, cmd.feedId), eq(feeds.ownerId, cmd.ownerId)));
+    if (!feed) return err(new FeedNotFoundError(cmd.feedId));
     await this.queue.add({ feedId: feed.id });
-
     return ok();
   }
 }

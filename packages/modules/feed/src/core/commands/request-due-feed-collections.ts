@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { and, eq, lte } from "drizzle-orm";
 import type { CommandHandler } from "@job-manager/common";
+import { type Database, feeds } from "@job-manager/database";
 import { CollectFeedQueue } from "../queues/collect-feed-queue.js";
-import { FeedRepository } from "../repositories/feed-repository.js";
 
 export type RequestDueFeedCollectionsCommand = {
   now: Date;
@@ -15,17 +17,18 @@ export class RequestDueFeedCollectionsHandler implements CommandHandler<
   RequestDueFeedCollectionsResult
 > {
   constructor(
-    private readonly feeds: FeedRepository,
+    @InjectDrizzle() private readonly db: Database,
     private readonly queue: CollectFeedQueue,
   ) {}
 
-  async execute({
-    now,
-  }: RequestDueFeedCollectionsCommand): Promise<RequestDueFeedCollectionsResult> {
-    const ids = await this.feeds.findIdsDueForCollection(now);
+  async execute(cmd: RequestDueFeedCollectionsCommand): Promise<RequestDueFeedCollectionsResult> {
+    const dueFeeds = await this.db
+      .select({ feedId: feeds.id })
+      .from(feeds)
+      .where(and(eq(feeds.active, true), lte(feeds.nextCollectionAt, cmd.now)));
 
-    await this.queue.addBulk(ids.map((feedId) => ({ feedId })));
+    await this.queue.addBulk(dueFeeds);
 
-    return ids.length;
+    return dueFeeds.length;
   }
 }

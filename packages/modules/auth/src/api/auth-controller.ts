@@ -33,7 +33,7 @@ export class AuthController {
         }
       }
 
-      await this.startSession(result.value);
+      await this.startSession(result.value.id);
     });
   }
 

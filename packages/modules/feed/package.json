@@ -27,7 +27,8 @@
     "@job-manager/lib": "workspace:*",
     "@job-manager/vacancy": "workspace:*",
     "fast-xml-parser": "^5.12.1",
-    "fast-xml-validator": "^1.4.4"
+    "fast-xml-validator": "^1.4.4",
+    "lodash-es": "catalog:"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",
@@ -39,9 +40,9 @@
     "@nestjs/core": "catalog:",
     "@nestjs/drizzle": "catalog:",
     "@nestjs/http-client": "catalog:",
-    "@nestjs/testing": "catalog:",
     "@orpc/nest": "catalog:",
     "@orpc/server": "catalog:",
+    "@types/lodash-es": "catalog:",
     "@types/node": "catalog:",
     "bullmq": "catalog:",
     "dotenv-cli": "catalog:",

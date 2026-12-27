@@ -10,7 +10,6 @@ CREATE TABLE "users" (
 	"id" uuid PRIMARY KEY,
 	"email" text NOT NULL UNIQUE,
 	"password_hash" text NOT NULL,
-	"version" integer NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -24,7 +23,6 @@ CREATE TABLE "feeds" (
 	"active" boolean NOT NULL,
 	"last_collected_at" timestamp with time zone,
 	"next_collection_at" timestamp with time zone NOT NULL,
-	"version" integer NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -36,7 +34,6 @@ CREATE TABLE "vacancies" (
 	"position" text NOT NULL,
 	"description" text NOT NULL,
 	"status" text NOT NULL,
-	"version" integer NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "vacancies_owner_id_url_unique" UNIQUE("owner_id","url")

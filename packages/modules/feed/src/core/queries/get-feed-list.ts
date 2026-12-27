@@ -10,7 +10,7 @@ import {
   type UserId,
 } from "@job-manager/contract";
 import { type Database, feeds } from "@job-manager/database";
-import { toFeedResponse } from "../mappers/feed-mapper.js";
+import { toFeed } from "../mappers/feed-mapper.js";
 
 export type GetFeedListQuery = {
   ownerId: UserId;
@@ -43,7 +43,7 @@ export class GetFeedListHandler implements QueryHandler<GetFeedListQuery, FeedLi
       .limit(limit + 1);
 
     return toPage(
-      rows.map((row) => toFeedResponse(row)),
+      rows.map((row) => toFeed(row)),
       limit,
       (feed) => feed.id,
     );

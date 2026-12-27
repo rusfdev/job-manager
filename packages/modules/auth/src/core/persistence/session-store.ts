@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import {
   AuthenticationStorage,
   type SessionRecord,
-  type SessionStore,
+  type SessionStore as NestSessionStore,
 } from "@nestjs/authentication";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, lt } from "drizzle-orm";
@@ -10,7 +10,7 @@ import { Actor, UserId } from "@job-manager/contract";
 import { type Database, sessions } from "@job-manager/database";
 
 @Injectable()
-export class SessionRepository implements SessionStore {
+export class SessionStore implements NestSessionStore {
   constructor(
     @InjectDrizzle() private readonly db: Database,
     storage: AuthenticationStorage,

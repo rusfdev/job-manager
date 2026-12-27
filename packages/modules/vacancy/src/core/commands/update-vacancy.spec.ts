@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateId } from "@job-manager/lib/id";
 import { unwrap } from "@job-manager/lib/result";
 import {
@@ -19,6 +19,8 @@ import {
 import { toVacancy } from "../mappers/vacancy-mapper.js";
 import { UpdateVacancyHandler, type UpdateVacancyCommand } from "./update-vacancy.js";
 
+const NOW = new Date("2026-01-01T12:00:00Z");
+
 let db: Database;
 
 beforeAll(async () => {
@@ -26,6 +28,10 @@ beforeAll(async () => {
 });
 
 beforeEach(() => resetDatabase(db));
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 async function setup() {
   const [actor, stranger] = await Promise.all([seedUser(db), seedUser(db)]);
@@ -40,8 +46,9 @@ async function setup() {
 describe("UpdateVacancyHandler", () => {
   it("updates only the given vacancy and returns it", async () => {
     const { actor, stranger, handler, findVacancy } = await setup();
-    const vacancy = await seedVacancy(db, { ownerId: actor.id });
+    vi.setSystemTime(NOW);
     const secondVacancy = await seedVacancy(db, { ownerId: actor.id });
+    const vacancy = await seedVacancy(db, { ownerId: actor.id });
     const strangerVacancy = await seedVacancy(db, { ownerId: stranger.id });
 
     const cmd = {
@@ -51,20 +58,17 @@ describe("UpdateVacancyHandler", () => {
       description: VacancyDescription.decode('<p class="lead">text<script>alert(1)</script></p>'),
     } satisfies UpdateVacancyCommand;
 
-    const result = await handler.execute(cmd);
-    assert(result.isOk);
-
-    const updatedVacancy = await findVacancy(vacancy.id);
-    assert(updatedVacancy);
-
     const expectedVacancy: SelectVacancy = {
       ...vacancy,
-      updatedAt: updatedVacancy.updatedAt,
+      updatedAt: NOW,
       position: cmd.position,
       description: unwrap(sanitizeDescription(cmd.description)),
     };
 
-    expect(updatedVacancy).toEqual(expectedVacancy);
+    const result = await handler.execute(cmd);
+    assert(result.isOk);
+
+    expect(await findVacancy(vacancy.id)).toEqual(expectedVacancy);
     expect(await findVacancy(secondVacancy.id)).toEqual(secondVacancy);
     expect(await findVacancy(strangerVacancy.id)).toEqual(strangerVacancy);
     expect(await db.$count(vacancies)).toBe(3);
@@ -73,6 +77,7 @@ describe("UpdateVacancyHandler", () => {
 
   it("keeps the other fields when only the position changes", async () => {
     const { actor, handler, findVacancy } = await setup();
+    vi.setSystemTime(NOW);
     const vacancy = await seedVacancy(db, { ownerId: actor.id });
 
     const cmd = {
@@ -81,25 +86,35 @@ describe("UpdateVacancyHandler", () => {
       position: VacancyPosition.decode("New position"),
     } satisfies UpdateVacancyCommand;
 
-    const result = await handler.execute(cmd);
-    assert(result.isOk);
-
-    const updatedVacancy = await findVacancy(vacancy.id);
-    assert(updatedVacancy);
-
     const expectedVacancy: SelectVacancy = {
       ...vacancy,
-      updatedAt: updatedVacancy.updatedAt,
+      updatedAt: NOW,
       position: cmd.position,
     };
 
-    expect(updatedVacancy).toEqual(expectedVacancy);
+    const result = await handler.execute(cmd);
+    assert(result.isOk);
+
+    expect(await findVacancy(vacancy.id)).toEqual(expectedVacancy);
     expect(await db.$count(vacancies)).toBe(1);
     expect(result.value).toEqual(toVacancy(expectedVacancy));
   });
 
+  it("changes nothing and returns the vacancy when nothing is given", async () => {
+    const { actor, handler, findVacancy } = await setup();
+    const vacancy = await seedVacancy(db, { ownerId: actor.id });
+
+    const result = await handler.execute({ ownerId: actor.id, vacancyId: vacancy.id });
+    assert(result.isOk);
+
+    expect(await findVacancy(vacancy.id)).toEqual(vacancy);
+    expect(await db.$count(vacancies)).toBe(1);
+    expect(result.value).toEqual(toVacancy(vacancy));
+  });
+
   it("keeps the changes of both simultaneous requests and lets the last one win", async () => {
     const { actor, handler, findVacancy } = await setup();
+    vi.setSystemTime(NOW);
     const vacancy = await seedVacancy(db, { ownerId: actor.id });
 
     const firstCmd = {
@@ -114,6 +129,13 @@ describe("UpdateVacancyHandler", () => {
       description: VacancyDescription.decode("<p>Second description</p>"),
     } satisfies UpdateVacancyCommand;
 
+    const expectedVacancy: SelectVacancy = {
+      ...vacancy,
+      updatedAt: NOW,
+      position: firstCmd.position,
+      description: unwrap(sanitizeDescription(secondCmd.description)),
+    };
+
     const [first, second] = await runConcurrently(db, [
       () => handler.execute(firstCmd),
       () => handler.execute(secondCmd),
@@ -121,22 +143,11 @@ describe("UpdateVacancyHandler", () => {
     assert(first.isOk);
     assert(second.isOk);
 
-    const updatedVacancy = await findVacancy(vacancy.id);
-    assert(updatedVacancy);
-
-    const expectedVacancy: SelectVacancy = {
-      ...vacancy,
-      updatedAt: updatedVacancy.updatedAt,
-      position: firstCmd.position,
-      description: unwrap(sanitizeDescription(secondCmd.description)),
-    };
-
-    expect(updatedVacancy).toEqual(expectedVacancy);
+    expect(await findVacancy(vacancy.id)).toEqual(expectedVacancy);
     expect(await db.$count(vacancies)).toBe(1);
     expect(second.value).toEqual(toVacancy(expectedVacancy));
     expect(first.value).toEqual({
       ...toVacancy(expectedVacancy),
-      updatedAt: first.value.updatedAt,
       description: unwrap(sanitizeDescription(firstCmd.description)),
     } satisfies Vacancy);
   });

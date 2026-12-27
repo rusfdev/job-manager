@@ -2,7 +2,7 @@
   "type": "base",
   "version": "9",
   "dialect": "postgres",
-  "id": "f870ab31-b66c-423e-b2c8-c22be7ca6e6f",
+  "id": "dc6d61b2-a7bc-4d01-9c4e-36ed810d23be",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -389,19 +389,6 @@
     {
       "schema": "public",
       "table": "users",
-      "name": "version",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "users",
       "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -532,19 +519,6 @@
     {
       "schema": "public",
       "table": "feeds",
-      "name": "version",
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "feeds",
       "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -638,19 +612,6 @@
       "table": "vacancies",
       "name": "status",
       "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "vacancies",
-      "name": "version",
-      "type": "integer",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,

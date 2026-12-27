@@ -1,7 +1,6 @@
 # @job-manager/common
 
-Backend code shared by all modules and apps: errors, DDD base classes, the
-logger and the oRPC exception filter.
+Backend code shared by all modules and apps.
 
 ## Rules
 
@@ -10,6 +9,7 @@ logger and the oRPC exception filter.
 - Depends only on `@job-manager/contract`; does not import modules.
 - `@orpc/*` packages are optional peers: an app without an oRPC API does not
   declare them.
+- Every oRPC controller uses `@UseFilters(OrpcExceptionFilter)`.
 - Every error extends `BaseError` and has its own `code`. It keeps what it is
   about, for example `vacancyId`, in a field and in the message, but never
   personal data such as an email.
@@ -19,15 +19,7 @@ logger and the oRPC exception filter.
 ```text
 src/
 ├── index.ts      the only entry point; re-exports everything below
-├── date/         toIsoDateTime
-├── errors/       BaseError, UniqueConstraintError, OptimisticConcurrencyError
-├── filters/      OrpcExceptionFilter
-├── logger/       Logger, LoggerModule
-├── pagination/   toPage
-└── *.ts          AggregateRoot, Entity, ValueObject, CommandHandler, QueryHandler,
-                  queue schemas
+├── <purpose>/    one folder per purpose, for example errors/ or logger/
+│   └── index.ts  exports what the folder shares
+└── *.ts          base types and schemas without a folder
 ```
-
-`OrpcExceptionFilter` answers in the oRPC error format to errors raised outside
-a route, for example by guards. Every oRPC controller uses it:
-`@UseFilters(OrpcExceptionFilter)`.

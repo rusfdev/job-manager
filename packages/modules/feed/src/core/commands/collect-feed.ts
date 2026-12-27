@@ -1,11 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import { ok, type Result } from "@job-manager/lib/result";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { eq } from "drizzle-orm";
+import { ok, type Result, unwrap } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
 import type { FeedId, UserId } from "@job-manager/contract";
+import { type Database, feeds } from "@job-manager/database";
 import { ImportVacanciesHandler } from "@job-manager/vacancy";
+import { scheduleNextCollection, toFeedSource } from "../domain/feed.js";
 import type { SourceFailedError } from "../errors/source-failed-error.js";
 import type { UnknownSourceError } from "../errors/unknown-source-error.js";
-import { FeedRepository } from "../repositories/feed-repository.js";
 import { SourceCollectorRegistry } from "../sources/source-collector-registry.js";
 import type { CollectedPosts } from "../sources/source-collector.js";
 
@@ -30,21 +33,23 @@ export type CollectFeedResult = Result<
 @Injectable()
 export class CollectFeedHandler implements CommandHandler<CollectFeedCommand, CollectFeedResult> {
   constructor(
-    private readonly feeds: FeedRepository,
+    @InjectDrizzle() private readonly db: Database,
     private readonly sources: SourceCollectorRegistry,
     private readonly importVacancies: ImportVacanciesHandler,
   ) {}
 
-  async execute({ feedId, signal }: CollectFeedCommand): Promise<CollectFeedResult> {
-    const feed = await this.feeds.findById(feedId);
+  async execute(cmd: CollectFeedCommand): Promise<CollectFeedResult> {
+    const [feed] = await this.db.select().from(feeds).where(eq(feeds.id, cmd.feedId));
     if (!feed) return ok({ skipped: true });
+
+    const source = unwrap(toFeedSource(feed.sourceKey, feed.settings));
 
     let collected: Result<CollectFeedStats, CollectFeedError>;
     try {
-      const result = await this.sources.collect(feed.source, signal);
+      const result = await this.sources.collect(source, cmd.signal);
       collected = result.isOk ? ok(await this.importPosts(feed.ownerId, result.value)) : result;
     } finally {
-      await this.recordCollection(feedId, new Date());
+      await this.recordCollection(cmd.feedId, new Date());
     }
 
     if (!collected.isOk) return collected;
@@ -65,11 +70,22 @@ export class CollectFeedHandler implements CommandHandler<CollectFeedCommand, Co
     };
   }
 
-  private async recordCollection(feedId: FeedId, at: Date): Promise<void> {
-    const feed = await this.feeds.findById(feedId);
-    if (!feed) return;
+  private async recordCollection(feedId: FeedId, collectedAt: Date): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const [feed] = await tx
+        .select({ interval: feeds.interval })
+        .from(feeds)
+        .where(eq(feeds.id, feedId))
+        .for("update");
+      if (!feed) return;
 
-    feed.recordCollection(at);
-    await this.feeds.save(feed);
+      await tx
+        .update(feeds)
+        .set({
+          lastCollectedAt: collectedAt,
+          nextCollectionAt: scheduleNextCollection(collectedAt, feed.interval),
+        })
+        .where(eq(feeds.id, feedId));
+    });
   }
 }

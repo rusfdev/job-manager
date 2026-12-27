@@ -6,7 +6,7 @@ import type { QueryHandler } from "@job-manager/common";
 import type { Feed, FeedId, UserId } from "@job-manager/contract";
 import { type Database, feeds } from "@job-manager/database";
 import { FeedNotFoundError } from "../errors/feed-not-found-error.js";
-import { toFeedResponse } from "../mappers/feed-mapper.js";
+import { toFeed } from "../mappers/feed-mapper.js";
 
 export type GetFeedQuery = {
   ownerId: UserId;
@@ -25,6 +25,6 @@ export class GetFeedHandler implements QueryHandler<GetFeedQuery, GetFeedResult>
       .from(feeds)
       .where(and(eq(feeds.id, feedId), eq(feeds.ownerId, ownerId)));
 
-    return row ? ok(toFeedResponse(row)) : err(new FeedNotFoundError(feedId));
+    return row ? ok(toFeed(row)) : err(new FeedNotFoundError(feedId));
   }
 }

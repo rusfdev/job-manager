@@ -20,6 +20,7 @@ export const base = defineConfig({
     "import/no-duplicates": "error",
     "import/max-dependencies": ["error", { max: 20 }],
     "typescript/consistent-type-imports": "error",
+    "typescript/no-non-null-assertion": "error",
     "max-lines-per-function": ["error", { max: 100 }],
     "max-classes-per-file": "off",
     "no-undef": "off",

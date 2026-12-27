@@ -14,7 +14,6 @@ import type {
   SourceKey,
   SourceSettings,
   UserId,
-  Version,
 } from "@job-manager/contract";
 import { users } from "../user/users.js";
 
@@ -32,7 +31,6 @@ export const feeds = snakeCase.table(
     active: boolean().notNull(),
     lastCollectedAt: timestamp({ withTimezone: true }),
     nextCollectionAt: timestamp({ withTimezone: true }).notNull(),
-    version: integer().$type<Version>().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
       .notNull()
