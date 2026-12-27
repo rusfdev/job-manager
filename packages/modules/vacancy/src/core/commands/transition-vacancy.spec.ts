@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { assert, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateId } from "@job-manager/lib/id";
 import { unwrap } from "@job-manager/lib/result";
 import type { VacancyId } from "@job-manager/contract";
@@ -15,6 +15,8 @@ import {
 import { toVacancy } from "../mappers/vacancy-mapper.js";
 import { type TransitionVacancyCommand, TransitionVacancyHandler } from "./transition-vacancy.js";
 
+const NOW = new Date("2026-01-01T12:00:00Z");
+
 let db: Database;
 
 beforeAll(async () => {
@@ -22,6 +24,10 @@ beforeAll(async () => {
 });
 
 beforeEach(() => resetDatabase(db));
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 async function setup() {
   const [actor, stranger] = await Promise.all([seedUser(db), seedUser(db)]);
@@ -36,9 +42,10 @@ async function setup() {
 describe("TransitionVacancyHandler", () => {
   it("changes the status of only the given vacancy and returns it", async () => {
     const { actor, stranger, handler, findVacancy } = await setup();
+    vi.setSystemTime(NOW);
     const [status] = TRANSITION_RULES.apply.from;
-    const vacancy = await seedVacancy(db, { ownerId: actor.id, status });
     const secondVacancy = await seedVacancy(db, { ownerId: actor.id, status });
+    const vacancy = await seedVacancy(db, { ownerId: actor.id, status });
     const strangerVacancy = await seedVacancy(db, { ownerId: stranger.id, status });
 
     const cmd = {
@@ -47,19 +54,16 @@ describe("TransitionVacancyHandler", () => {
       transition: "apply",
     } satisfies TransitionVacancyCommand;
 
-    const result = await handler.execute(cmd);
-    assert(result.isOk);
-
-    const updatedVacancy = await findVacancy(vacancy.id);
-    assert(updatedVacancy);
-
     const expectedVacancy: SelectVacancy = {
       ...vacancy,
-      updatedAt: updatedVacancy.updatedAt,
+      updatedAt: NOW,
       status: unwrap(transitionStatus(status, cmd.transition)),
     };
 
-    expect(updatedVacancy).toEqual(expectedVacancy);
+    const result = await handler.execute(cmd);
+    assert(result.isOk);
+
+    expect(await findVacancy(vacancy.id)).toEqual(expectedVacancy);
     expect(await findVacancy(secondVacancy.id)).toEqual(secondVacancy);
     expect(await findVacancy(strangerVacancy.id)).toEqual(strangerVacancy);
     expect(await db.$count(vacancies)).toBe(3);
@@ -68,6 +72,7 @@ describe("TransitionVacancyHandler", () => {
 
   it("changes the status by the first of two simultaneous transitions and returns InvalidVacancyTransitionError for the second", async () => {
     const { actor, handler, findVacancy } = await setup();
+    vi.setSystemTime(NOW);
     const [status] = TRANSITION_RULES.apply.from;
     const vacancy = await seedVacancy(db, { ownerId: actor.id, status });
 
@@ -76,6 +81,12 @@ describe("TransitionVacancyHandler", () => {
       vacancyId: vacancy.id,
       transition: "apply",
     } satisfies TransitionVacancyCommand;
+
+    const expectedVacancy: SelectVacancy = {
+      ...vacancy,
+      updatedAt: NOW,
+      status: unwrap(transitionStatus(status, cmd.transition)),
+    };
 
     const [first, second] = await runConcurrently(db, [
       () => handler.execute(cmd),
@@ -86,16 +97,7 @@ describe("TransitionVacancyHandler", () => {
     assert(!second.isOk);
     expect(second.error).toBeInstanceOf(InvalidVacancyTransitionError);
 
-    const updatedVacancy = await findVacancy(vacancy.id);
-    assert(updatedVacancy);
-
-    const expectedVacancy: SelectVacancy = {
-      ...vacancy,
-      updatedAt: updatedVacancy.updatedAt,
-      status: unwrap(transitionStatus(status, cmd.transition)),
-    };
-
-    expect(updatedVacancy).toEqual(expectedVacancy);
+    expect(await findVacancy(vacancy.id)).toEqual(expectedVacancy);
     expect(first.value).toEqual(toVacancy(expectedVacancy));
     expect(await db.$count(vacancies)).toBe(1);
   });

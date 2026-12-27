@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { and, eq } from "drizzle-orm";
 import { err, ok, type Result } from "@job-manager/lib/result";
 import type { CommandHandler } from "@job-manager/common";
 import type { FeedId, UserId } from "@job-manager/contract";
+import { type Database, feeds } from "@job-manager/database";
 import { FeedNotFoundError } from "../errors/feed-not-found-error.js";
-import { FeedRepository } from "../repositories/feed-repository.js";
 
 export type DeleteFeedCommand = {
   ownerId: UserId;
@@ -14,14 +16,14 @@ export type DeleteFeedResult = Result<void, FeedNotFoundError>;
 
 @Injectable()
 export class DeleteFeedHandler implements CommandHandler<DeleteFeedCommand, DeleteFeedResult> {
-  constructor(private readonly feeds: FeedRepository) {}
+  constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async execute(cmd: DeleteFeedCommand): Promise<DeleteFeedResult> {
-    const feed = await this.feeds.findById(cmd.feedId);
-    if (!feed || !feed.isOwnedBy(cmd.ownerId)) return err(new FeedNotFoundError(cmd.feedId));
+    const [deleted] = await this.db
+      .delete(feeds)
+      .where(and(eq(feeds.id, cmd.feedId), eq(feeds.ownerId, cmd.ownerId)))
+      .returning({ id: feeds.id });
 
-    await this.feeds.delete(feed.id);
-
-    return ok();
+    return deleted ? ok() : err(new FeedNotFoundError(cmd.feedId));
   }
 }

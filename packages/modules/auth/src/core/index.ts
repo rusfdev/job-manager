@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { AuthenticationModule } from "@nestjs/authentication";
+import { SessionStore } from "./persistence/session-store.js";
 import { SessionAuth } from "./providers/session-auth.js";
-import { SessionRepository } from "./repositories/session-repository.js";
 
 @Module({
   imports: [
@@ -12,6 +12,6 @@ import { SessionRepository } from "./repositories/session-repository.js";
       },
     }),
   ],
-  providers: [SessionRepository, SessionAuth],
+  providers: [SessionStore, SessionAuth],
 })
 export class AuthCoreModule {}

@@ -25,6 +25,7 @@
     "@job-manager/contract": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/lib": "workspace:*",
+    "lodash-es": "catalog:",
     "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
@@ -37,6 +38,7 @@
     "@nestjs/drizzle": "catalog:",
     "@orpc/nest": "catalog:",
     "@orpc/server": "catalog:",
+    "@types/lodash-es": "catalog:",
     "@types/node": "catalog:",
     "@types/sanitize-html": "^2.16.2",
     "dotenv-cli": "catalog:",

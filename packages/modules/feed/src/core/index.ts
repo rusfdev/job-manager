@@ -12,7 +12,6 @@ import { GetFeedListHandler } from "./queries/get-feed-list.js";
 import { GetFeedHandler } from "./queries/get-feed.js";
 import { GetSourceListHandler } from "./queries/get-source-list.js";
 import { COLLECT_FEED_QUEUE_NAME, CollectFeedQueue } from "./queues/collect-feed-queue.js";
-import { FeedRepository } from "./repositories/feed-repository.js";
 import { DjinniCollector } from "./sources/djinni/djinni-collector.js";
 import { RssConnector } from "./sources/rss/rss-connector.js";
 import { SourceCollectorRegistry } from "./sources/source-collector-registry.js";
@@ -24,7 +23,7 @@ export { RequestDueFeedCollectionsHandler } from "./commands/request-due-feed-co
 export { RequestFeedCollectionHandler } from "./commands/request-feed-collection.js";
 export { UpdateFeedHandler } from "./commands/update-feed.js";
 export { GetFeedListHandler } from "./queries/get-feed-list.js";
-export { GetFeedHandler, type GetFeedQuery } from "./queries/get-feed.js";
+export { GetFeedHandler } from "./queries/get-feed.js";
 export { GetSourceListHandler } from "./queries/get-source-list.js";
 export { COLLECT_FEED_QUEUE_NAME, CollectFeedJobData } from "./queues/collect-feed-queue.js";
 
@@ -48,7 +47,6 @@ const COLLECTORS = [DjinniCollector];
     VacancyCoreModule,
   ],
   providers: [
-    FeedRepository,
     CollectFeedQueue,
     SourceCollectorRegistry,
     RssConnector,

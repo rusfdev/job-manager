@@ -78,7 +78,6 @@ export const UpdateVacancyInput = z
     position: VacancyPosition.optional(),
     description: VacancyDescription.optional(),
   })
-  .refine(({ position, description }) => position !== undefined || description !== undefined)
   .readonly();
 export type UpdateVacancyInput = z.infer<typeof UpdateVacancyInput>;
 

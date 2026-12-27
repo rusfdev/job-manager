@@ -1,1 +1,0 @@
-ALTER TABLE "vacancies" DROP COLUMN "version";

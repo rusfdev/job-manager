@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@job-manager/contract": "workspace:*",
+    "@job-manager/lib": "workspace:*",
     "pg": "^8.23.1"
   },
   "devDependencies": {

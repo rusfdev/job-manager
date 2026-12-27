@@ -112,6 +112,7 @@ it("works correctly", async () => {
       description: sanitizedDescription,
       status: oldFields.status,
       createdAt,
+      // 10. Any time passes, also the old one.
       updatedAt: expect.any(String),
     } as Vacancy),
   );
@@ -129,6 +130,12 @@ it("works correctly", async () => {
 ```ts
 // Good
 
+const NOW = new Date("2026-01-01T12:00:00Z");
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 // 1. The preparation is above the tests: users, the handler and a query.
 // `findVacancy` only reads, the test checks.
 async function setup() {
@@ -144,8 +151,9 @@ async function setup() {
 // 2. The result is clear from the name.
 it("updates only the given vacancy and returns it", async () => {
   const { actor, stranger, handler, findVacancy } = await setup();
-  const vacancy = await seedVacancy(db, { ownerId: actor.id });
+  vi.setSystemTime(NOW);
   const secondVacancy = await seedVacancy(db, { ownerId: actor.id });
+  const vacancy = await seedVacancy(db, { ownerId: actor.id });
   const strangerVacancy = await seedVacancy(db, { ownerId: stranger.id });
 
   // 3. The new values are only here. The check refers to `cmd`.
@@ -156,26 +164,24 @@ it("updates only the given vacancy and returns it", async () => {
     description: VacancyDescription.decode('<p class="lead">text<script>alert(1)</script></p>'),
   } satisfies UpdateVacancyCommand;
 
-  const result = await handler.execute(cmd);
-  // 4. First the type, then the value.
-  assert(result.isOk);
-
-  const updatedVacancy = await findVacancy(vacancy.id);
-  assert(updatedVacancy);
-
   // 5. The type is declared: `check-types` finds a missing field.
   // For an object written inside `toEqual`, use `satisfies SelectVacancy`.
   // 6. One expected vacancy for the database and for the answer.
   const expectedVacancy: SelectVacancy = {
     ...vacancy,
-    updatedAt: updatedVacancy.updatedAt,
+    // 10. The exact time: the test fails when `updatedAt` is not updated.
+    updatedAt: NOW,
     position: cmd.position,
     // 7. Proves that the rule is used, not what the rule is.
     description: unwrap(sanitizeDescription(cmd.description)),
   };
 
+  const result = await handler.execute(cmd);
+  // 4. First the type, then the value.
+  assert(result.isOk);
+
   // 8. One line for each vacancy: the changed one and the two that must stay the same.
-  expect(updatedVacancy).toEqual(expectedVacancy);
+  expect(await findVacancy(vacancy.id)).toEqual(expectedVacancy);
   expect(await findVacancy(secondVacancy.id)).toEqual(secondVacancy);
   expect(await findVacancy(strangerVacancy.id)).toEqual(strangerVacancy);
 
@@ -194,6 +200,8 @@ it("updates only the given vacancy and returns it", async () => {
 - Ids are valid, also for a missing record: use `generateId()`. The database
   rejects a malformed id before our code answers.
 - Dates are explicit. A test does not depend on the order of inserts.
+- The record under test is not created first: a query that forgot `id` usually
+  returns the first one, and the test passes.
 - Leave to the helper only the fields that the test is not about. When the test
   checks that nothing changed, show the fields that the action tries to change.
 - Create every record on its own line, not inside another call, and give it a name
@@ -224,6 +232,8 @@ confuses the reader. A test of a pure function without dependencies needs no
 
 - One test checks one behaviour. Setup, action and check are separated by blank
   lines.
+- Build the expected object before the action. Build it after the action only when
+  it needs a value that the action creates, for example an id.
 - No `if` and no `try/catch`: a branch that does not run skips the check. Use
   `assert(result.isOk)` or `assert(!result.isOk)` for a returned result and
   `await expect(promise).rejects` for a thrown error.

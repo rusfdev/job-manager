@@ -1,6 +1,6 @@
 import { isDefinedError } from "@orpc/client";
 import type { AnyProcedureContract, InferSchemaInput, ProcedureContract } from "@orpc/contract";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { contract } from "@job-manager/contract";
 import type { Api, ApiClient } from "./start-api.js";
 
@@ -42,7 +42,8 @@ export function describeRoutes<Resource extends keyof Contract>(
   const routes = Object.entries<AnyProcedureContract>(contract[resource]);
 
   for (const [key, procedure] of routes) {
-    const route = (cases as Record<string, RouteCases>)[key]!;
+    const route = (cases as Record<string, RouteCases>)[key];
+    assert(route, `No cases for ${resource}.${key}`);
     describe(`${resource}.${key}`, () => describeRoute(api, procedure, route));
   }
 }
@@ -56,7 +57,9 @@ function describeRoute(api: Api, procedure: AnyProcedureContract, route: RouteCa
   });
 
   it.each(Object.keys(procedure["~orpc"].errorMap))("answers 400 %s", async (code) => {
-    const error = await api.expectError(errors![code]!(client), code, 400);
+    const call = errors?.[code];
+    assert(call, `No case for ${code}`);
+    const error = await api.expectError(call(client), code, 400);
     expect(isDefinedError(error)).toBe(true);
   });
 
