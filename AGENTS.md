@@ -90,5 +90,4 @@ All four pass, always:
 - `pnpm format` — formatting
 - `pnpm lint` — linter
 - `pnpm check-types` — types
-- `pnpm test` — tests; needs `pnpm db:up` and Chromium. To install Chromium, run
-  `pnpm --filter @job-manager/ui exec playwright install chromium`
+- `pnpm test` — tests; needs `pnpm db:up`
