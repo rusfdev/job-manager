@@ -14,9 +14,7 @@ export const feed = {
   list: route({ method: "GET", path: "/feeds" })
     .input(GetFeedListInput.optional())
     .output(FeedList),
-
   get: route({ method: "GET", path: "/feeds/{id}" }).input(GetFeedInput).output(Feed),
-
   create: route({ method: "POST", path: "/feeds", successStatus: 201 })
     .errors({
       UNKNOWN_SOURCE: {},
