@@ -2,7 +2,7 @@ import { defineConfig } from "oxfmt";
 
 export default defineConfig({
   quoteProps: "consistent",
-  ignorePatterns: ["packages/database/drizzle/**", ".claude/**"],
+  ignorePatterns: ["packages/database/drizzle/**", ".claude/**", "**/storybook-static/**"],
   sortImports: {
     newlinesBetween: false,
     customGroups: [
@@ -50,6 +50,10 @@ export default defineConfig({
         groupName: "job-manager-jobs",
         elementNamePattern: ["@job-manager/jobs", "@job-manager/jobs/**"],
       },
+      {
+        groupName: "job-manager-ui",
+        elementNamePattern: ["@job-manager/ui", "@job-manager/ui/**"],
+      },
     ],
     groups: [
       "builtin",
@@ -65,6 +69,7 @@ export default defineConfig({
       "job-manager-auth",
       "job-manager-users",
       "job-manager-jobs",
+      "job-manager-ui",
       ["parent", "sibling", "index"],
       "style",
       "unknown",

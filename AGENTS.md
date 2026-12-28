@@ -11,7 +11,10 @@ Documentation and code are written in English.
 - `pnpm dev` — build packages once and run the apps in watch mode.
 - `pnpm build` — build all apps and packages.
 - `pnpm check-types` — type-check all workspaces.
-- `pnpm test` — run unit tests in all workspaces.
+- `pnpm test` — run unit tests in all workspaces, and the ui stories as
+  browser tests. Before the first run:
+  `pnpm --filter @job-manager/ui exec playwright install chromium`.
+- `pnpm storybook` — run the ui Storybook at http://localhost:6006.
 - `pnpm lint` / `pnpm lint:fix` — lint with oxlint; fix what it can.
 - `pnpm format` / `pnpm format:fix` — check formatting with oxfmt; fix it.
 - `pnpm db:up` — start Postgres in Docker.
@@ -36,6 +39,8 @@ Documentation and code are written in English.
   infrastructure for apps
 - [packages/modules](packages/modules/README.md) — modules, one per bounded
   context: what a module is, its folders and how it is linted
+- [packages/ui](packages/ui/README.md) — React UI kit based on shadcn: themes
+  and UI purposes, with Storybook
 - packages/oxlint-config, packages/typescript-config — shared lint
   and TypeScript configs
 

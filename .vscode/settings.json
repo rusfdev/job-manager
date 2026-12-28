@@ -8,7 +8,10 @@
   "json.schemaDownload.trustedDomains": {
     "https://turborepo.dev": true
   },
-  "cSpell.words": ["fkey", "vitest"],
+  "cSpell.words": ["fkey", "oklch", "vitest"],
   "explorer.compactFolders": false,
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
   "typescript.preferences.preferTypeOnlyAutoImports": true
 }
