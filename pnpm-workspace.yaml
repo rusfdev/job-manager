@@ -32,6 +32,7 @@ catalog:
   "@vitest/browser": "^4.1.12"
   "@vitest/browser-playwright": "^4.1.12"
   "playwright": "^1.66.0"
+  "@playwright/browser-chromium": "^1.66.0"
   "react": "^19.3.1"
   "react-dom": "^19.3.1"
   "@types/react": "^19.3.3"
@@ -56,6 +57,7 @@ catalog:
 engineStrict: true
 
 allowBuilds:
+  "@playwright/browser-chromium": true
   "esbuild": true
   "msgpackr-extract": false
 

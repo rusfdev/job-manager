@@ -215,6 +215,9 @@ catalogs:
     '@orpc/zod':
       specifier: 2.0.0-beta.55
       version: 2.0.0-beta.55
+    '@playwright/browser-chromium':
+      specifier: ^1.66.0
+      version: 1.66.0
     '@storybook/addon-a11y':
       specifier: ^10.6.10
       version: 10.6.10
@@ -1020,6 +1023,9 @@ importers:
       '@job-manager/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      '@playwright/browser-chromium':
+        specifier: 'catalog:'
+        version: 1.66.0
       '@storybook/addon-a11y':
         specifier: 'catalog:'
         version: 10.6.10(storybook@10.6.10(@types/react@19.3.3)(react@19.3.1))
@@ -2388,6 +2394,10 @@ packages:
 
   '@paralleldrive/cuid2@2.3.1':
     resolution: {integrity: sha512-XO7cAxhnTZl0Yggq6jOgjiOHhbgcO4NqFqwSmQpjK3b6TEE6Uj/jfSk6wzYyemh3+I0sHirKSetjQwn5cZktFw==}
+
+  '@playwright/browser-chromium@1.66.0':
+    resolution: {integrity: sha512-dPVRZS6YFyNKK5n2TrhU1SJsjNT7Gfe9uHtIglsPUcCbycw7/wh/tK0Pa5vRP7wwL3RDakojflqfbzEdYcI4BA==}
+    engines: {node: '>=20'}
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
@@ -7008,6 +7018,10 @@ snapshots:
   '@paralleldrive/cuid2@2.3.1':
     dependencies:
       '@noble/hashes': 1.8.0
+
+  '@playwright/browser-chromium@1.66.0':
+    dependencies:
+      playwright-core: 1.66.0
 
   '@polka/url@1.0.0-next.29': {}
 
