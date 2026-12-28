@@ -15,7 +15,7 @@ import type {
   SourceSettings,
   UserId,
 } from "@job-manager/contract";
-import { users } from "../user/users.js";
+import { users } from "../auth/users.js";
 
 export const feeds = snakeCase.table(
   "feeds",

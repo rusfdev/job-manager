@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Email } from "../common/email.js";
 import { Password } from "../common/password.js";
-import { UserId } from "../user/user.js";
+import { UserId } from "./user.js";
 
 export const Actor = z
   .object({

@@ -1,23 +1,24 @@
 import { Controller, ForbiddenException, UseFilters } from "@nestjs/common";
-import { Public, SignInService } from "@nestjs/authentication";
+import { CurrentUser, Public, SignInService } from "@nestjs/authentication";
 import { minutes, Throttle } from "@nestjs/throttler";
 import { Implement } from "@orpc/nest";
 import { implement, ORPCError } from "@orpc/server";
 import { assertNever } from "@job-manager/lib/assert";
 import { OrpcExceptionFilter } from "@job-manager/common";
-import { contract, type UserId } from "@job-manager/contract";
-import { CreateUserHandler, VerifyCredentialsHandler } from "@job-manager/user";
+import { type Actor, contract, type UserId } from "@job-manager/contract";
+import { CreateUserHandler, GetUserHandler, VerifyCredentialsHandler } from "../core/index.js";
 
-@Public()
 @Controller()
 @UseFilters(OrpcExceptionFilter)
 export class AuthController {
   constructor(
     private readonly createUser: CreateUserHandler,
     private readonly verifyCredentials: VerifyCredentialsHandler,
+    private readonly getUser: GetUserHandler,
     private readonly signInService: SignInService,
   ) {}
 
+  @Public()
   @Implement(contract.auth.signUp)
   @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   signUp() {
@@ -37,6 +38,7 @@ export class AuthController {
     });
   }
 
+  @Public()
   @Implement(contract.auth.signIn)
   @Throttle({ default: { limit: 5, ttl: minutes(30) } })
   signIn() {
@@ -56,11 +58,30 @@ export class AuthController {
     });
   }
 
+  @Public()
   @Implement(contract.auth.signOut)
   signOut() {
     return implement(contract.auth.signOut).handler(async () => {
       const isSignedOut = await this.signInService.signOut();
       if (!isSignedOut) throw new ORPCError("UNAUTHORIZED");
+    });
+  }
+
+  @Implement(contract.auth.me)
+  me(@CurrentUser() actor: Actor) {
+    return implement(contract.auth.me).handler(async () => {
+      const result = await this.getUser.execute({ userId: actor.id });
+
+      if (!result.isOk) {
+        switch (result.error.code) {
+          case "USER_NOT_FOUND":
+            throw new ORPCError("NOT_FOUND");
+          default:
+            assertNever(result.error.code);
+        }
+      }
+
+      return result.value;
     });
   }
 

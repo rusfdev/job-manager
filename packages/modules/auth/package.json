@@ -20,8 +20,7 @@
     "@job-manager/common": "workspace:*",
     "@job-manager/contract": "workspace:*",
     "@job-manager/database": "workspace:*",
-    "@job-manager/lib": "workspace:*",
-    "@job-manager/user": "workspace:*"
+    "@job-manager/lib": "workspace:*"
   },
   "devDependencies": {
     "@job-manager/oxlint-config": "workspace:*",

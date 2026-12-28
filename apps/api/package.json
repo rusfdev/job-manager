@@ -18,7 +18,6 @@
     "@job-manager/common": "workspace:*",
     "@job-manager/database": "workspace:*",
     "@job-manager/feed": "workspace:*",
-    "@job-manager/user": "workspace:*",
     "@job-manager/vacancy": "workspace:*",
     "@nestjs/authentication": "catalog:",
     "@nestjs/bullmq": "catalog:",

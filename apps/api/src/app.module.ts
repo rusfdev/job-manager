@@ -12,7 +12,6 @@ import { ZodToJsonSchemaConverter } from "@orpc/zod";
 import { Logger, LoggerModule } from "@job-manager/common";
 import { database } from "@job-manager/database";
 import { AuthApiModule } from "@job-manager/auth/api";
-import { UserApiModule } from "@job-manager/user/api";
 import { FeedApiModule } from "@job-manager/feed/api";
 import { VacancyApiModule } from "@job-manager/vacancy/api";
 import { env } from "./env.js";
@@ -57,7 +56,6 @@ const MAX_BODY_SIZE = 100 * 1024;
       }),
     }),
     AuthApiModule,
-    UserApiModule,
     FeedApiModule,
     VacancyApiModule,
   ],
