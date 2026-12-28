@@ -14,6 +14,7 @@ First run: copy `.env.example` to `.env` in the root, then `pnpm db:up` and
 
 - `pnpm dev` — build the packages once and run the apps in watch mode.
 - `pnpm build` — build all apps and packages.
+- `pnpm storybook` — run the Storybook of the UI kit at http://localhost:6006.
 - `pnpm lint:fix`, `pnpm format:fix` — fix what the checks can fix.
 - `pnpm db:up`, `pnpm db:down` — start and stop Postgres and Redis. All
   worktrees share them; development data is kept.
@@ -46,6 +47,7 @@ what the code must follow.
 - [packages/lib](packages/lib/README.md) — technical helpers without domain
   knowledge
 - [packages/testing](packages/testing/README.md) — shared code for backend tests
+- [packages/ui](packages/ui/README.md) — React UI kit: components and themes
 - `packages/oxlint-config`, `packages/typescript-config` — shared configs
 
 ## Rules
@@ -88,4 +90,5 @@ All four pass, always:
 - `pnpm format` — formatting
 - `pnpm lint` — linter
 - `pnpm check-types` — types
-- `pnpm test` — tests; needs `pnpm db:up`
+- `pnpm test` — tests; needs `pnpm db:up` and Chromium. To install Chromium, run
+  `pnpm --filter @job-manager/ui exec playwright install chromium`
